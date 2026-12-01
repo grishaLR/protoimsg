@@ -415,10 +415,23 @@
         "tooltip": "Out the front door to {{name}}'s neighborhood."
       }
     },
-    "lots": {
-      "arcade": "Arcade (soon)",
-      "theater": "Theater (soon)",
-      "tooltip": "This lot is waiting for a building. Coming soon."
+    "buildings": {
+      "names": {
+        "arcade": "Arcade",
+        "theater": "Theater",
+        "townHall": "Town Hall",
+        "nursery": "Landscaping & Nursery",
+        "homeGoods": "Home Goods",
+        "gallery": "Art Gallery",
+        "carDealer": "Car Dealer",
+        "mechanic": "Mechanic",
+        "grocery": "Grocery",
+        "petStore": "Pet Store"
+      },
+      "underConstruction": "(under construction)",
+      "openingSoon": "(opening soon)",
+      "tooltip": "Under construction. This building opens later.",
+      "arcadeTooltip": "The arcade opens soon, with games inside."
     },
     "signpost": {
       "label": "More neighborhoods",

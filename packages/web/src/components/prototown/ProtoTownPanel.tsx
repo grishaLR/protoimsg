@@ -22,6 +22,7 @@ import type {
   TownPlacement,
   TownScene,
   TownDisplayed,
+  TownBuildingId,
   TownSceneKind,
   TownSpace,
 } from '@protoimsg/shared';
@@ -492,7 +493,15 @@ export function ProtoTownPanel() {
       if (id === 'door:neighborhood') return tt('town.doors.neighborhood.label');
       if (id === 'door:square') return tt('town.doors.square.label');
       if (id === 'signpost') return tt('town.signpost.label');
-      return tt(id === 'lot:arcade' ? 'town.lots.arcade' : 'town.lots.theater');
+      if (id.startsWith('marquee:')) {
+        return tt(`town.buildings.names.${id.slice('marquee:'.length) as TownBuildingId}`);
+      }
+      // Over the roof: how it's coming along (its name is on the marquee).
+      return tt(
+        id === 'building:arcade'
+          ? 'town.buildings.openingSoon'
+          : 'town.buildings.underConstruction',
+      );
     },
     [did],
   );
@@ -1613,7 +1622,10 @@ export function ProtoTownPanel() {
       return { label, tip: t(`town.doors.${id.slice('door:'.length) as TownSceneKind}.tooltip`) };
     }
     if (id === 'signpost') return { label, tip: t('town.signpost.tooltip') };
-    return { label, tip: t('town.lots.tooltip') };
+    return {
+      label,
+      tip: t(id === 'building:arcade' ? 'town.buildings.arcadeTooltip' : 'town.buildings.tooltip'),
+    };
   };
 
   // The "you're in…" note (or why a door didn't open) fades after a few seconds.

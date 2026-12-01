@@ -242,10 +242,23 @@
         "tooltip": "Sors par la porte d’entrée : Quartier de {{name}}"
       }
     },
-    "lots": {
-      "arcade": "Salle d’arcade (bientôt)",
-      "theater": "Cinéma (bientôt)",
-      "tooltip": "Ce terrain attend un bâtiment. Bientôt disponible."
+    "buildings": {
+      "names": {
+        "arcade": "Salle d’arcade",
+        "theater": "Théâtre",
+        "townHall": "Mairie",
+        "nursery": "Jardinerie et pépinière",
+        "homeGoods": "Maison et déco",
+        "gallery": "Galerie d’art",
+        "carDealer": "Concessionnaire",
+        "mechanic": "Garagiste",
+        "grocery": "Épicerie",
+        "petStore": "Animalerie"
+      },
+      "underConstruction": "(en construction)",
+      "openingSoon": "(ouvre bientôt)",
+      "tooltip": "En construction. Ce bâtiment ouvrira plus tard.",
+      "arcadeTooltip": "La salle d’arcade ouvre bientôt, avec des jeux à l’intérieur."
     },
     "signpost": {
       "label": "Plus de quartiers",

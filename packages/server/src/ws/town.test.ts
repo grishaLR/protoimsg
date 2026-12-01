@@ -3,6 +3,7 @@ import type { WebSocket } from 'ws';
 import {
   TOWN_DEFAULT_LAYOUT,
   TOWN_PROXIMITY,
+  TOWN_SQUARE_LAYOUT,
   TOWN_TILE,
   TOWN_VIEW,
   parseTownSceneId,
@@ -662,9 +663,9 @@ describe('TownRoom views (scene privacy, area of interest, batching)', () => {
   });
 
   it('clamps moves to the bounds of the scene you are in', () => {
-    // Square is 40×30 tiles: the far corner you can stand on is tile 39, 29.
-    const edgeX = 39 * TOWN_TILE;
-    const edgeY = 29 * TOWN_TILE;
+    // The far corner of the square you can stand on is one tile in from its edge.
+    const edgeX = (TOWN_SQUARE_LAYOUT.w - 1) * TOWN_TILE;
+    const edgeY = (TOWN_SQUARE_LAYOUT.h - 1) * TOWN_TILE;
     const a = fakeWs();
     const b = fakeWs();
     town.join(a.ws, A, SQ, edgeX - 100, edgeY - 100, 0);

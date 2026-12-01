@@ -242,10 +242,23 @@
         "tooltip": "从前门出去：{{name}} 的街区"
       }
     },
-    "lots": {
-      "arcade": "游戏厅（即将推出）",
-      "theater": "电影院（即将推出）",
-      "tooltip": "这块地正等着盖房子。即将推出。"
+    "buildings": {
+      "names": {
+        "arcade": "游戏厅",
+        "theater": "剧院",
+        "townHall": "市政厅",
+        "nursery": "园艺与苗圃",
+        "homeGoods": "家居用品",
+        "gallery": "美术馆",
+        "carDealer": "汽车经销店",
+        "mechanic": "修车铺",
+        "grocery": "杂货店",
+        "petStore": "宠物店"
+      },
+      "underConstruction": "(施工中)",
+      "openingSoon": "(即将开业)",
+      "tooltip": "施工中。这栋楼以后开放。",
+      "arcadeTooltip": "游戏厅即将开业，里面有游戏。"
     },
     "signpost": {
       "label": "更多街区",

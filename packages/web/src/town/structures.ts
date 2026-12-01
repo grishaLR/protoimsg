@@ -1,5 +1,6 @@
-import { Container, Graphics, type Sprite } from 'pixi.js';
+import { Container, Graphics, Sprite } from 'pixi.js';
 import {
+  TOWN_BUILDING_IDS,
   TOWN_HOME_LAYOUT,
   TOWN_NEIGHBORHOOD_LAYOUT,
   TOWN_SQUARE_LAYOUT,
@@ -8,12 +9,14 @@ import {
   townFootprint,
   townRotation,
 } from '@protoimsg/shared';
-import type { TownGate, TownPlacement, TownSceneKind } from '@protoimsg/shared';
+import type { TownBuildingId, TownGate, TownPlacement, TownSceneKind } from '@protoimsg/shared';
+import { BUILDING_ART, PROP_ART, SQUARE_PROPS, squareGround, type Prop } from './city';
 import { barrierAt, gateSlotAt } from './map';
 import { ART_SCALE, PIECE_FRAMES, type FrameId, type OpenPixels } from './openpixels';
 
 // Each scene's walls, fence, house and ground, composed from the OpenPixels
-// sheet (see openpixels.ts). The bench, lamppost and wardrobe are still
+// sheet (see openpixels.ts); the square's streets and buildings are laid out
+// in city.ts. The bench, lamppost and wardrobe are still
 // hand-drawn on a 16-px grid, until open art turns up for them.
 const U = TOWN_TILE / 16;
 const T = TOWN_TILE;
@@ -367,22 +370,58 @@ function buildNeighborhood(art: OpenPixels): Container[] {
   ];
 }
 
+/** A building: its tiles as one node, walls tinted, standing on its front row. */
+function buildBuilding(art: OpenPixels, id: TownBuildingId): Container {
+  const r = SL.buildings[id];
+  const spec = BUILDING_ART[id];
+  const node = new Container();
+  spec.rows.forEach((row, dy) => {
+    row.forEach((c, dx) => {
+      if (!c) return;
+      const s = art.cell(c[0], c[1], dx * T, dy * T, c[2]);
+      if (spec.tint !== undefined && dy >= spec.roofRows) s.tint = spec.tint;
+      node.addChild(s);
+    });
+  });
+  node.position.set(r.x * T, r.y * T);
+  node.zIndex = rowZ(r.y + r.h - 1);
+  return node;
+}
+
+/** A prop centred on its tiles, its feet on their bottom row. */
+function buildProp(art: OpenPixels, p: Prop): Sprite {
+  const [, , aw, ah] = PROP_ART[p.art];
+  const scale = ART_SCALE * (p.scale ?? 1);
+  const w = Math.round(aw * scale);
+  const h = Math.round(ah * scale);
+  const s = new Sprite(art.rect(PROP_ART[p.art]));
+  s.width = w;
+  s.height = h;
+  if (p.flip) s.scale.x = -s.scale.x;
+  const x = Math.round((p.x + p.w / 2) * T - w / 2);
+  s.position.set(p.flip ? x + w : x, (p.y + p.h) * T - h - 2);
+  s.zIndex = rowZ(p.y + p.h - 1);
+  return s;
+}
+
 function buildSquare(
   art: OpenPixels,
   openSlots: ReadonlySet<number>,
   hasSignpost: boolean,
 ): Container[] {
   const S = TOWN_SQUARE_LAYOUT;
-  const ground: Container[] = [art.tiled('pavement', S.plaza.x, S.plaza.y, S.plaza.w, S.plaza.h)];
-  // A walk along the gate row, and one down to the plaza.
+  // A walk along the gate row; sidewalks lead down from it into town.
   const first = Math.min(...S.gateSlots);
   const last = Math.max(...S.gateSlots) + 1;
-  ground.push(art.tiled('sand', first, S.fenceY + 1, last - first + 1, 2));
-  ground.push(art.tiled('sand', 19, S.fenceY + 3, 2, S.plaza.y - S.fenceY - 3));
-  // Lots waiting for the arcade and the theater: bare earth.
-  for (const lot of [S.lots.arcade, S.lots.theater]) {
-    ground.push(art.tiled('sand', lot.x, lot.y, lot.w, lot.h));
-  }
+  const walk = art.tiled('sand', first, S.fenceY + 1, last - first + 1, 2);
+  // Streets, sidewalks, the plaza, the lot and the garden's beds: one baked layer.
+  const streets = art.bake(
+    'square-streets',
+    S.w,
+    S.h,
+    squareGround().map((g) => ({ x: g.x, y: g.y, col: g.cell[0], row: g.cell[1] })),
+  );
+  const ground: Container[] = [walk, streets];
   for (const g of ground) g.zIndex = GROUND_Z;
 
   const fountain = art.sprite('well', 0, 0);
@@ -407,6 +446,8 @@ function buildSquare(
   }
   return [
     ...ground,
+    ...TOWN_BUILDING_IDS.map((id) => buildBuilding(art, id)),
+    ...SQUARE_PROPS.map((p) => buildProp(art, p)),
     fountain,
     ...benches,
     ...signpost,
@@ -467,13 +508,14 @@ export function buildWindowGlow(): Container {
 
 /**
  * A floating sign in the world. Ids name what it labels: a door by where it
- * leads, a square gate by its owner, a lot, or the signpost.
+ * leads, a square gate by its owner, a building, or the signpost.
  */
 export type SignId =
   | `door:${TownSceneKind}`
   | `gate:${string}`
-  | 'lot:arcade'
-  | 'lot:theater'
+  | `building:${TownBuildingId}`
+  /** Not floating: the name board on a building's front (see marquee.ts). */
+  | `marquee:${TownBuildingId}`
   | 'signpost';
 
 export interface SignSpec {
@@ -528,11 +570,15 @@ export function sceneSigns(
     y: SL.fenceY * TOWN_TILE + 2,
     anchorY: 1,
   }));
-  for (const [id, lot] of [
-    ['lot:arcade', SL.lots.arcade],
-    ['lot:theater', SL.lots.theater],
-  ] as const) {
-    signs.push({ id, x: (lot.x + lot.w / 2) * TOWN_TILE, y: lot.y * TOWN_TILE - 2, anchorY: 1 });
+  // Each building's name over its roof.
+  for (const id of TOWN_BUILDING_IDS) {
+    const b = SL.buildings[id];
+    signs.push({
+      id: `building:${id}`,
+      x: (b.x + b.w / 2) * TOWN_TILE,
+      y: b.y * TOWN_TILE - 2,
+      anchorY: 1,
+    });
   }
   if (hasMore) {
     signs.push({

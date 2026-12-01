@@ -97,36 +97,95 @@ export const TOWN_NEIGHBORHOOD_LAYOUT = {
   guide: { x: 18, y: 16 },
 } as const;
 
+/** The town's buildings, each standing on the square. */
+export type TownBuildingId =
+  | 'arcade'
+  | 'theater'
+  | 'townHall'
+  | 'nursery'
+  | 'homeGoods'
+  | 'gallery'
+  | 'carDealer'
+  | 'mechanic'
+  | 'grocery'
+  | 'petStore';
+
+/** A tile rect. */
+export interface TownRect {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
 /**
  * Town square: a gate row along the top fence (one gate per neighborhood you
- * can enter, yours in the middle), a stone plaza with a fountain, and two lots
- * waiting for the arcade and the theater.
+ * can enter, yours in the middle), then town itself — a row of buildings
+ * along Main Street, a stone plaza with a fountain between two avenues,
+ * Market Street along the bottom, and the dealership's lot and the nursery's
+ * garden either side of the plaza. Every building's front (and door) faces
+ * down, onto the sidewalk below it.
  */
 export const TOWN_SQUARE_LAYOUT = {
-  w: 40,
-  h: 30,
+  w: 56,
+  h: 38,
   fenceY: 1,
   /** Left tile x of each two-tile gate slot. */
-  gateSlots: [2, 6, 10, 14, 18, 22, 26, 30, 34],
+  gateSlots: [11, 15, 19, 23, 27, 31, 35, 39, 43],
   /** Your own neighborhood's gate. */
   ownSlot: 4,
-  plaza: { x: 10, y: 8, w: 20, h: 14 },
-  fountain: { x: 19, y: 14, w: 2, h: 2 },
-  benches: [
-    { x: 12, y: 10, w: 2, h: 1 },
-    { x: 26, y: 10, w: 2, h: 1 },
-    { x: 12, y: 19, w: 2, h: 1 },
-    { x: 26, y: 19, w: 2, h: 1 },
+  /** Sidewalks down from the gate row to Main Street, either side of town hall. */
+  paths: [
+    { x: 21, y: 4, w: 2, h: 7 },
+    { x: 33, y: 4, w: 2, h: 7 },
   ],
-  lots: {
-    arcade: { x: 2, y: 10, w: 6, h: 8 },
-    theater: { x: 32, y: 10, w: 6, h: 8 },
-  },
+  /** Two-lane roads: streets run across, avenues run down between them. */
+  streets: [
+    { x: 0, y: 12, w: 56, h: 2 },
+    { x: 0, y: 30, w: 56, h: 2 },
+  ],
+  avenues: [
+    { x: 14, y: 14, w: 2, h: 16 },
+    { x: 40, y: 14, w: 2, h: 16 },
+  ],
+  /** Paved, with four lawns between its paths and the fountain where they cross. */
+  plaza: { x: 17, y: 15, w: 22, h: 14 },
+  lawns: [
+    { x: 19, y: 17, w: 8, h: 4 },
+    { x: 29, y: 17, w: 8, h: 4 },
+    { x: 19, y: 23, w: 8, h: 4 },
+    { x: 29, y: 23, w: 8, h: 4 },
+  ],
+  fountain: { x: 27, y: 21, w: 2, h: 2 },
+  benches: [
+    { x: 22, y: 16, w: 2, h: 1 },
+    { x: 32, y: 16, w: 2, h: 1 },
+    { x: 22, y: 27, w: 2, h: 1 },
+    { x: 32, y: 27, w: 2, h: 1 },
+  ],
+  /** The car dealer's lot (cars parked in rows) and the nursery's garden. */
+  carLot: { x: 1, y: 20, w: 12, h: 9 },
+  garden: { x: 43, y: 20, w: 12, h: 9 },
+  buildings: {
+    homeGoods: { x: 2, y: 6, w: 4, h: 5 },
+    gallery: { x: 7, y: 7, w: 4, h: 4 },
+    arcade: { x: 15, y: 5, w: 6, h: 6 },
+    townHall: { x: 23, y: 4, w: 10, h: 7 },
+    theater: { x: 35, y: 5, w: 6, h: 6 },
+    grocery: { x: 43, y: 7, w: 6, h: 4 },
+    petStore: { x: 50, y: 7, w: 4, h: 4 },
+    carDealer: { x: 2, y: 15, w: 6, h: 4 },
+    mechanic: { x: 9, y: 16, w: 3, h: 3 },
+    nursery: { x: 45, y: 15, w: 4, h: 4 },
+  } satisfies Record<TownBuildingId, TownRect>,
   /** Stepping here lists every neighborhood you can visit. */
-  signpost: { x: 24, y: 3 },
+  signpost: { x: 37, y: 3 },
   /** The town guide's (ProtoBuddy's) spot right of the fountain; he strolls around it. */
-  guide: { x: 23, y: 15 },
+  guide: { x: 31, y: 22 },
 } as const;
+
+/** Every building in the square, in a fixed order. */
+export const TOWN_BUILDING_IDS = Object.keys(TOWN_SQUARE_LAYOUT.buildings) as TownBuildingId[];
 
 /** Max gates the row shows (yours + others); the rest are on the signpost. */
 export const TOWN_GATE_SLOTS = TOWN_SQUARE_LAYOUT.gateSlots.length;

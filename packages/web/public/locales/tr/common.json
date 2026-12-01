@@ -242,10 +242,23 @@
         "tooltip": "Ön kapıdan dışarı: {{name}} kullanıcısının mahallesi"
       }
     },
-    "lots": {
-      "arcade": "Oyun salonu (yakında)",
-      "theater": "Sinema (yakında)",
-      "tooltip": "Bu arsa bir bina bekliyor. Yakında."
+    "buildings": {
+      "names": {
+        "arcade": "Oyun Salonu",
+        "theater": "Tiyatro",
+        "townHall": "Belediye Binası",
+        "nursery": "Peyzaj ve Fidanlık",
+        "homeGoods": "Ev Eşyaları",
+        "gallery": "Sanat Galerisi",
+        "carDealer": "Otomobil Bayisi",
+        "mechanic": "Tamirci",
+        "grocery": "Market",
+        "petStore": "Pet Shop"
+      },
+      "underConstruction": "(yapım aşamasında)",
+      "openingSoon": "(yakında açılıyor)",
+      "tooltip": "Yapım aşamasında. Bu bina daha sonra açılacak.",
+      "arcadeTooltip": "Oyun salonu yakında açılıyor, içinde oyunlarla."
     },
     "signpost": {
       "label": "Diğer mahalleler",
