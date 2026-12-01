@@ -215,6 +215,11 @@
         "privateHouse": "{{name}} 님의 집이에요.",
         "visitOver": "방문이 끝났어요.",
         "noAnswer": "응답이 없어요."
+      },
+      "arcade": {
+        "chip": "오락실 · 모두",
+        "enter": "오락실이에요. 여기서는 누구나 나를 볼 수 있고, 가까이 있으면 대화할 수 있어요.",
+        "chipFof": "오락실 · 친구의 친구"
       }
     },
     "doors": {
@@ -240,6 +245,12 @@
       "neighborhoodOf": {
         "label": "{{name}} 님의 동네",
         "tooltip": "현관문 밖으로: {{name}} 님의 동네"
+      },
+      "arcade": {
+        "tooltip": "오락실에 들어가기."
+      },
+      "leaveArcade": {
+        "tooltip": "타운 광장으로 돌아가기."
       }
     },
     "buildings": {
@@ -256,9 +267,27 @@
         "petStore": "펫숍"
       },
       "underConstruction": "(공사 중)",
-      "openingSoon": "(곧 오픈)",
-      "tooltip": "공사 중입니다. 이 건물은 나중에 열려요.",
-      "arcadeTooltip": "오락실이 곧 열려요. 안에서 게임을 할 수 있어요."
+      "tooltip": "공사 중입니다. 이 건물은 나중에 열려요."
+    },
+    "arcade": {
+      "stations": {
+        "hopper": "Hopper",
+        "hurdles": "Hurdles",
+        "racer": "드래그 레이스",
+        "claw": "인형 뽑기",
+        "jukebox": "주크박스",
+        "pool": "당구",
+        "airHockey": "에어하키",
+        "pingPong": "탁구",
+        "foosball": "테이블 축구",
+        "concessions": "매점",
+        "prizes": "경품 카운터",
+        "restrooms": "화장실"
+      },
+      "soon": "곧 열려요.",
+      "restrooms": "모든 성별을 위한 화장실.",
+      "play": "{{name}} 하기",
+      "playHint": "E를 누르거나 탭하세요"
     },
     "signpost": {
       "label": "다른 동네",
@@ -471,9 +500,89 @@
         "name": "Town RPG Pack",
         "detail": "아트: Luis Zuno (@ansimuz), CC0"
       },
+      "arcadePack": {
+        "name": "Maru의 Arcade Game room",
+        "detail": "오락실의 게임기, 벽, 기계"
+      },
+      "poolPack": {
+        "name": "chasersgaming의 SMS 8-Ball Pool",
+        "detail": "당구대, 공, 점수판"
+      },
+      "carsPack": {
+        "name": "Seveneves.ai의 탑다운 차량",
+        "detail": "마을에 주차된 차와 달리는 차"
+      },
       "rpgActor": {
         "name": "rpg.actor",
         "detail": "캐릭터 스프라이트"
+      }
+    },
+    "pool": {
+      "canvasLabel": "당구대",
+      "help": "당구대를 클릭해 큐를 잡고, 마우스나 트랙패드로 돌린 뒤, 다시 클릭해 내려놓아요. 스페이스로 파워 게이지를 시작하고, 한 번 더 누르면 샷. 오른쪽 흰 공을 클릭해 회전을 골라요. 방향키로 조준을 미세 조정, R로 다시 세팅.",
+      "power": "파워 (스페이스)",
+      "shoot": "샷 (스페이스)",
+      "rerack": "다시 세팅 (R)",
+      "close": "닫기",
+      "status": {
+        "ready": "준비됐어요. 조준하고 스페이스를 눌러요.",
+        "aiming": "큐를 돌리는 중. 클릭해 내려놓아요.",
+        "charging": "스페이스를 눌러 샷.",
+        "moving": "굴러가는 중…",
+        "cleared": "테이블 클리어! 다시 세팅할까요?"
+      },
+      "cloth": "천 (C)",
+      "cloths": {
+        "green": "초록 천",
+        "blue": "파란 천",
+        "red": "빨간 천"
+      },
+      "titleShort": "당구",
+      "live": {
+        "tabTable": "테이블",
+        "tabPractice": "연습",
+        "modes": {
+          "eightBall": "8볼",
+          "teams": "팀전"
+        },
+        "players": "플레이어",
+        "you": "나",
+        "racks": "랙",
+        "groups": {
+          "solids": "솔리드",
+          "stripes": "스트라이프",
+          "open": "오픈 테이블"
+        },
+        "clock": "{{s}}초 남음",
+        "waitlist": "대기 명단",
+        "empty": "기다리는 사람이 없어요.",
+        "rack": "랙 놓기",
+        "join": "명단에 올리기",
+        "leave": "테이블 떠나기",
+        "leaveList": "명단에서 빠지기",
+        "cloth": "테이블 천",
+        "help": "명단에 올려 플레이하세요. 한 게임에 2~4명: 1대1, 또는 팀전(2대1이나 2대2)이고 팀은 이름을 정해요. 이긴 사람이 남아서 천을 고르고, 나머지는 명단 맨 뒤로 가요. 내 차례: 테이블을 클릭해 큐를 잡고, 움직여 돌리고, 클릭해 내려놓아요. 스페이스로 파워 게이지, 한 번 더 누르면 샷.",
+        "yourShot": "내 샷이에요.",
+        "theirShot": "{{name}}의 샷이에요.",
+        "won": "{{names}} 승리! 이긴 사람이 남아요.",
+        "open": "테이블이 비었어요. 명단에 올려 플레이하세요.",
+        "waiting": "다른 플레이어를 기다리는 중.",
+        "ready": "준비되면 랙을 놓으세요.",
+        "readyOther": "{{name}}이(가) 랙을 놓길 기다리는 중.",
+        "fouls": {
+          "scratch": "파울: 수구가 들어감.",
+          "noHit": "파울: 아무 공도 안 맞음.",
+          "wrongBall": "파울: 다른 공을 먼저 맞힘.",
+          "time": "시간 초과."
+        },
+        "someone": "누군가",
+        "board": "당구",
+        "boardOpen": "테이블 비었어요!",
+        "teamDefault": "팀 {{n}}",
+        "teamName": "우리 팀 이름",
+        "teamSave": "정하기",
+        "nameRejected": "쓸 수 없는 이름이에요. 다른 이름을 써 주세요.",
+        "openRack": "{{name}} 님이 아직 공을 놓지 않아서 테이블의 누구나 놓을 수 있어요."
       }
     }
   },

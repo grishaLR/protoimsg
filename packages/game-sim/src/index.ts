@@ -32,3 +32,36 @@ export type {
   Alien,
   ReplayResult,
 } from './hopper.js';
+export {
+  PoolSim,
+  playPoolShot,
+  poolRack,
+  POOL_W,
+  POOL_H,
+  POOL_BALL_R,
+  POOL_MAX_POWER,
+  POOL_MAX_SHOT_TICKS,
+  POOL_TIP_MAX,
+  POOL_POCKETS,
+  POOL_HEAD_SPOT,
+  POOL_FOOT_SPOT,
+} from './pool.js';
+export type {
+  PoolBall,
+  PoolShot,
+  PoolEvent,
+  PoolState,
+  PoolPocket,
+  PoolShotResult,
+} from './pool.js';
+export {
+  newPoolGame,
+  poolAfterShot,
+  poolTimeout,
+  poolForfeit,
+  poolModeFor,
+  poolSide,
+  poolSideSeats,
+  poolGroupBalls,
+} from './poolRules.js';
+export type { PoolGame, PoolGroup, PoolMode, PoolFoul, PoolShotFacts } from './poolRules.js';

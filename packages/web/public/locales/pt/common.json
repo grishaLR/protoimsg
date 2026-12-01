@@ -215,6 +215,11 @@
         "privateHouse": "Esta é a casa de {{name}}.",
         "visitOver": "A visita acabou.",
         "noAnswer": "Ninguém atendeu."
+      },
+      "arcade": {
+        "chip": "Fliperama · todo mundo",
+        "enter": "O fliperama. Qualquer pessoa pode te ver aqui, e você pode conversar quando estiver perto.",
+        "chipFof": "Fliperama · amigos de amigos"
       }
     },
     "doors": {
@@ -240,6 +245,12 @@
       "neighborhoodOf": {
         "label": "Vizinhança de {{name}}",
         "tooltip": "Saia pela porta da frente: Vizinhança de {{name}}"
+      },
+      "arcade": {
+        "tooltip": "Entre no fliperama."
+      },
+      "leaveArcade": {
+        "tooltip": "Voltar para a praça da cidade."
       }
     },
     "buildings": {
@@ -256,9 +267,27 @@
         "petStore": "Pet shop"
       },
       "underConstruction": "(em construção)",
-      "openingSoon": "(abre em breve)",
-      "tooltip": "Em construção. Este prédio abre mais tarde.",
-      "arcadeTooltip": "O fliperama abre em breve, com jogos lá dentro."
+      "tooltip": "Em construção. Este prédio abre mais tarde."
+    },
+    "arcade": {
+      "stations": {
+        "hopper": "Hopper",
+        "hurdles": "Hurdles",
+        "racer": "Arrancada",
+        "claw": "Máquina de garra",
+        "jukebox": "Jukebox",
+        "pool": "Sinuca",
+        "airHockey": "Air hockey",
+        "pingPong": "Pingue-pongue",
+        "foosball": "Pebolim",
+        "concessions": "Lanchonete",
+        "prizes": "Balcão de prêmios",
+        "restrooms": "Banheiros"
+      },
+      "soon": "Em breve.",
+      "restrooms": "Banheiros para todos os gêneros.",
+      "play": "Jogar {{name}}",
+      "playHint": "Aperte E ou toque"
     },
     "signpost": {
       "label": "Mais vizinhanças",
@@ -471,9 +500,89 @@
         "name": "Town RPG Pack",
         "detail": "arte de Luis Zuno (@ansimuz), CC0"
       },
+      "arcadePack": {
+        "name": "Arcade Game room por Maru",
+        "detail": "as máquinas, paredes e aparelhos do fliperama"
+      },
+      "poolPack": {
+        "name": "SMS 8-Ball Pool por chasersgaming",
+        "detail": "a mesa, as bolas e o placar da sinuca"
+      },
+      "carsPack": {
+        "name": "Veículos vistos de cima por Seveneves.ai",
+        "detail": "os carros da cidade, estacionados e rodando"
+      },
       "rpgActor": {
         "name": "rpg.actor",
         "detail": "sprites de personagens"
+      }
+    },
+    "pool": {
+      "canvasLabel": "Mesa de sinuca",
+      "help": "Clique na mesa para pegar o taco, mova o mouse ou trackpad para girá-lo e clique de novo para soltá-lo. Espaço inicia o medidor de força; Espaço de novo dá a tacada. Clique na bola branca à direita para escolher o efeito. As setas ajustam a mira, R arruma de novo.",
+      "power": "Força (Espaço)",
+      "shoot": "Tacar (Espaço)",
+      "rerack": "Arrumar de novo (R)",
+      "close": "Fechar",
+      "status": {
+        "ready": "Pronto. Mire e aperte Espaço.",
+        "aiming": "Girando o taco. Clique para soltá-lo.",
+        "charging": "Aperte Espaço para tacar.",
+        "moving": "Rolando…",
+        "cleared": "Mesa limpa! Arrumar de novo?"
+      },
+      "cloth": "Pano (C)",
+      "cloths": {
+        "green": "Pano verde",
+        "blue": "Pano azul",
+        "red": "Pano vermelho"
+      },
+      "titleShort": "Sinuca",
+      "live": {
+        "tabTable": "Mesa",
+        "tabPractice": "Treino",
+        "modes": {
+          "eightBall": "Bola 8",
+          "teams": "Equipes"
+        },
+        "players": "Jogadores",
+        "you": "Você",
+        "racks": "Abre",
+        "groups": {
+          "solids": "Lisas",
+          "stripes": "Listradas",
+          "open": "Mesa aberta"
+        },
+        "clock": "Faltam {{s}} s",
+        "waitlist": "Lista de espera",
+        "empty": "Ninguém esperando.",
+        "rack": "Abrir",
+        "join": "Entrar na lista",
+        "leave": "Sair da mesa",
+        "leaveList": "Sair da lista",
+        "cloth": "Pano da mesa",
+        "help": "Entre na lista para jogar. De dois a quatro por partida: um contra um, ou equipes de dois contra um ou dois contra dois, que escolhem o nome. Quem vence fica e escolhe o pano; os outros vão para o fim da lista. Na sua vez: clique na mesa para pegar o taco, mova para girá-lo e clique para soltá-lo; Espaço inicia a força e Espaço de novo dá a tacada.",
+        "yourShot": "Sua tacada.",
+        "theirShot": "Vez de {{name}}.",
+        "won": "{{names}} venceu! Quem vence fica.",
+        "open": "A mesa está livre. Entre na lista para jogar.",
+        "waiting": "Esperando outra pessoa.",
+        "ready": "Abra quando quiser.",
+        "readyOther": "Esperando {{name}} abrir.",
+        "fouls": {
+          "scratch": "Falta: branca na caçapa.",
+          "noHit": "Falta: não acertou nenhuma bola.",
+          "wrongBall": "Falta: bola errada primeiro.",
+          "time": "Tempo esgotado."
+        },
+        "someone": "Alguém",
+        "board": "Sinuca",
+        "boardOpen": "Mesa livre!",
+        "teamDefault": "Equipe {{n}}",
+        "teamName": "Nome da sua equipe",
+        "teamSave": "Nomear",
+        "nameRejected": "Esse nome não é permitido. Tente outro.",
+        "openRack": "{{name}} ainda não arrumou as bolas, então qualquer um na mesa pode."
       }
     }
   },

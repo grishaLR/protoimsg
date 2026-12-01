@@ -388,6 +388,11 @@
         "privateHouse": "This is {{name}}'s house.",
         "visitOver": "The visit's over.",
         "noAnswer": "No answer."
+      },
+      "arcade": {
+        "chip": "Arcade · everyone",
+        "enter": "The arcade. Anyone can see you here, and you can talk when you're close.",
+        "chipFof": "Arcade · friends of friends"
       }
     },
     "doors": {
@@ -413,6 +418,12 @@
       "neighborhoodOf": {
         "label": "{{name}}'s neighborhood",
         "tooltip": "Out the front door to {{name}}'s neighborhood."
+      },
+      "arcade": {
+        "tooltip": "Step inside the arcade."
+      },
+      "leaveArcade": {
+        "tooltip": "Back out to the town square."
       }
     },
     "buildings": {
@@ -429,9 +440,27 @@
         "petStore": "Pet Store"
       },
       "underConstruction": "(under construction)",
-      "openingSoon": "(opening soon)",
-      "tooltip": "Under construction. This building opens later.",
-      "arcadeTooltip": "The arcade opens soon, with games inside."
+      "tooltip": "Under construction. This building opens later."
+    },
+    "arcade": {
+      "stations": {
+        "hopper": "Hopper",
+        "hurdles": "Hurdles",
+        "racer": "Drag race",
+        "claw": "Claw machine",
+        "jukebox": "Jukebox",
+        "pool": "Pool",
+        "airHockey": "Air hockey",
+        "pingPong": "Ping pong",
+        "foosball": "Foosball",
+        "concessions": "Concessions",
+        "prizes": "Prize counter",
+        "restrooms": "Restrooms"
+      },
+      "soon": "Coming soon.",
+      "restrooms": "All-gender restrooms.",
+      "play": "Play {{name}}",
+      "playHint": "Press E or tap"
     },
     "signpost": {
       "label": "More neighborhoods",
@@ -644,9 +673,89 @@
         "name": "Town RPG Pack",
         "detail": "art by Luis Zuno (@ansimuz), CC0"
       },
+      "arcadePack": {
+        "name": "Arcade Game room by Maru",
+        "detail": "the arcade’s cabinets, walls and machines"
+      },
+      "poolPack": {
+        "name": "SMS 8-Ball Pool by chasersgaming",
+        "detail": "the pool table, balls and scoreboard"
+      },
+      "carsPack": {
+        "name": "Top-down vehicles by Seveneves.ai",
+        "detail": "the town’s cars, parked and driving"
+      },
       "rpgActor": {
         "name": "rpg.actor",
         "detail": "character sprites"
+      }
+    },
+    "pool": {
+      "canvasLabel": "Pool table",
+      "help": "Click the table to take hold of the cue, move the mouse or trackpad to swing it, and click again to set it down. Space starts the power gauge; Space again shoots. Click the cue ball on the right to choose spin. Arrow keys nudge your aim, R racks again.",
+      "power": "Power (Space)",
+      "shoot": "Shoot (Space)",
+      "rerack": "Rack again (R)",
+      "close": "Close",
+      "status": {
+        "ready": "Ready. Line up your shot, then press Space.",
+        "aiming": "Swinging the cue. Click to set it down.",
+        "charging": "Press Space to shoot.",
+        "moving": "Rolling…",
+        "cleared": "Table cleared! Rack again?"
+      },
+      "cloth": "Cloth (C)",
+      "cloths": {
+        "green": "Green cloth",
+        "blue": "Blue cloth",
+        "red": "Red cloth"
+      },
+      "titleShort": "Pool",
+      "live": {
+        "tabTable": "Table",
+        "tabPractice": "Practice",
+        "modes": {
+          "eightBall": "8-ball",
+          "teams": "Teams"
+        },
+        "players": "Players",
+        "you": "You",
+        "racks": "Racks",
+        "groups": {
+          "solids": "Solids",
+          "stripes": "Stripes",
+          "open": "Open table"
+        },
+        "clock": "{{s}}s left",
+        "waitlist": "Waitlist",
+        "empty": "Nobody's waiting.",
+        "rack": "Rack 'em",
+        "join": "Join the list",
+        "leave": "Leave the table",
+        "leaveList": "Leave the list",
+        "cloth": "Table cloth",
+        "help": "Join the list to play. Two to four a game: one against one, or teams of two against one or two against two — teams pick their names. Winner stays on and picks the cloth; everyone else goes to the back of the list. On your shot: click the table to take the cue, move to swing it, click to set it down; Space starts the power gauge, Space again shoots.",
+        "yourShot": "Your shot.",
+        "theirShot": "{{name}}'s shot.",
+        "won": "{{names}} won! Winner stays on.",
+        "open": "The table's open. Join the list to play.",
+        "waiting": "Waiting for another player.",
+        "ready": "Rack 'em when you're ready.",
+        "readyOther": "Waiting for {{name}} to rack.",
+        "fouls": {
+          "scratch": "Foul: scratch.",
+          "noHit": "Foul: no ball hit.",
+          "wrongBall": "Foul: wrong ball first.",
+          "time": "Out of time."
+        },
+        "someone": "Someone",
+        "board": "Pool",
+        "boardOpen": "Table's open!",
+        "teamDefault": "Team {{n}}",
+        "teamName": "Your team's name",
+        "teamSave": "Name it",
+        "nameRejected": "That name isn't allowed. Try another.",
+        "openRack": "{{name}} hasn't racked yet, so anyone at the table can."
       }
     }
   },

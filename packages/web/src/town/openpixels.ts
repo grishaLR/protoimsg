@@ -1,5 +1,6 @@
 import { Rectangle, Sprite, Texture, TilingSprite } from 'pixi.js';
 import { TOWN_TILE } from '@protoimsg/shared';
+import type { Painting } from './arcadeArt';
 
 // The OpenPixels tileset by Silveira Neto (CC BY-SA 4.0), drawn from one
 // unmodified sheet: every frame below is a rectangle of it, cut at runtime.
@@ -216,6 +217,30 @@ export class OpenPixels {
       this.baked.set(key, tex);
     }
     const s = new Sprite(tex);
+    s.scale.set(ART_SCALE);
+    return s;
+  }
+
+  /** Art drawn in code (see arcadeArt.ts), made once under `key` and kept with the sheet. */
+  private painted(key: string, p: Painting): Texture {
+    const k = `paint:${key}`;
+    let tex = this.baked.get(k);
+    if (!tex) {
+      const canvas = document.createElement('canvas');
+      canvas.width = p.w;
+      canvas.height = p.h;
+      const ctx = canvas.getContext('2d');
+      if (ctx) p.draw(ctx);
+      tex = Texture.from(canvas);
+      tex.source.scaleMode = 'nearest';
+      this.baked.set(k, tex);
+    }
+    return tex;
+  }
+
+  /** A painting as a world sprite, its top-left at (0, 0). */
+  paint(key: string, p: Painting): Sprite {
+    const s = new Sprite(this.painted(key, p));
     s.scale.set(ART_SCALE);
     return s;
   }

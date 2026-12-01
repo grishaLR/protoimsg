@@ -215,6 +215,11 @@
         "privateHouse": "Đây là nhà của {{name}}.",
         "visitOver": "Chuyến ghé thăm đã kết thúc.",
         "noAnswer": "Không ai trả lời."
+      },
+      "arcade": {
+        "chip": "Khu trò chơi · mọi người",
+        "enter": "Khu trò chơi. Ai cũng có thể thấy bạn ở đây, và bạn có thể nói chuyện khi ở gần.",
+        "chipFof": "Khu trò chơi · bạn của bạn bè"
       }
     },
     "doors": {
@@ -240,6 +245,12 @@
       "neighborhoodOf": {
         "label": "Khu phố của {{name}}",
         "tooltip": "Ra cửa trước: Khu phố của {{name}}"
+      },
+      "arcade": {
+        "tooltip": "Bước vào khu trò chơi."
+      },
+      "leaveArcade": {
+        "tooltip": "Quay lại quảng trường thị trấn."
       }
     },
     "buildings": {
@@ -256,9 +267,27 @@
         "petStore": "Cửa hàng thú cưng"
       },
       "underConstruction": "(đang xây dựng)",
-      "openingSoon": "(sắp mở cửa)",
-      "tooltip": "Đang xây dựng. Tòa nhà này sẽ mở sau.",
-      "arcadeTooltip": "Khu trò chơi sắp mở cửa, có trò chơi bên trong."
+      "tooltip": "Đang xây dựng. Tòa nhà này sẽ mở sau."
+    },
+    "arcade": {
+      "stations": {
+        "hopper": "Hopper",
+        "hurdles": "Hurdles",
+        "racer": "Đua tăng tốc",
+        "claw": "Máy gắp thú",
+        "jukebox": "Máy hát tự động",
+        "pool": "Bi-a",
+        "airHockey": "Khúc côn cầu bàn",
+        "pingPong": "Bóng bàn",
+        "foosball": "Bi lắc",
+        "concessions": "Quầy ăn vặt",
+        "prizes": "Quầy đổi quà",
+        "restrooms": "Nhà vệ sinh"
+      },
+      "soon": "Sắp ra mắt.",
+      "restrooms": "Nhà vệ sinh cho mọi giới.",
+      "play": "Chơi {{name}}",
+      "playHint": "Nhấn E hoặc chạm"
     },
     "signpost": {
       "label": "Thêm khu phố",
@@ -471,9 +500,89 @@
         "name": "Town RPG Pack",
         "detail": "hình vẽ của Luis Zuno (@ansimuz), CC0"
       },
+      "arcadePack": {
+        "name": "Arcade Game room của Maru",
+        "detail": "máy chơi game, tường và thiết bị của khu trò chơi"
+      },
+      "poolPack": {
+        "name": "SMS 8-Ball Pool của chasersgaming",
+        "detail": "bàn bi-a, bi và bảng điểm"
+      },
+      "carsPack": {
+        "name": "Xe nhìn từ trên xuống của Seveneves.ai",
+        "detail": "những chiếc xe đỗ và chạy trong thị trấn"
+      },
       "rpgActor": {
         "name": "rpg.actor",
         "detail": "sprite nhân vật"
+      }
+    },
+    "pool": {
+      "canvasLabel": "Bàn bi-a",
+      "help": "Nhấp vào bàn để cầm cơ, di chuột hoặc bàn di để xoay cơ, rồi nhấp lần nữa để đặt xuống. Phím cách bắt đầu thanh lực; nhấn lần nữa để đánh. Nhấp vào bi trắng bên phải để chọn xoáy. Phím mũi tên chỉnh ngắm, R xếp lại.",
+      "power": "Lực (phím cách)",
+      "shoot": "Đánh (phím cách)",
+      "rerack": "Xếp lại (R)",
+      "close": "Đóng",
+      "status": {
+        "ready": "Sẵn sàng. Ngắm rồi nhấn phím cách.",
+        "aiming": "Đang xoay cơ. Nhấp để đặt xuống.",
+        "charging": "Nhấn phím cách để đánh.",
+        "moving": "Đang lăn…",
+        "cleared": "Sạch bàn! Xếp lại nhé?"
+      },
+      "cloth": "Nỉ bàn (C)",
+      "cloths": {
+        "green": "Nỉ xanh lá",
+        "blue": "Nỉ xanh dương",
+        "red": "Nỉ đỏ"
+      },
+      "titleShort": "Bi-a",
+      "live": {
+        "tabTable": "Bàn",
+        "tabPractice": "Luyện tập",
+        "modes": {
+          "eightBall": "Bi 8",
+          "teams": "Đồng đội"
+        },
+        "players": "Người chơi",
+        "you": "Bạn",
+        "racks": "Xếp bi",
+        "groups": {
+          "solids": "Bi trơn",
+          "stripes": "Bi sọc",
+          "open": "Bàn mở"
+        },
+        "clock": "Còn {{s}} giây",
+        "waitlist": "Danh sách chờ",
+        "empty": "Không ai đang chờ.",
+        "rack": "Xếp bi",
+        "join": "Vào danh sách",
+        "leave": "Rời bàn",
+        "leaveList": "Rời danh sách",
+        "cloth": "Nỉ bàn",
+        "help": "Vào danh sách để chơi. Mỗi ván hai đến bốn người: một đấu một, hoặc theo đội — hai đấu một hay hai đấu hai, và các đội tự đặt tên. Người thắng ở lại và chọn màu nỉ; những người khác về cuối danh sách. Đến lượt bạn: nhấp vào bàn để cầm cơ, di chuyển để xoay, nhấp để đặt xuống; phím cách bắt đầu thanh lực, nhấn lần nữa để đánh.",
+        "yourShot": "Lượt của bạn.",
+        "theirShot": "Lượt của {{name}}.",
+        "won": "{{names}} thắng! Người thắng ở lại.",
+        "open": "Bàn đang trống. Vào danh sách để chơi.",
+        "waiting": "Đang chờ thêm một người chơi.",
+        "ready": "Xếp bi khi bạn sẵn sàng.",
+        "readyOther": "Đang chờ {{name}} xếp bi.",
+        "fouls": {
+          "scratch": "Lỗi: bi cái rơi lỗ.",
+          "noHit": "Lỗi: không chạm bi nào.",
+          "wrongBall": "Lỗi: chạm sai bi trước.",
+          "time": "Hết giờ."
+        },
+        "someone": "Ai đó",
+        "board": "Bi-a",
+        "boardOpen": "Bàn trống!",
+        "teamDefault": "Đội {{n}}",
+        "teamName": "Tên đội của bạn",
+        "teamSave": "Đặt tên",
+        "nameRejected": "Tên này không được phép. Hãy thử tên khác.",
+        "openRack": "{{name}} chưa xếp bi, nên ai ở bàn cũng có thể xếp."
       }
     }
   },

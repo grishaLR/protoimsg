@@ -48,7 +48,12 @@ async function migrate() {
   await sql.end();
 }
 
-migrate().catch((err: unknown) => {
-  console.error('Migration failed:', err);
-  process.exit(1);
-});
+// Exit explicitly: a stray handle (seen once on a dev TTY after the pool had
+// closed) must not keep `pnpm dev:up` from moving on to the dev servers.
+migrate().then(
+  () => process.exit(0),
+  (err: unknown) => {
+    console.error('Migration failed:', err);
+    process.exit(1);
+  },
+);

@@ -213,6 +213,11 @@
         "privateHouse": "Wannan gidan {{name}} ne.",
         "visitOver": "Ziyarar ta ƙare.",
         "noAnswer": "Babu amsa."
+      },
+      "arcade": {
+        "chip": "Dakin Wasanni · kowa",
+        "enter": "Dakin wasanni. Kowa zai iya ganin ka a nan, kuma za ka iya magana idan kuna kusa.",
+        "chipFof": "Dakin Wasanni · abokan abokai"
       }
     },
     "doors": {
@@ -238,6 +243,12 @@
       "neighborhoodOf": {
         "label": "Unguwar {{name}}",
         "tooltip": "Fita ta ƙofar gaba: Unguwar {{name}}"
+      },
+      "arcade": {
+        "tooltip": "Shiga dakin wasanni."
+      },
+      "leaveArcade": {
+        "tooltip": "Koma dandalin gari."
       }
     },
     "buildings": {
@@ -254,9 +265,27 @@
         "petStore": "Shagon Dabbobi"
       },
       "underConstruction": "(ana gini)",
-      "openingSoon": "(za a buɗe nan ba da jimawa ba)",
-      "tooltip": "Ana gini. Za a buɗe wannan gini daga baya.",
-      "arcadeTooltip": "Za a buɗe dakin wasanni nan ba da jimawa ba, da wasanni a ciki."
+      "tooltip": "Ana gini. Za a buɗe wannan gini daga baya."
+    },
+    "arcade": {
+      "stations": {
+        "hopper": "Hopper",
+        "hurdles": "Hurdles",
+        "racer": "Tseren gudu",
+        "claw": "Injin kama",
+        "jukebox": "Akwatin kiɗa",
+        "pool": "Pool",
+        "airHockey": "Hockey na iska",
+        "pingPong": "Kwallon tebur",
+        "foosball": "Kwallon kafa ta tebur",
+        "concessions": "Kayan ciye-ciye",
+        "prizes": "Teburin kyaututtuka",
+        "restrooms": "Bandakuna"
+      },
+      "soon": "Ana zuwa nan ba da jimawa ba.",
+      "restrooms": "Bandakuna na kowane jinsi.",
+      "play": "Yi wasan {{name}}",
+      "playHint": "Danna E ko taɓa"
     },
     "signpost": {
       "label": "Ƙarin unguwanni",
@@ -469,9 +498,89 @@
         "name": "Town RPG Pack",
         "detail": "zane na Luis Zuno (@ansimuz), CC0"
       },
+      "arcadePack": {
+        "name": "Arcade Game room daga Maru",
+        "detail": "injuna da bangon dakin wasanni"
+      },
+      "poolPack": {
+        "name": "SMS 8-Ball Pool daga chasersgaming",
+        "detail": "teburin pool, kwallaye da allon maki"
+      },
+      "carsPack": {
+        "name": "Motoci daga sama na Seveneves.ai",
+        "detail": "motocin gari, masu tsayawa da masu tafiya"
+      },
       "rpgActor": {
         "name": "rpg.actor",
         "detail": "sprites na haruffa"
+      }
+    },
+    "pool": {
+      "canvasLabel": "Teburin pool",
+      "help": "Danna teburin don riƙe sanda, motsa linzamin kwamfuta ko trackpad don juya shi, sannan ka sake danna don ajiye shi. Space yana fara ma'aunin ƙarfi; sake danna Space don bugawa. Danna farar kwallon dama don zaɓar juyi. Maɓallan kibiya suna gyara nufi, R yana sake jera.",
+      "power": "Ƙarfi (Space)",
+      "shoot": "Buga (Space)",
+      "rerack": "Sake jera (R)",
+      "close": "Rufe",
+      "status": {
+        "ready": "A shirye. Nufa, sannan danna Space.",
+        "aiming": "Sanda yana juyawa. Danna don ajiye shi.",
+        "charging": "Danna Space don bugawa.",
+        "moving": "Suna birgima…",
+        "cleared": "An share teburi! A sake jera?"
+      },
+      "cloth": "Yadi (C)",
+      "cloths": {
+        "green": "Yadi kore",
+        "blue": "Yadi shuɗi",
+        "red": "Yadi ja"
+      },
+      "titleShort": "Pool",
+      "live": {
+        "tabTable": "Tebur",
+        "tabPractice": "Atisaye",
+        "modes": {
+          "eightBall": "Kwallo 8",
+          "teams": "Ƙungiyoyi"
+        },
+        "players": "'Yan wasa",
+        "you": "Kai",
+        "racks": "Yana jera",
+        "groups": {
+          "solids": "Masu launi ɗaya",
+          "stripes": "Masu ratsi",
+          "open": "Tebur a buɗe"
+        },
+        "clock": "Saura daƙiƙa {{s}}",
+        "waitlist": "Jerin jira",
+        "empty": "Babu mai jira.",
+        "rack": "Jera",
+        "join": "Shiga jerin",
+        "leave": "Bar teburin",
+        "leaveList": "Bar jerin",
+        "cloth": "Yadin tebur",
+        "help": "Shiga jerin don yin wasa. Mutum biyu zuwa huɗu a wasa: ɗaya da ɗaya, ko ƙungiyoyi — biyu da ɗaya ko biyu da biyu; ƙungiyoyi suna zaɓar sunayensu. Wanda ya ci yana tsayawa ya zaɓi yadi; sauran su koma ƙarshen jerin. A lokacinka: danna teburin don riƙe sanda, motsa don juyawa, danna don ajiyewa; Space yana fara ma'aunin ƙarfi, sake danna Space don bugawa.",
+        "yourShot": "Lokacinka ne.",
+        "theirShot": "Lokacin {{name}} ne.",
+        "won": "{{names}} ya ci! Wanda ya ci yana tsayawa.",
+        "open": "Teburin a buɗe yake. Shiga jerin don yin wasa.",
+        "waiting": "Ana jiran wani ɗan wasa.",
+        "ready": "Jera idan ka shirya.",
+        "readyOther": "Ana jiran {{name}} ya jera.",
+        "fouls": {
+          "scratch": "Laifi: farar kwallo ta faɗa.",
+          "noHit": "Laifi: ba a taɓa kwallo ba.",
+          "wrongBall": "Laifi: kwallon da ba daidai ba da farko.",
+          "time": "Lokaci ya ƙare."
+        },
+        "someone": "Wani",
+        "board": "Pool",
+        "boardOpen": "Teburin a buɗe!",
+        "teamDefault": "Ƙungiya {{n}}",
+        "teamName": "Sunan ƙungiyarku",
+        "teamSave": "Sa suna",
+        "nameRejected": "Ba a yarda da wannan sunan ba. Gwada wani.",
+        "openRack": "{{name}} bai jera ƙwallaye ba tukuna, don haka kowa a teburin zai iya."
       }
     }
   },

@@ -9,22 +9,31 @@ export const TOWN_TILE = 32;
  * - `home` — your private room. You spawn here; guests need you to let them in.
  * - `neighborhood` — outside your front door, behind a gate. Community only.
  * - `square` — the public town square outside every gate. Everyone.
+ * - `arcade` — inside the arcade, off the square. Public, like the square.
  */
-export type TownSceneKind = 'home' | 'neighborhood' | 'square';
+export type TownSceneKind = 'home' | 'neighborhood' | 'square' | 'arcade';
 
-export type TownScene = { kind: 'home' | 'neighborhood'; owner: string } | { kind: 'square' };
+/** Scenes everyone shares: one of each, open to all, nobody owns them. */
+export type TownPublicKind = 'square' | 'arcade';
+
+export type TownScene = { kind: 'home' | 'neighborhood'; owner: string } | { kind: TownPublicKind };
+
+/** Public scenes follow the square's rules: open, everyone sees everyone (or friends of friends). */
+export function townScenePublic(kind: TownSceneKind): kind is TownPublicKind {
+  return kind === 'square' || kind === 'arcade';
+}
 
 // ATProto DID syntax (method-specific id can't end in ':' or '%'), length-capped.
 const DID_RE = /^did:[a-z]+:[a-zA-Z0-9._:%-]{0,2000}[a-zA-Z0-9._-]$/;
 
-/** Wire id of a scene: `home:{did}`, `neighborhood:{did}` or `square`. */
+/** Wire id of a scene: `home:{did}`, `neighborhood:{did}`, `square` or `arcade`. */
 export function townSceneId(scene: TownScene): string {
-  return scene.kind === 'square' ? 'square' : `${scene.kind}:${scene.owner}`;
+  return 'owner' in scene ? `${scene.kind}:${scene.owner}` : scene.kind;
 }
 
 /** Inverse of `townSceneId`; null for anything malformed. */
 export function parseTownSceneId(id: string): TownScene | null {
-  if (id === 'square') return { kind: 'square' };
+  if (id === 'square' || id === 'arcade') return { kind: id };
   const sep = id.indexOf(':');
   if (sep < 0) return null;
   const kind = id.slice(0, sep);
@@ -187,12 +196,67 @@ export const TOWN_SQUARE_LAYOUT = {
 /** Every building in the square, in a fixed order. */
 export const TOWN_BUILDING_IDS = Object.keys(TOWN_SQUARE_LAYOUT.buildings) as TownBuildingId[];
 
+/** The arcade's glass doors on the square: the middle two tiles of its front row. */
+export const TOWN_ARCADE_DOOR = {
+  x: TOWN_SQUARE_LAYOUT.buildings.arcade.x + 2,
+  y: TOWN_SQUARE_LAYOUT.buildings.arcade.y + TOWN_SQUARE_LAYOUT.buildings.arcade.h - 1,
+  w: 2,
+  h: 1,
+} as const;
+
+/** Things to do in the arcade. Each will launch a game (or a counter) of its own. */
+export type TownArcadeStationId =
+  | 'hopper'
+  | 'hurdles'
+  | 'racer'
+  | 'claw'
+  | 'jukebox'
+  | 'pool'
+  | 'airHockey'
+  | 'pingPong'
+  | 'foosball'
+  | 'concessions'
+  | 'prizes'
+  | 'restrooms';
+
+/**
+ * Inside the arcade: back wall (two rows) with the restrooms' doors, a row of
+ * cabinets against it, and the concessions counter on the right; game tables
+ * across the floor; café tables, a prize counter and the way out at the
+ * bottom. Like every scene, things face down, toward you.
+ */
+export const TOWN_ARCADE_LAYOUT = {
+  w: 26,
+  h: 18,
+  door: { x: 12, y: 17, w: 2, h: 1 },
+  /** Where each station stands (and blocks). Wall-mounted ones sit in the back wall. */
+  stations: {
+    restrooms: { x: 2, y: 0, w: 3, h: 2 },
+    hopper: { x: 7, y: 2, w: 1, h: 1 },
+    hurdles: { x: 9, y: 2, w: 1, h: 1 },
+    racer: { x: 11, y: 2, w: 3, h: 1 },
+    claw: { x: 14, y: 2, w: 1, h: 1 },
+    jukebox: { x: 16, y: 2, w: 1, h: 1 },
+    concessions: { x: 18, y: 5, w: 7, h: 1 },
+    pool: { x: 3, y: 8, w: 4, h: 2 },
+    airHockey: { x: 10, y: 8, w: 3, h: 2 },
+    pingPong: { x: 3, y: 13, w: 3, h: 2 },
+    foosball: { x: 10, y: 13, w: 3, h: 2 },
+    prizes: { x: 19, y: 14, w: 3, h: 1 },
+  } satisfies Record<TownArcadeStationId, TownRect>,
+} as const;
+
+export const TOWN_ARCADE_STATION_IDS = Object.keys(
+  TOWN_ARCADE_LAYOUT.stations,
+) as TownArcadeStationId[];
+
 /** Max gates the row shows (yours + others); the rest are on the signpost. */
 export const TOWN_GATE_SLOTS = TOWN_SQUARE_LAYOUT.gateSlots.length;
 
 const H = TOWN_HOME_LAYOUT;
 const N = TOWN_NEIGHBORHOOD_LAYOUT;
 const S = TOWN_SQUARE_LAYOUT;
+const A = TOWN_ARCADE_LAYOUT;
 
 export const TOWN_LAYOUTS: Record<TownSceneKind, TownLayout> = {
   home: {
@@ -216,16 +280,28 @@ export const TOWN_LAYOUTS: Record<TownSceneKind, TownLayout> = {
   square: {
     w: S.w,
     h: S.h,
-    doorways: S.gateSlots.map((x, slot) => ({
-      x,
-      y: S.fenceY,
-      w: 2,
-      h: 1,
-      to: 'neighborhood' as const,
-      slot,
-    })),
-    arrivals: {},
+    doorways: [
+      ...S.gateSlots.map((x, slot) => ({
+        x,
+        y: S.fenceY,
+        w: 2,
+        h: 1,
+        to: 'neighborhood' as const,
+        slot,
+      })),
+      { ...TOWN_ARCADE_DOOR, to: 'arcade' },
+    ],
+    // Out of the arcade: on the sidewalk below its doors, facing the street.
+    arrivals: { arcade: between(TOWN_ARCADE_DOOR.x, TOWN_ARCADE_DOOR.y + 1, DIR_DOWN) },
     spawn: townGateArrival(S.ownSlot),
+  },
+  arcade: {
+    w: A.w,
+    h: A.h,
+    doorways: [{ ...A.door, to: 'square' }],
+    // Just inside the doors, facing in.
+    arrivals: {},
+    spawn: between(A.door.x, A.door.y - 1, DIR_UP),
   },
 };
 
@@ -258,8 +334,8 @@ export function townDoorwayTarget(
   door: TownDoorway,
   gates: readonly TownGate[],
 ): TownScene | null {
-  if (door.to === 'square') return { kind: 'square' };
-  if (from.kind !== 'square') return { kind: door.to, owner: from.owner };
+  if (townScenePublic(door.to)) return { kind: door.to };
+  if ('owner' in from) return { kind: door.to, owner: from.owner };
   const gate = gates.find((g) => g.slot === door.slot);
   return gate ? { kind: 'neighborhood', owner: gate.owner } : null;
 }

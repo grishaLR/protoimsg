@@ -13,6 +13,8 @@ import {
   type FederatedPointerEvent,
 } from 'pixi.js';
 import {
+  TOWN_ARCADE_LAYOUT,
+  TOWN_ARCADE_STATION_IDS,
   TOWN_BUILDING_IDS,
   TOWN_BUILD_AREA,
   TOWN_BUILTINS,
@@ -28,6 +30,7 @@ import {
   validateTownLayout,
 } from '@protoimsg/shared';
 import type {
+  TownArcadeStationId,
   TownBuiltinId,
   TownDisplayed,
   TownDoorway,
@@ -64,6 +67,11 @@ import {
 import { loadDisplayArt } from './displayArt';
 import { PeerClock, PeerTrack, type PeerSample } from './peerMotion';
 import { pictureKey, type WardrobeItem } from './wardrobeItems';
+import { CHALKBOARD_TEXT, POOL_CHALKBOARD } from './arcade';
+import { ARCADE_PACK_SHEET, ArcadePack } from './arcadePack';
+import { TOWN_CARS_SHEET, TownCars } from './cars';
+import { Traffic } from './traffic';
+import { SQUARE_TRAFFIC } from './city';
 import { Marquee } from './marquee';
 import { OPENPIXELS_SHEET, OpenPixels } from './openpixels';
 import {
@@ -77,6 +85,7 @@ import {
   sceneSpace,
   type SceneMap,
 } from './map';
+import { isTextEntry, panelOwnsKeys, spaceBelongsToFocus } from '../lib/key-focus';
 
 export type { SignId };
 
@@ -162,6 +171,9 @@ const TALK_KEY = 'e';
 const GUIDE_SHEET = '/assets/town/protobuddy.png';
 /** Close enough to talk to the guide, and how far to walk off before it ends. */
 const GUIDE_NEAR = TILE * 1.75;
+/** Close enough to an arcade station to use it, and how far to walk off before it lets go. */
+const STATION_NEAR = TILE * 0.9;
+const STATION_FAR = TILE * 1.4;
 const GUIDE_FAR = TILE * 2.25;
 /** The guide strolls about near his spot: this far (px), at an easy pace. */
 const GUIDE_WANDER = TILE * 3;
@@ -251,30 +263,6 @@ interface Peer {
 const MOVE_KEYS = new Set(['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'a', 'd', 'w', 's']);
 const SPRINT_KEY = ' ';
 
-/** Focus is in somewhere you type — every key belongs to it. */
-function isTextEntry(target: EventTarget | null): boolean {
-  if (!(target instanceof HTMLElement)) return false;
-  return target.isContentEditable || target.closest('input, textarea, select') !== null;
-}
-
-/**
- * A panel that handles its own keys (`data-town-keys="own"`, e.g. a list you
- * scroll with the arrows): while focus is inside it, nothing walks you around.
- */
-function panelOwnsKeys(target: EventTarget | null): boolean {
-  return target instanceof HTMLElement && target.closest('[data-town-keys="own"]') !== null;
-}
-
-/**
- * Space presses a control only when the keyboard put focus there. A button
- * you clicked with the mouse keeps focus too, but Space should still sprint.
- */
-function spaceBelongsToFocus(target: EventTarget | null): boolean {
-  if (isTextEntry(target) || panelOwnsKeys(target)) return true;
-  if (!(target instanceof HTMLElement)) return false;
-  return target.closest('button, a, [role="button"]') !== null && target.matches(':focus-visible');
-}
-
 /** How long the guide stands between strolls. */
 function guidePause(): number {
   return GUIDE_PAUSE_MIN_MS + Math.random() * (GUIDE_PAUSE_MAX_MS - GUIDE_PAUSE_MIN_MS);
@@ -330,9 +318,18 @@ export class WorldEngine {
   private sceneNodes: Container[] = [];
   /** The OpenPixels sheet everything in the world is drawn from. */
   private art: OpenPixels | null = null;
+  /** The arcade's own art (its walls, cabinets, counter); null if it didn't load. */
+  private pack: ArcadePack | null = null;
+  /** The square's parked cars (one sheet). */
+  private cars: TownCars | null = null;
+  /** The square's cars driving laps of its roads (only while you're in the square). */
+  private traffic: Traffic | null = null;
   /** Pack art for placeable pieces, by builtin id. */
   private pieceTextures = new Map<string, Texture>();
   private signTexts = new Map<SignId, Text>();
+  /** The pool waitlist chalked up on the arcade's easel: its lines, and what shows them. */
+  private poolBoardLines: string[] = [];
+  private poolBoardNode: Container | null = null;
   /** The square's name boards, one over each building's door. */
   private marquees: Marquee[] = [];
   private marqueeMs = 0;
@@ -347,6 +344,8 @@ export class WorldEngine {
   private guide: Avatar | null = null;
   private guideFrames: Promise<Texture[][] | null> | null = null;
   private guideNear = false;
+  /** The arcade station you're standing beside, if any. */
+  private stationNear: TownArcadeStationId | null = null;
   /** Where he is now, where he's strolling to, and how long until he moves on. */
   private guideX = 0;
   private guideY = 0;
@@ -424,6 +423,8 @@ export class WorldEngine {
   private sendAccumMs = 0;
 
   private inputEnabled = true;
+  /** A game (pool) is open: the town's keys and joystick belong to it. Apart from inputEnabled, which text fields toggle. */
+  private gamePaused = false;
   private destroyed = false;
   private ready = false;
   private readyPromise: Promise<void>;
@@ -445,6 +446,10 @@ export class WorldEngine {
 
   /** Asked to talk to the guide: E beside him, or clicked / tapped him. */
   onGuideTalk?: () => void;
+  /** Walked up to (an id) or away from (null) one of the arcade's stations. */
+  onStationNear?: (station: TownArcadeStationId | null) => void;
+  /** Asked to use the station you're beside: E, or the panel's button. */
+  onStationUse?: (station: TownArcadeStationId) => void;
 
   /** Build mode started, changed (piece, what's in front of you) or ended (null). */
   onBuildChange?: (view: TownBuildView | null) => void;
@@ -572,6 +577,49 @@ export class WorldEngine {
   guideSay(text: string): void {
     const ms = GUIDE_BUBBLE_BASE_MS + text.length * GUIDE_BUBBLE_MS_PER_CHAR;
     this.guide?.showBubble(text, ms, GUIDE_BUBBLE_WRAP);
+  }
+
+  /** What the arcade's chalkboard says: a heading, then the pool waitlist (or who's playing). */
+  setPoolBoard(lines: string[]): void {
+    if (lines.join('\n') === this.poolBoardLines.join('\n') && this.poolBoardNode) return;
+    this.poolBoardLines = lines;
+    this.drawPoolBoard();
+  }
+
+  /** Chalk the lines onto the easel by the pool table (arcade only). */
+  private drawPoolBoard(): void {
+    if (this.poolBoardNode) {
+      this.sceneNodes = this.sceneNodes.filter((n) => n !== this.poolBoardNode);
+      this.poolBoardNode.destroy({ children: true });
+      this.poolBoardNode = null;
+    }
+    if (this.map.kind !== 'arcade' || this.poolBoardLines.length === 0) return;
+    const easel = POOL_CHALKBOARD;
+    // The easel art (64×56) stands on its tiles, centred: find its board.
+    const left = Math.round((easel.x + easel.w / 2) * TILE - 32) + CHALKBOARD_TEXT.x;
+    const top = (easel.y + easel.h) * TILE - 56 - 2 + CHALKBOARD_TEXT.y;
+    const node = new Container();
+    this.poolBoardLines.slice(0, 4).forEach((line, i) => {
+      const text = new Text({
+        text: line,
+        style: {
+          fontFamily: 'monospace',
+          fontSize: i === 0 ? 7 : 6,
+          fontWeight: i === 0 ? 'bold' : 'normal',
+          fill: 0xf2f0e6,
+          wordWrap: false,
+        },
+      });
+      text.position.set(left, top + i * 8);
+      // Long names stop at the board's edge.
+      if (text.width > CHALKBOARD_TEXT.w) text.scale.x = CHALKBOARD_TEXT.w / text.width;
+      node.addChild(text);
+    });
+    node.eventMode = 'none';
+    // Over the easel, under anyone standing in front of it.
+    node.zIndex = (easel.y + easel.h) * TILE - 1 + 0.6;
+    this.poolBoardNode = node;
+    this.addSceneNode(node);
   }
 
   /** Re-read every sign's text (language changed, a name resolved, …). */
@@ -894,6 +942,7 @@ export class WorldEngine {
    * arrow keys, slower when it's only partly pushed.
    */
   setStick(x: number, y: number): void {
+    if (this.gamePaused) return;
     this.stick = { x, y };
   }
 
@@ -1328,7 +1377,7 @@ export class WorldEngine {
     guide.container.cursor = 'pointer';
     // Only beside him (like E): walking away is what ends the chat.
     guide.container.on('pointertap', () => {
-      if (this.guideNear && !this.atDoor && this.inputEnabled) this.onGuideTalk?.();
+      if (this.guideNear && !this.atDoor && this.acceptsInput) this.onGuideTalk?.();
     });
     this.guide = guide;
     this.world.addChild(guide.container);
@@ -1377,6 +1426,32 @@ export class WorldEngine {
    * The guide strolls about until you're beside him; then he stops and turns
    * to face you. Client-side only: everyone sees him wander his own way.
    */
+  /**
+   * Which arcade station you're beside, if any: the nearest whose tiles are
+   * within reach of you. A little slack before letting go, so standing at the
+   * edge doesn't flicker the prompt.
+   */
+  private updateStation(): void {
+    let near: TownArcadeStationId | null = null;
+    if (this.map.kind === 'arcade' && !this.atDoor) {
+      let best = Infinity;
+      for (const id of TOWN_ARCADE_STATION_IDS) {
+        const r = TOWN_ARCADE_LAYOUT.stations[id];
+        const dx = Math.max(r.x * TILE - this.px, 0, this.px - (r.x + r.w) * TILE);
+        const dy = Math.max(r.y * TILE - this.py, 0, this.py - (r.y + r.h) * TILE);
+        const d = Math.hypot(dx, dy);
+        const reach = id === this.stationNear ? STATION_FAR : STATION_NEAR;
+        if (d < reach && d < best) {
+          best = d;
+          near = id;
+        }
+      }
+    }
+    if (near === this.stationNear) return;
+    this.stationNear = near;
+    this.onStationNear?.(near);
+  }
+
   private updateGuide(dtMs: number): void {
     const guide = this.guide;
     let near = false;
@@ -1494,10 +1569,26 @@ export class WorldEngine {
     if (!enabled) this.keys.clear();
   }
 
+  /** Pause the town's own input while a game is open (focus moving in and out of a text field doesn't undo it). */
+  setGamePaused(paused: boolean): void {
+    this.gamePaused = paused;
+    if (paused) {
+      this.keys.clear();
+      this.stick = { x: 0, y: 0 };
+    }
+  }
+
+  /** Do the town's keys walk you around right now? */
+  private get acceptsInput(): boolean {
+    return this.inputEnabled && !this.gamePaused;
+  }
+
   /** Load shared textures; false if the engine was destroyed meanwhile. */
   private async loadAssets(): Promise<boolean> {
-    const [sheet, ...pieces] = await Promise.all([
+    const [sheet, packSheet, carsSheet, ...pieces] = await Promise.all([
       loadImage(OPENPIXELS_SHEET).catch(() => null),
+      loadImage(ARCADE_PACK_SHEET).catch(() => null),
+      loadImage(TOWN_CARS_SHEET).catch(() => null),
       ...SPRITE_PIECES.map((id) => loadTexture(`${ASSET_BASE}/objects/${id}.png`)),
     ]);
     for (const t of pieces) {
@@ -1508,6 +1599,18 @@ export class WorldEngine {
       base.source.scaleMode = 'nearest';
       this.ownedTextures.push(base);
       this.art = new OpenPixels(base, sheet);
+    }
+    if (packSheet) {
+      const base = Texture.from(packSheet);
+      base.source.scaleMode = 'nearest';
+      this.ownedTextures.push(base);
+      this.pack = new ArcadePack(base, packSheet);
+    }
+    if (carsSheet) {
+      const base = Texture.from(carsSheet);
+      base.source.scaleMode = 'nearest';
+      this.ownedTextures.push(base);
+      this.cars = new TownCars(base);
     }
     SPRITE_PIECES.forEach((id, i) => {
       const t = pieces[i];
@@ -1530,6 +1633,7 @@ export class WorldEngine {
     // `context: true` frees each Graphics' geometry; textures are shared, keep them.
     for (const node of this.sceneNodes) node.destroy({ children: true, context: true });
     this.sceneNodes = [];
+    this.traffic = null; // its sprites were scene nodes
     this.drawLayout();
     this.onSignHover?.(null, 0, 0);
     const art = this.art;
@@ -1542,9 +1646,20 @@ export class WorldEngine {
     }
 
     if (art) {
-      for (const piece of buildStructures(art, map.kind, this.openSlots, this.hasMoreGates)) {
+      for (const piece of buildStructures(
+        art,
+        map.kind,
+        this.openSlots,
+        this.hasMoreGates,
+        this.pack,
+        this.cars,
+      )) {
         this.addSceneNode(piece);
       }
+    }
+    if (map.kind === 'square' && this.cars) {
+      this.traffic = new Traffic(this.cars, SQUARE_TRAFFIC);
+      for (const car of this.traffic.sprites()) this.addSceneNode(car);
     }
     this.windowGlow = null;
     if (map.kind === 'neighborhood') {
@@ -1553,6 +1668,8 @@ export class WorldEngine {
       this.addSceneNode(this.windowGlow);
     }
     this.buildSignLabels();
+    this.poolBoardNode = null; // went with the old scene's nodes
+    this.drawPoolBoard();
     if (map.kind === 'square' || (map.kind === 'neighborhood' && this.guideInYard)) {
       void this.addGuide();
     }
@@ -1587,6 +1704,10 @@ export class WorldEngine {
     if (this.guideNear) {
       this.guideNear = false;
       this.onGuideNear?.(false);
+    }
+    if (this.stationNear) {
+      this.stationNear = null;
+      this.onStationNear?.(null);
     }
   }
 
@@ -1758,7 +1879,7 @@ export class WorldEngine {
   // ── Input ─────────────────────────────────────────────────────────────
 
   private onKeyDown = (e: KeyboardEvent): void => {
-    if (!this.inputEnabled) return;
+    if (!this.acceptsInput) return;
     if (this.onBuildKey(e)) return;
     if (
       this.guideNear &&
@@ -1772,6 +1893,20 @@ export class WorldEngine {
       buildKeysApply(e.target)
     ) {
       this.onGuideTalk?.();
+      e.preventDefault();
+      return;
+    }
+    if (
+      this.stationNear &&
+      e.key.toLowerCase() === TALK_KEY &&
+      !e.repeat &&
+      !e.metaKey &&
+      !e.ctrlKey &&
+      !e.altKey &&
+      !isTextEntry(e.target) &&
+      !panelOwnsKeys(e.target)
+    ) {
+      this.onStationUse?.(this.stationNear);
       e.preventDefault();
       return;
     }
@@ -1853,6 +1988,13 @@ export class WorldEngine {
     const dtMs = Math.min(this.app.ticker.deltaMS, MAX_FRAME_MS);
     const dt = dtMs / 1000;
     this.chaseMarquees(dtMs);
+    if (this.traffic) {
+      // Cars stop for anyone in the road: you, everyone you can see, the guide.
+      const people = [{ x: this.px, y: this.py }];
+      for (const p of this.peers.values()) people.push({ x: p.x, y: p.y });
+      if (this.guide) people.push({ x: this.guideX, y: this.guideY });
+      this.traffic.update(dtMs, people);
+    }
 
     let dx = 0;
     let dy = 0;
@@ -1890,6 +2032,7 @@ export class WorldEngine {
     this.player.setPosition(this.px, this.py);
     this.checkDoorway();
     this.updateGuide(dtMs);
+    this.updateStation();
     // Walking aims in front of you again (until the mouse moves).
     if (moving && this.pointerTile) {
       this.pointerTile = null;
@@ -2065,6 +2208,8 @@ export class WorldEngine {
     // app.destroy nulls ("Cannot read properties of null (reading 'gc')").
     this.art?.destroy();
     this.art = null;
+    this.pack?.destroy();
+    this.pack = null;
     for (const t of this.frameTextures) t.destroy();
     this.frameTextures = [];
     for (const ac of this.displayLoading.values()) ac.abort();

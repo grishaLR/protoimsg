@@ -134,6 +134,23 @@ export function TownBetaNotice({
             — {t('town.credits.townPack.detail')}
           </li>
           <li>
+            {t('town.credits.arcadePack.name')} — {t('town.credits.arcadePack.detail')}
+          </li>
+          <li>
+            <a
+              className={styles.link}
+              href="https://chasersgaming.itch.io/asset-pack-8-ball-pool-sms"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {t('town.credits.poolPack.name')}
+            </a>{' '}
+            — {t('town.credits.poolPack.detail')}
+          </li>
+          <li>
+            {t('town.credits.carsPack.name')} — {t('town.credits.carsPack.detail')}
+          </li>
+          <li>
             <a
               className={styles.link}
               href="https://rpg.actor"

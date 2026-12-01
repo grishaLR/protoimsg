@@ -5,6 +5,8 @@
 
 import { TOWN_SQUARE_LAYOUT } from '@protoimsg/shared';
 import type { TownBuildingId, TownRect } from '@protoimsg/shared';
+import { carRect, type CarArt, type ParkedCar } from './cars';
+import type { TrafficLoop } from './traffic';
 
 /** A tile of the sheet by (column, row); `flip` mirrors it left–right. */
 export type Cell = readonly [col: number, row: number, flip?: boolean];
@@ -256,16 +258,9 @@ export function buildingFront(id: TownBuildingId): { x: number; y: number } {
   return { x: r.x + Math.floor(r.w / 2), y: r.y + r.h - 1 };
 }
 
-// ── Props: cars, a garage's tires, the nursery's garden, trees ──────────
+// ── Props: a garage's tires, the nursery's garden, trees ────────────────
 
 export const PROP_ART = {
-  pickup: [1280, 224, 128, 70],
-  jeep: [1276, 384, 134, 70],
-  jeepOpen: [1276, 480, 134, 70],
-  jeepSmall: [1305, 672, 105, 70],
-  jeepBlack: [1305, 768, 105, 70],
-  jeepBlackOpen: [1303, 865, 100, 70],
-  truck: [1126, 751, 50, 81],
   toolChest: [960, 768, 16, 32],
   tires: [1000, 802, 16, 23],
   bush: [77, 590, 40, 40],
@@ -286,32 +281,16 @@ export interface Prop {
   w: number;
   h: number;
   flip?: boolean;
-  /** Drawn smaller than the sheet's art (its cars are drawn big for its people). */
+  /** Drawn smaller than the sheet's art. */
   scale?: number;
 }
-
-/** The sheet's vehicles, at half size: a car about two and a half people long. */
-const VEHICLE = 0.5;
 
 const L = S.carLot;
 const G = S.garden;
 
 export const SQUARE_PROPS: readonly Prop[] = [
-  // The dealer's lot: two rows of cars for sale, a lane between them.
-  ...(['pickup', 'jeep', 'jeepSmall', 'jeepOpen', 'jeepBlack', 'jeepBlackOpen'] as const).map(
-    (art, i): Prop => ({
-      art,
-      x: L.x + 1 + (i % 3) * 4,
-      y: L.y + 2 + Math.floor(i / 3) * 4,
-      w: 2,
-      h: 1,
-      flip: i % 2 === 1,
-      scale: VEHICLE,
-    }),
-  ),
-  // Beside the garage: a truck in for repairs, tires stacked behind it, the tool chest.
-  { art: 'truck', x: 12, y: 18, w: 1, h: 1, scale: VEHICLE },
-  { art: 'tires', x: 12, y: 17, w: 1, h: 1 },
+  // Beside the garage: tires stacked by the door, the tool chest.
+  { art: 'tires', x: 8, y: 17, w: 1, h: 1 },
   { art: 'toolChest', x: 8, y: 18, w: 1, h: 1 },
   // The nursery's garden: plants for sale along its beds, big trees at the back.
   ...GARDEN_ROWS.flatMap((r, i) =>
@@ -356,6 +335,91 @@ export const SQUARE_PROPS: readonly Prop[] = [
   { art: 'tree', x: 48, y: 35, w: 2, h: 1 },
 ];
 
+/** The dealer's showroom cars, two rows facing the lane between them. */
+const LOT_CARS: readonly CarArt[] = [
+  'redConvertible',
+  'silverSports',
+  'yellowSports',
+  'blueSports',
+  'purpleMuscle',
+  'orangeMuscle',
+  'whiteSports',
+  'redRoadster',
+  'silverCoupe',
+  'orangeStripes',
+];
+
+/**
+ * Cars parked around the square: on the dealer's lot, in at the mechanic,
+ * and the food trucks along the plaza's south edge. Everything else on the
+ * roads is driving (SQUARE_TRAFFIC).
+ */
+export const SQUARE_CARS: readonly ParkedCar[] = [
+  ...LOT_CARS.map(
+    (art, i): ParkedCar => ({
+      art,
+      x: L.x + 1 + (i % 5) * 2,
+      y: i < 5 ? L.y + 1 : L.y + 5,
+      facing: i < 5 ? 'down' : 'up',
+    }),
+  ),
+  // Pulled in at the garage, waiting on its repairs.
+  { art: 'rusty', x: 12, y: 17, facing: 'up' },
+  // Lunch on the plaza: food trucks either side of the fountain's path.
+  { art: 'iceCream', x: S.plaza.x + 2, y: S.plaza.y + S.plaza.h - 1, facing: 'right' },
+  { art: 'taco', x: S.plaza.x + 7, y: S.plaza.y + S.plaza.h - 1, facing: 'right' },
+  { art: 'pizza', x: S.plaza.x + 13, y: S.plaza.y + S.plaza.h - 1, facing: 'right' },
+  { art: 'foodTruck', x: S.plaza.x + 18, y: S.plaza.y + S.plaza.h - 1, facing: 'right' },
+];
+
+const [WEST_AVE, EAST_AVE] = S.avenues;
+const [MAIN, SOUTH] = S.streets;
+
+/**
+ * Traffic: two laps round the plaza's block, one each way, each in its own
+ * lane (driving on the right), so the two never meet. Clockwise on the
+ * inner lanes — east on Main, down the east avenue, west on South, up the
+ * west avenue — and anticlockwise on the outer ones.
+ */
+export const SQUARE_TRAFFIC: readonly TrafficLoop[] = [
+  {
+    corners: [
+      [WEST_AVE.x + 1, MAIN.y + 1],
+      [EAST_AVE.x, MAIN.y + 1],
+      [EAST_AVE.x, SOUTH.y],
+      [WEST_AVE.x + 1, SOUTH.y],
+    ],
+    cars: [
+      'taxi',
+      'blueHatch',
+      'schoolBus',
+      'maroonSedan',
+      'redSedan',
+      'silverSedan',
+      'mini',
+      'blueBeetle',
+    ],
+  },
+  {
+    corners: [
+      [EAST_AVE.x + 1, MAIN.y],
+      [WEST_AVE.x, MAIN.y],
+      [WEST_AVE.x, SOUTH.y + 1],
+      [EAST_AVE.x + 1, SOUTH.y + 1],
+    ],
+    cars: [
+      'beigeSedan',
+      'vwVan',
+      'navySedan',
+      'greenSuv',
+      'movingTruck',
+      'copperHatch',
+      'purpleWagon',
+      'woodPickup',
+    ],
+  },
+];
+
 /** Tiles the square's buildings and props stand on (not walkable). */
 export function cityBlocks(): Set<string> {
   const out = new Set<string>();
@@ -366,5 +430,6 @@ export function cityBlocks(): Set<string> {
   };
   for (const r of Object.values(S.buildings)) block(r);
   for (const p of SQUARE_PROPS) block(p);
+  for (const c of SQUARE_CARS) block(carRect(c));
   return out;
 }

@@ -1,0 +1,488 @@
+/* The pool table, up close: a floating window over the town, dragged by its
+   title bar and resized from any edge (like the town's video window). */
+.window {
+  position: fixed;
+  /* Until dragged: centred near the top, clear of the chat bar. */
+  inset-inline: var(--cm-space-0);
+  inset-block-start: var(--cm-space-8);
+  margin-inline: auto;
+  inline-size: min(calc(100vw - var(--cm-space-16)), var(--cm-game-window-w));
+  /* Tall enough for the 4:3 table plus the bars above and below it. */
+  block-size: min(
+    calc(100dvh - var(--cm-space-16)),
+    calc(
+      min(calc(100vw - var(--cm-space-16)), var(--cm-game-window-w)) * 0.75 + var(--cm-space-16) * 2
+    )
+  );
+  max-inline-size: calc(100vw - var(--cm-space-4));
+  max-block-size: calc(100dvh - var(--cm-space-4));
+  display: flex;
+  flex-direction: column;
+  color: var(--color-base-content);
+  background: var(--color-base-100);
+  border-radius: var(--cm-radius-lg);
+  box-shadow: var(--cm-raised), var(--cm-window-shadow);
+  z-index: var(--cm-z-popover);
+}
+
+.titleBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--cm-space-3);
+  padding: var(--cm-space-2) var(--cm-space-4);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  border-block-end: var(--cm-space-0.5) solid var(--color-base-300);
+}
+
+.titleBar:active {
+  cursor: grabbing;
+}
+
+.title {
+  margin: var(--cm-space-0);
+  font-size: var(--cm-text-xs);
+  font-weight: 700;
+}
+
+.count {
+  margin-inline-start: auto;
+  font-size: var(--cm-text-xs);
+}
+
+.titleButton {
+  /* Close stays at the far end, with or without the mode beside it. */
+  margin-inline-start: auto;
+  padding: var(--cm-space-0) var(--cm-space-3);
+  font-size: var(--cm-text-xs);
+  color: var(--color-base-content);
+  background: none;
+  border: var(--cm-space-0.5) solid var(--color-base-300);
+  border-radius: var(--cm-radius-sm);
+  cursor: pointer;
+}
+
+/* The cloth picker: a button per colour, its swatch beside the name. */
+.cloths {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--cm-space-2);
+  margin-inline-start: auto;
+}
+
+.clothLabel {
+  font-size: var(--cm-text-xs);
+  font-weight: 700;
+}
+
+.clothButton {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--cm-space-2);
+}
+
+/* Chosen: framed in the text colour and bold (not colour alone). */
+.clothButton[aria-pressed='true'] {
+  background: var(--color-base-100);
+  border-color: var(--color-base-content);
+  /* A thicker frame drawn inside, so choosing doesn't shift the row. */
+  box-shadow: inset 0 0 0 var(--cm-space-0.5) var(--color-base-content);
+  font-weight: 700;
+}
+
+.swatch {
+  inline-size: var(--cm-space-4);
+  block-size: var(--cm-space-4);
+  border: var(--cm-space-0.5) solid var(--color-base-content);
+  border-radius: var(--cm-radius-sm);
+}
+
+/* The cloths' own colours, from the table art. */
+.count + .titleButton {
+  margin-inline-start: var(--cm-space-0);
+}
+
+.cloth-green {
+  background: var(--cm-pool-cloth-green);
+}
+
+.cloth-blue {
+  background: var(--cm-pool-cloth-blue);
+}
+
+.cloth-red {
+  background: var(--cm-pool-cloth-red);
+}
+
+/* Live table / practice tabs, in the title bar. */
+.tabs {
+  display: flex;
+  gap: var(--cm-space-1);
+}
+
+.tab {
+  padding: var(--cm-space-0) var(--cm-space-3);
+  font-size: var(--cm-text-xs);
+  color: var(--color-base-content);
+  background: var(--cm-surface-button);
+  border: var(--cm-space-0.5) solid var(--color-base-300);
+  border-radius: var(--cm-radius-sm);
+  cursor: pointer;
+}
+
+/* The open tab: framed in the text colour and bold (not colour alone). */
+.tab[aria-pressed='true'] {
+  background: var(--color-base-100);
+  border-color: var(--color-base-content);
+  font-weight: 700;
+}
+
+.tab[aria-disabled='true'] {
+  opacity: var(--cm-opacity-disabled);
+  cursor: default;
+}
+
+.tab:focus-visible {
+  outline: var(--cm-focus-thin) solid var(--cm-focus);
+  outline-offset: var(--cm-focus-offset);
+}
+
+/* Beside the table: who's playing (their sprites), then the waitlist chalkboard. */
+.side {
+  flex: 0 0 var(--cm-panel-width-sidebar);
+  display: flex;
+  flex-direction: column;
+  gap: var(--cm-space-3);
+  min-block-size: 0;
+  overflow-y: auto;
+  padding-inline-start: var(--cm-space-3);
+}
+
+.sideHeading {
+  margin: var(--cm-space-0);
+  font-size: var(--cm-text-xs);
+  font-weight: 700;
+}
+
+.players {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cm-space-2);
+  margin: var(--cm-space-0);
+  padding: var(--cm-space-0);
+  list-style: none;
+}
+
+.player {
+  display: flex;
+  align-items: center;
+  gap: var(--cm-space-2);
+  padding: var(--cm-space-1);
+  border: var(--cm-space-0.5) solid transparent;
+  border-radius: var(--cm-radius-sm);
+}
+
+/* Their shot: framed, bold, and the ▶ in the name (not colour alone). */
+.playerTurn {
+  border-color: var(--color-base-content);
+  background: var(--color-base-200);
+  font-weight: 700;
+}
+
+.sprite {
+  flex: 0 0 auto;
+  inline-size: calc(var(--cm-space-16) * 1.5);
+  block-size: calc(var(--cm-space-16) * 1.5);
+  image-rendering: pixelated;
+}
+
+.playerText {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+}
+
+.playerName {
+  overflow: hidden;
+  font-size: var(--cm-text-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.playerTag {
+  font-size: var(--cm-text-2xs);
+  font-weight: 400;
+}
+
+/* Naming your team: a short field (capped to fit the table's top bar). */
+.teamForm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cm-space-1);
+}
+
+.teamRow {
+  display: flex;
+  gap: var(--cm-space-1);
+}
+
+.teamInput {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  padding: var(--cm-space-1) var(--cm-space-2);
+  font-size: var(--cm-text-xs);
+  color: var(--color-base-content);
+  background: var(--color-base-100);
+  border: var(--cm-space-0.5) solid var(--color-base-300);
+  border-radius: var(--cm-radius-sm);
+}
+
+.teamInput:focus-visible {
+  outline: var(--cm-focus-thin) solid var(--cm-focus);
+  outline-offset: var(--cm-focus-offset);
+}
+
+.teamInput[aria-invalid='true'] {
+  border-color: var(--color-error);
+  border-width: var(--cm-space-1);
+}
+
+/* In the text colour (the error colour is too faint for small text in some
+   themes), marked by an error-coloured bar and a warning sign. */
+.teamError {
+  margin: var(--cm-space-0);
+  padding-inline-start: var(--cm-space-2);
+  font-size: var(--cm-text-xs);
+  color: var(--color-base-content);
+  font-weight: 700;
+  border-inline-start: var(--cm-space-1) solid var(--color-error);
+}
+
+.teamError::before {
+  content: '⚠ ' / '';
+}
+
+/* The waitlist, chalked up on a board in a wooden frame. */
+.chalkboard {
+  padding: var(--cm-space-2) var(--cm-space-3);
+  color: var(--cm-chalk);
+  background: var(--cm-chalkboard-bg);
+  border: var(--cm-space-1) solid var(--cm-chalkboard-frame);
+  border-radius: var(--cm-radius-sm);
+  font-family: var(--cm-font-mono);
+}
+
+.chalkHeading {
+  margin: var(--cm-space-0) var(--cm-space-0) var(--cm-space-1);
+  font-size: var(--cm-text-xs);
+  font-weight: 700;
+  letter-spacing: var(--cm-space-0.5);
+  text-transform: uppercase;
+}
+
+.chalkList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cm-space-1);
+  margin: var(--cm-space-0);
+  padding-inline-start: var(--cm-space-6);
+}
+
+.chalk {
+  margin: var(--cm-space-0);
+  overflow: hidden;
+  font-size: var(--cm-text-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The table takes whatever room the window has, keeping its shape. */
+.body {
+  flex: 1 1 auto;
+  min-block-size: 0;
+  display: flex;
+  padding: var(--cm-space-2) var(--cm-space-3) var(--cm-space-0);
+}
+
+.table {
+  display: block;
+  /* Takes what's left beside the sidebar (never pushes it out of the window). */
+  flex: 1 1 0;
+  min-inline-size: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  min-block-size: 0;
+  object-fit: contain;
+  /* The art is 256×192: scale it up pixel for pixel. */
+  image-rendering: pixelated;
+  touch-action: none;
+}
+
+.footer {
+  display: flex;
+  flex-direction: column;
+  /* On a short screen the footer scrolls rather than spilling out of the frame. */
+  flex: 0 1 auto;
+  max-block-size: 45%;
+  overflow-y: auto;
+  gap: var(--cm-space-2);
+  padding: var(--cm-space-2) var(--cm-space-4) var(--cm-space-3);
+}
+
+.status {
+  margin: var(--cm-space-0);
+  font-size: var(--cm-text-sm);
+  font-weight: 700;
+}
+
+.help {
+  margin: var(--cm-space-0);
+  font-size: var(--cm-text-xs);
+  line-height: var(--cm-leading-normal);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--cm-space-2);
+}
+
+.button {
+  padding: var(--cm-space-1) var(--cm-space-4);
+  font-size: var(--cm-text-xs);
+  color: var(--color-base-content);
+  background: var(--cm-surface-button);
+  border: var(--cm-space-0.5) solid var(--color-base-300);
+  border-radius: var(--cm-radius-sm);
+  box-shadow: var(--cm-raised);
+  cursor: pointer;
+}
+
+.button:hover {
+  background: var(--color-base-200);
+}
+
+.button:active {
+  box-shadow: var(--cm-pressed);
+}
+
+.button[aria-disabled='true'] {
+  opacity: var(--cm-opacity-disabled);
+  cursor: default;
+}
+
+/* Framed in the text colour, not the primary colour alone (too faint in some themes). */
+.primary {
+  background: var(--color-base-100);
+  border: var(--cm-space-1) solid var(--color-base-content);
+  font-weight: 700;
+}
+
+.table:focus-visible,
+.button:focus-visible,
+.titleButton:focus-visible {
+  outline: var(--cm-focus-thin) solid var(--cm-focus);
+  outline-offset: var(--cm-focus-offset);
+}
+
+/* Resize handles — invisible hit areas around all edges and corners. */
+.resizeHandle {
+  position: absolute;
+  z-index: var(--cm-z-local-top);
+}
+
+.resizeN,
+.resizeS {
+  inset-inline: var(--cm-call-resize-corner);
+  block-size: var(--cm-call-resize-edge);
+}
+
+.resizeN {
+  inset-block-start: calc(var(--cm-call-resize-edge) / -2);
+  cursor: n-resize;
+}
+
+.resizeS {
+  inset-block-end: calc(var(--cm-call-resize-edge) / -2);
+  cursor: s-resize;
+}
+
+.resizeE,
+.resizeW {
+  inset-block: var(--cm-call-resize-corner);
+  inline-size: var(--cm-call-resize-edge);
+}
+
+.resizeE {
+  inset-inline-end: calc(var(--cm-call-resize-edge) / -2);
+  cursor: e-resize;
+}
+
+.resizeW {
+  inset-inline-start: calc(var(--cm-call-resize-edge) / -2);
+  cursor: w-resize;
+}
+
+.resizeNE,
+.resizeNW,
+.resizeSE,
+.resizeSW {
+  inline-size: var(--cm-call-resize-corner);
+  block-size: var(--cm-call-resize-corner);
+}
+
+.resizeNE {
+  inset-block-start: calc(var(--cm-call-resize-edge) / -2);
+  inset-inline-end: calc(var(--cm-call-resize-edge) / -2);
+  cursor: ne-resize;
+}
+
+.resizeNW {
+  inset-block-start: calc(var(--cm-call-resize-edge) / -2);
+  inset-inline-start: calc(var(--cm-call-resize-edge) / -2);
+  cursor: nw-resize;
+}
+
+.resizeSE {
+  inset-block-end: calc(var(--cm-call-resize-edge) / -2);
+  inset-inline-end: calc(var(--cm-call-resize-edge) / -2);
+  cursor: se-resize;
+}
+
+.resizeSW {
+  inset-block-end: calc(var(--cm-call-resize-edge) / -2);
+  inset-inline-start: calc(var(--cm-call-resize-edge) / -2);
+  cursor: sw-resize;
+}
+
+/* 44px touch targets on phones and tablets. */
+@media (pointer: coarse) {
+  .button,
+  .titleButton,
+  .tab,
+  .teamInput {
+    min-block-size: calc(var(--cm-space-16) + var(--cm-space-6));
+  }
+}
+
+/* Phones: the players and waitlist go under the table, not beside it, and
+   the window takes the screen's height. */
+@media (max-width: 767px) {
+  .window {
+    block-size: calc(100dvh - var(--cm-space-16));
+  }
+
+  .body {
+    flex-direction: column;
+    gap: var(--cm-space-2);
+  }
+
+  .side {
+    flex: 0 1 auto;
+    max-block-size: 40%;
+    padding-inline-start: var(--cm-space-0);
+  }
+}
