@@ -242,10 +242,23 @@
         "tooltip": "Saia pela porta da frente: Vizinhança de {{name}}"
       }
     },
-    "lots": {
-      "arcade": "Fliperama (em breve)",
-      "theater": "Cinema (em breve)",
-      "tooltip": "Este terreno está esperando um prédio. Em breve."
+    "buildings": {
+      "names": {
+        "arcade": "Fliperama",
+        "theater": "Teatro",
+        "townHall": "Prefeitura",
+        "nursery": "Paisagismo e viveiro",
+        "homeGoods": "Casa e decoração",
+        "gallery": "Galeria de arte",
+        "carDealer": "Concessionária",
+        "mechanic": "Mecânico",
+        "grocery": "Mercado",
+        "petStore": "Pet shop"
+      },
+      "underConstruction": "(em construção)",
+      "openingSoon": "(abre em breve)",
+      "tooltip": "Em construção. Este prédio abre mais tarde.",
+      "arcadeTooltip": "O fliperama abre em breve, com jogos lá dentro."
     },
     "signpost": {
       "label": "Mais vizinhanças",

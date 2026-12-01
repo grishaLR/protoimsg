@@ -1,5 +1,5 @@
 // Per-scene maps for proto town: size, collision, and the fixed scenery (the
-// forest edge, the yard's well). Everything is drawn from the OpenPixels
+// forest edge, the yard's well, the square's buildings). Everything is drawn from the OpenPixels
 // sheet (openpixels.ts, structures.ts). Scene sizes and doorways live in
 // @protoimsg/shared so the server sees the same shapes.
 
@@ -14,6 +14,7 @@ import {
   townFootprint,
 } from '@protoimsg/shared';
 import type { TownPlacement, TownSceneKind, TownSpace } from '@protoimsg/shared';
+import { cityBlocks, isPaved } from './city';
 
 export const TILE = TOWN_TILE;
 export const OBJ_SCALE = 2; // the ansimuz pack's 16-px sprites (the pumpkins)
@@ -68,10 +69,6 @@ function perimeterForest(w: number, h: number, openBottom = false): PlacedObject
     objs.push({ type: 'pine', tx: w - 1, ty: y });
   }
   return objs;
-}
-
-function pines(cells: Array<[number, number]>): PlacedObject[] {
-  return cells.map(([tx, ty]) => ({ type: 'pine', tx, ty }));
 }
 
 // ── Designed spaces ─────────────────────────────────────────────────────
@@ -156,6 +153,8 @@ function buildSceneMap(
     for (const r of [S.fountain, ...S.benches]) {
       for (let dx = 0; dx < r.w; dx++) for (let dy = 0; dy < r.h; dy++) block(r.x + dx, r.y + dy);
     }
+    // Buildings, parked cars, the garden's plants, trees.
+    for (const k of cityBlocks()) blocked.add(k);
   }
   for (let x = 0; x < w; x++) {
     for (let y = 0; y < h; y++) if (barrierAt(kind, x, y)) block(x, y);
@@ -195,18 +194,16 @@ export const SCENE_MAPS: Record<TownSceneKind, SceneMap> = {
     ...perimeterForest(N.w, N.h, true),
     { type: 'pond', tx: 23, ty: 15 },
   ]),
-  square: buildSceneMap('square', GRASS_EDGE, true, [
-    // No tree right behind a gate: its opening has to read as a way through.
-    ...perimeterForest(S.w, S.h).filter(
-      (o) => !(o.ty === 0 && S.gateSlots.some((x) => o.tx >= x && o.tx <= x + 1)),
+  square: buildSceneMap(
+    'square',
+    GRASS_EDGE,
+    true,
+    // No tree right behind a gate (its opening has to read as a way through),
+    // nor on a street or sidewalk where it leaves town.
+    perimeterForest(S.w, S.h).filter(
+      (o) =>
+        !(o.ty === 0 && S.gateSlots.some((x) => o.tx >= x && o.tx <= x + 1)) &&
+        !isPaved(o.tx, o.ty),
     ),
-    ...pines([
-      [4, 22],
-      [7, 25],
-      [33, 23],
-      [36, 26],
-      [16, 25],
-      [24, 26],
-    ]),
-  ]),
+  ),
 };

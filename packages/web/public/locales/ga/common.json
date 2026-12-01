@@ -242,10 +242,23 @@
         "tooltip": "Amach an príomhdhoras: Comharsanacht {{name}}"
       }
     },
-    "lots": {
-      "arcade": "Stuara (go luath)",
-      "theater": "Pictiúrlann (go luath)",
-      "tooltip": "Tá an suíomh seo ag fanacht le foirgneamh. Ag teacht go luath."
+    "buildings": {
+      "names": {
+        "arcade": "Stuara",
+        "theater": "Amharclann",
+        "townHall": "Halla an Bhaile",
+        "nursery": "Gairdínteacht agus Plandlann",
+        "homeGoods": "Earraí Tí",
+        "gallery": "Gailearaí Ealaíne",
+        "carDealer": "Díoltóir Carranna",
+        "mechanic": "Meicneoir",
+        "grocery": "Siopa Grósaera",
+        "petStore": "Siopa Peataí"
+      },
+      "underConstruction": "(á thógáil)",
+      "openingSoon": "(ag oscailt go luath)",
+      "tooltip": "Á thógáil. Osclóidh an foirgneamh seo níos déanaí.",
+      "arcadeTooltip": "Osclóidh an stuara go luath, le cluichí istigh."
     },
     "signpost": {
       "label": "Tuilleadh comharsanachtaí",

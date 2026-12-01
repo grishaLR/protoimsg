@@ -242,10 +242,23 @@
         "tooltip": "Sal por la puerta principal: Vecindario de {{name}}"
       }
     },
-    "lots": {
-      "arcade": "Arcade (pronto)",
-      "theater": "Cine (pronto)",
-      "tooltip": "Este terreno espera un edificio. Próximamente."
+    "buildings": {
+      "names": {
+        "arcade": "Arcade",
+        "theater": "Teatro",
+        "townHall": "Ayuntamiento",
+        "nursery": "Jardinería y vivero",
+        "homeGoods": "Artículos para el hogar",
+        "gallery": "Galería de arte",
+        "carDealer": "Concesionario",
+        "mechanic": "Mecánico",
+        "grocery": "Supermercado",
+        "petStore": "Tienda de mascotas"
+      },
+      "underConstruction": "(en construcción)",
+      "openingSoon": "(abre pronto)",
+      "tooltip": "En construcción. Este edificio abrirá más adelante.",
+      "arcadeTooltip": "El arcade abre pronto, con juegos dentro."
     },
     "signpost": {
       "label": "Más vecindarios",
