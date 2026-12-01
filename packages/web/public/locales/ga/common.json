@@ -215,6 +215,11 @@
         "privateHouse": "Seo teach {{name}}.",
         "visitOver": "Tá an chuairt thart.",
         "noAnswer": "Níl freagra ann."
+      },
+      "arcade": {
+        "chip": "Stuara · cách",
+        "enter": "An stuara. Is féidir le duine ar bith tú a fheiceáil anseo, agus is féidir leat labhairt nuair atá tú gar.",
+        "chipFof": "Stuara · cairde cairde"
       }
     },
     "doors": {
@@ -240,6 +245,12 @@
       "neighborhoodOf": {
         "label": "Comharsanacht {{name}}",
         "tooltip": "Amach an príomhdhoras: Comharsanacht {{name}}"
+      },
+      "arcade": {
+        "tooltip": "Siúil isteach sa stuara."
+      },
+      "leaveArcade": {
+        "tooltip": "Ar ais go cearnóg an bhaile."
       }
     },
     "buildings": {
@@ -256,9 +267,27 @@
         "petStore": "Siopa Peataí"
       },
       "underConstruction": "(á thógáil)",
-      "openingSoon": "(ag oscailt go luath)",
-      "tooltip": "Á thógáil. Osclóidh an foirgneamh seo níos déanaí.",
-      "arcadeTooltip": "Osclóidh an stuara go luath, le cluichí istigh."
+      "tooltip": "Á thógáil. Osclóidh an foirgneamh seo níos déanaí."
+    },
+    "arcade": {
+      "stations": {
+        "hopper": "Hopper",
+        "hurdles": "Hurdles",
+        "racer": "Rás tarraingthe",
+        "claw": "Meaisín crúibe",
+        "jukebox": "Bosca ceoil",
+        "pool": "Púl",
+        "airHockey": "Haca aeir",
+        "pingPong": "Leadóg bhoird",
+        "foosball": "Peil bhoird",
+        "concessions": "Sólaistí",
+        "prizes": "Cuntar duaiseanna",
+        "restrooms": "Leithris"
+      },
+      "soon": "Ag teacht go luath.",
+      "restrooms": "Leithris uilinscne.",
+      "play": "Imir {{name}}",
+      "playHint": "Brúigh E nó tapáil"
     },
     "signpost": {
       "label": "Tuilleadh comharsanachtaí",
@@ -471,9 +500,89 @@
         "name": "Town RPG Pack",
         "detail": "ealaín le Luis Zuno (@ansimuz), CC0"
       },
+      "arcadePack": {
+        "name": "Arcade Game room le Maru",
+        "detail": "meaisíní agus ballaí an stuara"
+      },
+      "poolPack": {
+        "name": "SMS 8-Ball Pool le chasersgaming",
+        "detail": "bord púil, liathróidí agus clár scóir"
+      },
+      "carsPack": {
+        "name": "Feithiclí ó Seveneves.ai, ón mbarr anuas",
+        "detail": "gluaisteáin an bhaile, páirceáilte agus ag tiomáint"
+      },
       "rpgActor": {
         "name": "rpg.actor",
         "detail": "sprites carachtar"
+      }
+    },
+    "pool": {
+      "canvasLabel": "Bord púil",
+      "help": "Cliceáil ar an mbord chun greim a fháil ar an gcué, bog an luch nó an ceap tadhaill chun é a chasadh, agus cliceáil arís chun é a leagan síos. Tosaíonn an spás an tomhsaire cumhachta; spás arís chun buille a bhualadh. Cliceáil ar an liathróid bhán ar dheis chun casadh a roghnú. Coigeartaíonn na saigheadeochracha an aidhm, socraíonn R arís.",
+      "power": "Cumhacht (spás)",
+      "shoot": "Buail (spás)",
+      "rerack": "Socraigh arís (R)",
+      "close": "Dún",
+      "status": {
+        "ready": "Réidh. Dírigh, ansin brúigh spás.",
+        "aiming": "Ag casadh an chué. Cliceáil chun é a leagan síos.",
+        "charging": "Brúigh spás chun bualadh.",
+        "moving": "Ag rolladh…",
+        "cleared": "Bord glanta! Socraigh arís?"
+      },
+      "cloth": "Éadach (C)",
+      "cloths": {
+        "green": "Éadach glas",
+        "blue": "Éadach gorm",
+        "red": "Éadach dearg"
+      },
+      "titleShort": "Púl",
+      "live": {
+        "tabTable": "Bord",
+        "tabPractice": "Cleachtadh",
+        "modes": {
+          "eightBall": "8-liathróid",
+          "teams": "Foirne"
+        },
+        "players": "Imreoirí",
+        "you": "Tusa",
+        "racks": "Socraíonn",
+        "groups": {
+          "solids": "Soladacha",
+          "stripes": "Stríocacha",
+          "open": "Bord oscailte"
+        },
+        "clock": "{{s}}s fágtha",
+        "waitlist": "Liosta feithimh",
+        "empty": "Níl aon duine ag fanacht.",
+        "rack": "Socraigh",
+        "join": "Téigh ar an liosta",
+        "leave": "Fág an bord",
+        "leaveList": "Fág an liosta",
+        "cloth": "Éadach an bhoird",
+        "help": "Téigh ar an liosta chun imirt. Beirt go ceathrar sa chluiche: duine in aghaidh duine, nó foirne — beirt in aghaidh duine nó beirt in aghaidh beirte; roghnaíonn na foirne a n-ainm. Fanann an buaiteoir agus roghnaíonn an t-éadach; téann an chuid eile go deireadh an liosta. Ar do sheal: cliceáil ar an mbord chun an cué a ghlacadh, bog chun é a chasadh, cliceáil chun é a leagan síos; tosaíonn an spás an tomhsaire, spás arís chun bualadh.",
+        "yourShot": "Do bhuille.",
+        "theirShot": "Buille {{name}}.",
+        "won": "Bhuaigh {{names}}! Fanann an buaiteoir.",
+        "open": "Tá an bord saor. Téigh ar an liosta chun imirt.",
+        "waiting": "Ag fanacht le himreoir eile.",
+        "ready": "Socraigh nuair atá tú réidh.",
+        "readyOther": "Ag fanacht go socróidh {{name}}.",
+        "fouls": {
+          "scratch": "Calaois: an liathróid bhán síos.",
+          "noHit": "Calaois: níor buaileadh liathróid.",
+          "wrongBall": "Calaois: an liathróid mhícheart ar dtús.",
+          "time": "Tá an t-am istigh."
+        },
+        "someone": "Duine éigin",
+        "board": "Púl",
+        "boardOpen": "Bord saor!",
+        "teamDefault": "Foireann {{n}}",
+        "teamName": "Ainm d’fhoirne",
+        "teamSave": "Ainmnigh",
+        "nameRejected": "Ní cheadaítear an t-ainm sin. Bain triail as ceann eile.",
+        "openRack": "Níor chuir {{name}} na liathróidí suas fós, mar sin is féidir le duine ar bith ag an mbord."
       }
     }
   },

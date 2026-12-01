@@ -215,6 +215,11 @@
         "privateHouse": "这是 {{name}} 的家。",
         "visitOver": "这次拜访结束了。",
         "noAnswer": "没有人应门。"
+      },
+      "arcade": {
+        "chip": "游戏厅 · 所有人",
+        "enter": "游戏厅。这里所有人都能看到你，靠近时就能说话。",
+        "chipFof": "游戏厅 · 朋友的朋友"
       }
     },
     "doors": {
@@ -240,6 +245,12 @@
       "neighborhoodOf": {
         "label": "{{name}} 的街区",
         "tooltip": "从前门出去：{{name}} 的街区"
+      },
+      "arcade": {
+        "tooltip": "走进游戏厅。"
+      },
+      "leaveArcade": {
+        "tooltip": "回到小镇广场。"
       }
     },
     "buildings": {
@@ -256,9 +267,27 @@
         "petStore": "宠物店"
       },
       "underConstruction": "(施工中)",
-      "openingSoon": "(即将开业)",
-      "tooltip": "施工中。这栋楼以后开放。",
-      "arcadeTooltip": "游戏厅即将开业，里面有游戏。"
+      "tooltip": "施工中。这栋楼以后开放。"
+    },
+    "arcade": {
+      "stations": {
+        "hopper": "Hopper",
+        "hurdles": "Hurdles",
+        "racer": "直线加速赛",
+        "claw": "抓娃娃机",
+        "jukebox": "点唱机",
+        "pool": "台球",
+        "airHockey": "桌上冰球",
+        "pingPong": "乒乓球",
+        "foosball": "桌上足球",
+        "concessions": "小吃部",
+        "prizes": "奖品柜台",
+        "restrooms": "洗手间"
+      },
+      "soon": "即将推出。",
+      "restrooms": "全性别洗手间。",
+      "play": "玩{{name}}",
+      "playHint": "按 E 或轻点"
     },
     "signpost": {
       "label": "更多街区",
@@ -471,9 +500,89 @@
         "name": "Town RPG Pack",
         "detail": "美术作者 Luis Zuno（@ansimuz），CC0"
       },
+      "arcadePack": {
+        "name": "Maru 的 Arcade Game room",
+        "detail": "游戏厅的机台、墙壁和设备"
+      },
+      "poolPack": {
+        "name": "chasersgaming 的 SMS 8-Ball Pool",
+        "detail": "台球桌、球和计分板"
+      },
+      "carsPack": {
+        "name": "Seveneves.ai 的俯视角车辆",
+        "detail": "小镇里停着的和行驶中的车"
+      },
       "rpgActor": {
         "name": "rpg.actor",
         "detail": "角色形象"
+      }
+    },
+    "pool": {
+      "canvasLabel": "台球桌",
+      "help": "点击球桌握住球杆，移动鼠标或触控板来转动它，再点击一次放下。空格键启动力度条，再按一次空格击球。点击右侧的白球选择旋转。方向键微调瞄准，R 重新摆球。",
+      "power": "力度（空格）",
+      "shoot": "击球（空格）",
+      "rerack": "重新摆球（R）",
+      "close": "关闭",
+      "status": {
+        "ready": "准备好了。瞄准后按空格。",
+        "aiming": "正在转动球杆。点击放下。",
+        "charging": "按空格击球。",
+        "moving": "滚动中…",
+        "cleared": "清台了！重新摆球？"
+      },
+      "cloth": "台布 (C)",
+      "cloths": {
+        "green": "绿色台布",
+        "blue": "蓝色台布",
+        "red": "红色台布"
+      },
+      "titleShort": "台球",
+      "live": {
+        "tabTable": "球桌",
+        "tabPractice": "练习",
+        "modes": {
+          "eightBall": "八球",
+          "teams": "组队"
+        },
+        "players": "玩家",
+        "you": "你",
+        "racks": "开球",
+        "groups": {
+          "solids": "全色",
+          "stripes": "花色",
+          "open": "开放球台"
+        },
+        "clock": "剩 {{s}} 秒",
+        "waitlist": "候补名单",
+        "empty": "没有人在等。",
+        "rack": "摆球",
+        "join": "加入名单",
+        "leave": "离开球桌",
+        "leaveList": "离开名单",
+        "cloth": "台布",
+        "help": "加入名单来玩。每局二到四人：一对一，或组队——二对一或二对二，队伍可以起名。赢家留下并选台布，其他人排到名单末尾。轮到你时：点击球桌握杆，移动来转动，再点一下放下；空格启动力度条，再按空格击球。",
+        "yourShot": "轮到你击球。",
+        "theirShot": "轮到{{name}}击球。",
+        "won": "{{names}}赢了！赢家留下。",
+        "open": "球桌空着。加入名单来玩。",
+        "waiting": "在等另一位玩家。",
+        "ready": "准备好就摆球吧。",
+        "readyOther": "在等{{name}}摆球。",
+        "fouls": {
+          "scratch": "犯规：白球落袋。",
+          "noHit": "犯规：没碰到球。",
+          "wrongBall": "犯规：先碰错球。",
+          "time": "时间到。"
+        },
+        "someone": "某人",
+        "board": "台球",
+        "boardOpen": "球桌空着！",
+        "teamDefault": "队伍 {{n}}",
+        "teamName": "你们队的名字",
+        "teamSave": "命名",
+        "nameRejected": "这个名字不允许使用，换一个吧。",
+        "openRack": "{{name}} 还没摆球，桌边的任何人都可以摆。"
       }
     }
   },

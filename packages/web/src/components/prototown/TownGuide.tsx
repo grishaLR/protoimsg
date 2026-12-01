@@ -89,20 +89,23 @@ export function TownGuide({ move, onMove, onAsk, onClose }: TownGuideProps) {
 
 interface TownGuidePromptProps {
   onTalk: () => void;
+  /** What the button says (default: talk to the guide) — the arcade reuses it for "Play pool". */
+  label?: string;
+  hint?: string;
 }
 
-/** Beside the guide: a button to talk (touch has no E key). */
-export function TownGuidePrompt({ onTalk }: TownGuidePromptProps) {
+/** Beside the guide (or an arcade game): a button for it, as touch has no E key. */
+export function TownGuidePrompt({ onTalk, label, hint }: TownGuidePromptProps) {
   const { t } = useTranslation('common');
   return (
     <button
       type="button"
       className={styles.prompt}
-      title={t('town.guide.talkHint')}
+      title={hint ?? t('town.guide.talkHint')}
       aria-keyshortcuts="E"
       onClick={onTalk}
     >
-      {t('town.guide.talk', { name: t('town.guide.name') })}
+      {label ?? t('town.guide.talk', { name: t('town.guide.name') })}
     </button>
   );
 }

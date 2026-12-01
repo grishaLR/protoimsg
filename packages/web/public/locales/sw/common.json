@@ -213,6 +213,11 @@
         "privateHouse": "Hii ni nyumba ya {{name}}.",
         "visitOver": "Ziara imekwisha.",
         "noAnswer": "Hakuna jibu."
+      },
+      "arcade": {
+        "chip": "Ukumbi wa Michezo · wote",
+        "enter": "Ukumbi wa michezo. Mtu yeyote anaweza kukuona hapa, na unaweza kuongea ukiwa karibu.",
+        "chipFof": "Ukumbi wa Michezo · marafiki wa marafiki"
       }
     },
     "doors": {
@@ -238,6 +243,12 @@
       "neighborhoodOf": {
         "label": "Mtaa wa {{name}}",
         "tooltip": "Toka kwa mlango wa mbele: Mtaa wa {{name}}"
+      },
+      "arcade": {
+        "tooltip": "Ingia ukumbi wa michezo."
+      },
+      "leaveArcade": {
+        "tooltip": "Rudi kwenye uwanja wa mji."
       }
     },
     "buildings": {
@@ -254,9 +265,27 @@
         "petStore": "Duka la Wanyama"
       },
       "underConstruction": "(inajengwa)",
-      "openingSoon": "(inafunguliwa hivi karibuni)",
-      "tooltip": "Inajengwa. Jengo hili litafunguliwa baadaye.",
-      "arcadeTooltip": "Ukumbi wa michezo unafunguliwa hivi karibuni, ukiwa na michezo ndani."
+      "tooltip": "Inajengwa. Jengo hili litafunguliwa baadaye."
+    },
+    "arcade": {
+      "stations": {
+        "hopper": "Hopper",
+        "hurdles": "Hurdles",
+        "racer": "Mbio za kasi",
+        "claw": "Mashine ya kunyakua",
+        "jukebox": "Sanduku la muziki",
+        "pool": "Pool",
+        "airHockey": "Hoki ya hewa",
+        "pingPong": "Mpira wa meza",
+        "foosball": "Soka ya meza",
+        "concessions": "Vitafunio",
+        "prizes": "Kaunta ya zawadi",
+        "restrooms": "Vyoo"
+      },
+      "soon": "Inakuja hivi karibuni.",
+      "restrooms": "Vyoo vya jinsia zote.",
+      "play": "Cheza {{name}}",
+      "playHint": "Bonyeza E au gusa"
     },
     "signpost": {
       "label": "Mitaa zaidi",
@@ -469,9 +498,89 @@
         "name": "Town RPG Pack",
         "detail": "sanaa ya Luis Zuno (@ansimuz), CC0"
       },
+      "arcadePack": {
+        "name": "Arcade Game room na Maru",
+        "detail": "mashine na kuta za ukumbi wa michezo"
+      },
+      "poolPack": {
+        "name": "SMS 8-Ball Pool na chasersgaming",
+        "detail": "meza ya pool, mipira na ubao wa alama"
+      },
+      "carsPack": {
+        "name": "Magari ya mwonekano wa juu na Seveneves.ai",
+        "detail": "magari ya mji, yaliyoegeshwa na yanayotembea"
+      },
       "rpgActor": {
         "name": "rpg.actor",
         "detail": "sprites za wahusika"
+      }
+    },
+    "pool": {
+      "canvasLabel": "Meza ya pool",
+      "help": "Bofya meza kushika fimbo, sogeza kipanya au trackpad kuizungusha, kisha bofya tena kuiweka chini. Space huanzisha kipimo cha nguvu; Space tena hupiga. Bofya mpira mweupe kulia kuchagua mzunguko. Vitufe vya mishale hurekebisha lengo, R hupanga upya.",
+      "power": "Nguvu (Space)",
+      "shoot": "Piga (Space)",
+      "rerack": "Panga upya (R)",
+      "close": "Funga",
+      "status": {
+        "ready": "Tayari. Lenga, kisha bonyeza Space.",
+        "aiming": "Fimbo inazunguka. Bofya kuiweka chini.",
+        "charging": "Bonyeza Space kupiga.",
+        "moving": "Inabingiria…",
+        "cleared": "Meza safi! Panga upya?"
+      },
+      "cloth": "Kitambaa (C)",
+      "cloths": {
+        "green": "Kitambaa kijani",
+        "blue": "Kitambaa buluu",
+        "red": "Kitambaa chekundu"
+      },
+      "titleShort": "Pool",
+      "live": {
+        "tabTable": "Meza",
+        "tabPractice": "Mazoezi",
+        "modes": {
+          "eightBall": "Mpira 8",
+          "teams": "Timu"
+        },
+        "players": "Wachezaji",
+        "you": "Wewe",
+        "racks": "Anapanga",
+        "groups": {
+          "solids": "Imara",
+          "stripes": "Milia",
+          "open": "Meza wazi"
+        },
+        "clock": "Sekunde {{s}} zimebaki",
+        "waitlist": "Orodha ya kusubiri",
+        "empty": "Hakuna anayesubiri.",
+        "rack": "Panga",
+        "join": "Jiunge na orodha",
+        "leave": "Ondoka mezani",
+        "leaveList": "Ondoka kwenye orodha",
+        "cloth": "Kitambaa cha meza",
+        "help": "Jiunge na orodha ili ucheze. Wawili hadi wanne kwa mchezo: mmoja dhidi ya mmoja, au timu — wawili dhidi ya mmoja au wawili dhidi ya wawili; timu huchagua majina yao. Mshindi anabaki na kuchagua kitambaa; wengine wanaenda mwisho wa orodha. Zamu yako: bofya meza kushika fimbo, sogeza kuizungusha, bofya kuiweka chini; Space huanzisha kipimo cha nguvu, Space tena hupiga.",
+        "yourShot": "Zamu yako.",
+        "theirShot": "Zamu ya {{name}}.",
+        "won": "{{names}} ameshinda! Mshindi anabaki.",
+        "open": "Meza iko wazi. Jiunge na orodha ili ucheze.",
+        "waiting": "Tunamsubiri mchezaji mwingine.",
+        "ready": "Panga ukiwa tayari.",
+        "readyOther": "Tunamsubiri {{name}} apange.",
+        "fouls": {
+          "scratch": "Kosa: mpira mweupe umeingia.",
+          "noHit": "Kosa: hakuna mpira uliopigwa.",
+          "wrongBall": "Kosa: mpira mbaya kwanza.",
+          "time": "Muda umekwisha."
+        },
+        "someone": "Mtu fulani",
+        "board": "Pool",
+        "boardOpen": "Meza iko wazi!",
+        "teamDefault": "Timu {{n}}",
+        "teamName": "Jina la timu yako",
+        "teamSave": "Ipe jina",
+        "nameRejected": "Jina hilo haliruhusiwi. Jaribu jingine.",
+        "openRack": "{{name}} bado hajapanga mipira, kwa hiyo yeyote mezani anaweza."
       }
     }
   },

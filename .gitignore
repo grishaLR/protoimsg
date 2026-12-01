@@ -55,3 +55,9 @@ target/
 
 # Apple provisioning profile (Mac App Store builds) — keep local
 *.provisionprofile
+
+# Paid art: packs we bought may be used in the app but not redistributed, so
+# they live in a private repo and are fetched at build time
+# (scripts/fetch-paid-assets.sh). Only the README is tracked.
+packages/web/public/assets/paid/*
+!packages/web/public/assets/paid/README.md

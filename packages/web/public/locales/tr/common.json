@@ -215,6 +215,11 @@
         "privateHouse": "Burası {{name}} kullanıcısının evi.",
         "visitOver": "Ziyaret sona erdi.",
         "noAnswer": "Cevap yok."
+      },
+      "arcade": {
+        "chip": "Oyun Salonu · herkes",
+        "enter": "Oyun salonu. Burada herkes seni görebilir ve yakındayken konuşabilirsin.",
+        "chipFof": "Oyun Salonu · arkadaşların arkadaşları"
       }
     },
     "doors": {
@@ -240,6 +245,12 @@
       "neighborhoodOf": {
         "label": "{{name}} kullanıcısının mahallesi",
         "tooltip": "Ön kapıdan dışarı: {{name}} kullanıcısının mahallesi"
+      },
+      "arcade": {
+        "tooltip": "Oyun salonuna gir."
+      },
+      "leaveArcade": {
+        "tooltip": "Kasaba meydanına geri dön."
       }
     },
     "buildings": {
@@ -256,9 +267,27 @@
         "petStore": "Pet Shop"
       },
       "underConstruction": "(yapım aşamasında)",
-      "openingSoon": "(yakında açılıyor)",
-      "tooltip": "Yapım aşamasında. Bu bina daha sonra açılacak.",
-      "arcadeTooltip": "Oyun salonu yakında açılıyor, içinde oyunlarla."
+      "tooltip": "Yapım aşamasında. Bu bina daha sonra açılacak."
+    },
+    "arcade": {
+      "stations": {
+        "hopper": "Hopper",
+        "hurdles": "Hurdles",
+        "racer": "Drag yarışı",
+        "claw": "Pençe makinesi",
+        "jukebox": "Müzik kutusu",
+        "pool": "Bilardo",
+        "airHockey": "Hava hokeyi",
+        "pingPong": "Masa tenisi",
+        "foosball": "Langırt",
+        "concessions": "Büfe",
+        "prizes": "Ödül tezgâhı",
+        "restrooms": "Tuvaletler"
+      },
+      "soon": "Yakında.",
+      "restrooms": "Her cinsiyete açık tuvaletler.",
+      "play": "{{name}} oyna",
+      "playHint": "E’ye bas veya dokun"
     },
     "signpost": {
       "label": "Diğer mahalleler",
@@ -471,9 +500,89 @@
         "name": "Town RPG Pack",
         "detail": "Luis Zuno (@ansimuz) çizimleri, CC0"
       },
+      "arcadePack": {
+        "name": "Maru’dan Arcade Game room",
+        "detail": "oyun salonunun makineleri ve duvarları"
+      },
+      "poolPack": {
+        "name": "chasersgaming’den SMS 8-Ball Pool",
+        "detail": "bilardo masası, toplar ve skor tablosu"
+      },
+      "carsPack": {
+        "name": "Seveneves.ai’den yukarıdan görünüm araçlar",
+        "detail": "kasabanın park etmiş ve yoldaki arabaları"
+      },
       "rpgActor": {
         "name": "rpg.actor",
         "detail": "karakter sprite'ları"
+      }
+    },
+    "pool": {
+      "canvasLabel": "Bilardo masası",
+      "help": "Istakayı tutmak için masaya tıkla, çevirmek için fareyi veya izleme dörtgenini hareket ettir, bırakmak için tekrar tıkla. Boşluk güç göstergesini başlatır; tekrar Boşluk vurur. Falso için sağdaki beyaz topa tıkla. Ok tuşları nişanı ayarlar, R yeniden dizer.",
+      "power": "Güç (Boşluk)",
+      "shoot": "Vur (Boşluk)",
+      "rerack": "Yeniden diz (R)",
+      "close": "Kapat",
+      "status": {
+        "ready": "Hazır. Nişan al, sonra Boşluk’a bas.",
+        "aiming": "Istaka dönüyor. Bırakmak için tıkla.",
+        "charging": "Vurmak için Boşluk’a bas.",
+        "moving": "Yuvarlanıyor…",
+        "cleared": "Masa temizlendi! Yeniden dizilsin mi?"
+      },
+      "cloth": "Çuha (C)",
+      "cloths": {
+        "green": "Yeşil çuha",
+        "blue": "Mavi çuha",
+        "red": "Kırmızı çuha"
+      },
+      "titleShort": "Bilardo",
+      "live": {
+        "tabTable": "Masa",
+        "tabPractice": "Antrenman",
+        "modes": {
+          "eightBall": "8 top",
+          "teams": "Takımlar"
+        },
+        "players": "Oyuncular",
+        "you": "Sen",
+        "racks": "Diziyor",
+        "groups": {
+          "solids": "Düzler",
+          "stripes": "Çizgililer",
+          "open": "Açık masa"
+        },
+        "clock": "{{s}} sn kaldı",
+        "waitlist": "Bekleme listesi",
+        "empty": "Bekleyen yok.",
+        "rack": "Diz",
+        "join": "Listeye yazıl",
+        "leave": "Masadan kalk",
+        "leaveList": "Listeden çık",
+        "cloth": "Masa çuhası",
+        "help": "Oynamak için listeye yazıl. Oyun başına iki ila dört kişi: bire bir ya da ikiye bir veya ikiye iki takımlar; takımlar adını seçer. Kazanan kalır ve çuhayı seçer; diğerleri listenin sonuna geçer. Sıran gelince: ıstakayı tutmak için masaya tıkla, çevirmek için hareket ettir, bırakmak için tıkla; Boşluk güç göstergesini başlatır, tekrar Boşluk vurur.",
+        "yourShot": "Senin vuruşun.",
+        "theirShot": "Sıra {{name}}’da.",
+        "won": "{{names}} kazandı! Kazanan kalır.",
+        "open": "Masa boş. Oynamak için listeye yazıl.",
+        "waiting": "Başka bir oyuncu bekleniyor.",
+        "ready": "Hazır olunca diz.",
+        "readyOther": "{{name}}’ın dizmesi bekleniyor.",
+        "fouls": {
+          "scratch": "Faul: beyaz top düştü.",
+          "noHit": "Faul: hiçbir topa değmedi.",
+          "wrongBall": "Faul: önce yanlış top.",
+          "time": "Süre doldu."
+        },
+        "someone": "Biri",
+        "board": "Bilardo",
+        "boardOpen": "Masa boş!",
+        "teamDefault": "Takım {{n}}",
+        "teamName": "Takımının adı",
+        "teamSave": "Adlandır",
+        "nameRejected": "Bu ada izin verilmiyor. Başka bir tane dene.",
+        "openRack": "{{name}} henüz topları dizmedi, masadaki herkes dizebilir."
       }
     }
   },

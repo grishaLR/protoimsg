@@ -215,6 +215,11 @@
         "privateHouse": "C’est la maison de {{name}}.",
         "visitOver": "La visite est terminée.",
         "noAnswer": "Pas de réponse."
+      },
+      "arcade": {
+        "chip": "Salle d’arcade · tout le monde",
+        "enter": "La salle d’arcade. Tout le monde peut te voir ici, et tu peux parler quand tu es proche.",
+        "chipFof": "Salle d’arcade · amis d’amis"
       }
     },
     "doors": {
@@ -240,6 +245,12 @@
       "neighborhoodOf": {
         "label": "Quartier de {{name}}",
         "tooltip": "Sors par la porte d’entrée : Quartier de {{name}}"
+      },
+      "arcade": {
+        "tooltip": "Entrer dans la salle d’arcade."
+      },
+      "leaveArcade": {
+        "tooltip": "Ressortir sur la Grand-place."
       }
     },
     "buildings": {
@@ -256,9 +267,27 @@
         "petStore": "Animalerie"
       },
       "underConstruction": "(en construction)",
-      "openingSoon": "(ouvre bientôt)",
-      "tooltip": "En construction. Ce bâtiment ouvrira plus tard.",
-      "arcadeTooltip": "La salle d’arcade ouvre bientôt, avec des jeux à l’intérieur."
+      "tooltip": "En construction. Ce bâtiment ouvrira plus tard."
+    },
+    "arcade": {
+      "stations": {
+        "hopper": "Hopper",
+        "hurdles": "Hurdles",
+        "racer": "Course de dragsters",
+        "claw": "Pince à peluches",
+        "jukebox": "Juke-box",
+        "pool": "Billard",
+        "airHockey": "Air hockey",
+        "pingPong": "Ping-pong",
+        "foosball": "Baby-foot",
+        "concessions": "Snack",
+        "prizes": "Comptoir des lots",
+        "restrooms": "Toilettes"
+      },
+      "soon": "Bientôt.",
+      "restrooms": "Toilettes non genrées.",
+      "play": "Jouer au {{name}}",
+      "playHint": "Appuie sur E ou touche"
     },
     "signpost": {
       "label": "Plus de quartiers",
@@ -471,9 +500,89 @@
         "name": "Town RPG Pack",
         "detail": "graphismes de Luis Zuno (@ansimuz), CC0"
       },
+      "arcadePack": {
+        "name": "Arcade Game room par Maru",
+        "detail": "les bornes, murs et machines de la salle d’arcade"
+      },
+      "poolPack": {
+        "name": "SMS 8-Ball Pool par chasersgaming",
+        "detail": "la table, les billes et le tableau du billard"
+      },
+      "carsPack": {
+        "name": "Véhicules vus de dessus par Seveneves.ai",
+        "detail": "les voitures de la ville, garées et en route"
+      },
       "rpgActor": {
         "name": "rpg.actor",
         "detail": "sprites des personnages"
+      }
+    },
+    "pool": {
+      "canvasLabel": "Table de billard",
+      "help": "Clique sur la table pour prendre la queue, bouge la souris ou le pavé tactile pour la faire pivoter, puis clique à nouveau pour la poser. Espace lance la jauge de puissance ; Espace à nouveau pour jouer. Clique sur la bille blanche à droite pour choisir l’effet. Les flèches ajustent la visée, R remet en place.",
+      "power": "Puissance (Espace)",
+      "shoot": "Jouer (Espace)",
+      "rerack": "Replacer (R)",
+      "close": "Fermer",
+      "status": {
+        "ready": "Prêt. Vise, puis appuie sur Espace.",
+        "aiming": "La queue pivote. Clique pour la poser.",
+        "charging": "Appuie sur Espace pour jouer.",
+        "moving": "Ça roule…",
+        "cleared": "Table nettoyée ! On replace ?"
+      },
+      "cloth": "Tapis (C)",
+      "cloths": {
+        "green": "Tapis vert",
+        "blue": "Tapis bleu",
+        "red": "Tapis rouge"
+      },
+      "titleShort": "Billard",
+      "live": {
+        "tabTable": "Table",
+        "tabPractice": "Entraînement",
+        "modes": {
+          "eightBall": "8-ball",
+          "teams": "Équipes"
+        },
+        "players": "Joueurs",
+        "you": "Toi",
+        "racks": "Casse",
+        "groups": {
+          "solids": "Pleines",
+          "stripes": "Rayées",
+          "open": "Table ouverte"
+        },
+        "clock": "Encore {{s}} s",
+        "waitlist": "Liste d’attente",
+        "empty": "Personne n’attend.",
+        "rack": "Casser",
+        "join": "S’inscrire",
+        "leave": "Quitter la table",
+        "leaveList": "Quitter la liste",
+        "cloth": "Tapis de la table",
+        "help": "Inscris-toi pour jouer. De deux à quatre par partie : un contre un, ou des équipes de deux contre un ou deux contre deux, qui choisissent leur nom. Qui gagne reste et choisit le tapis ; les autres repassent en fin de liste. À ton tour : clique sur la table pour prendre la queue, bouge pour la faire pivoter, clique pour la poser ; Espace lance la jauge, Espace à nouveau pour jouer.",
+        "yourShot": "À toi de jouer.",
+        "theirShot": "À {{name}} de jouer.",
+        "won": "{{names}} gagne ! Qui gagne reste.",
+        "open": "La table est libre. Inscris-toi pour jouer.",
+        "waiting": "En attente d’un autre joueur.",
+        "ready": "Casse quand tu veux.",
+        "readyOther": "On attend que {{name}} casse.",
+        "fouls": {
+          "scratch": "Faute : blanche empochée.",
+          "noHit": "Faute : aucune bille touchée.",
+          "wrongBall": "Faute : mauvaise bille d’abord.",
+          "time": "Temps écoulé."
+        },
+        "someone": "Quelqu’un",
+        "board": "Billard",
+        "boardOpen": "Table libre !",
+        "teamDefault": "Équipe {{n}}",
+        "teamName": "Nom de ton équipe",
+        "teamSave": "Nommer",
+        "nameRejected": "Ce nom n’est pas autorisé. Essaie-en un autre.",
+        "openRack": "{{name}} n’a pas encore placé les billes : n’importe qui à la table peut le faire."
       }
     }
   },

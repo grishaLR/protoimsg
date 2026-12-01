@@ -12,6 +12,7 @@ import {
   townArrival,
   townDoorwayTarget,
   townSceneId,
+  townScenePublic,
   validateTownLayout,
   townDisplaySlots,
 } from '@protoimsg/shared';
@@ -22,6 +23,8 @@ import type {
   TownPlacement,
   TownScene,
   TownDisplayed,
+  PoolTableView,
+  TownArcadeStationId,
   TownBuildingId,
   TownSceneKind,
   TownSpace,
@@ -43,6 +46,7 @@ import { useProfiles } from '../../contexts/ProfileContext';
 import { TownHere } from './TownHere';
 import { TownPublicNotice } from './TownPublicNotice';
 import { TownGuide, TownGuidePrompt } from './TownGuide';
+import { PoolGame } from '../games/PoolGame';
 import { TownSignpost } from './TownSignpost';
 import { GuestList, KnockPrompt, RequestCards, type PendingRequest } from './TownKnock';
 import { playDoorOpen, playImNotify } from '../../lib/sounds';
@@ -57,11 +61,15 @@ import { TownBetaNotice } from './TownBetaNotice';
 import { TownJoystick } from './TownJoystick';
 import styles from './ProtoTownPanel.module.css';
 
+/** Arcade stations with something to play so far (the rest are coming soon). */
+const PLAYABLE: ReadonlySet<TownArcadeStationId> = new Set(['pool']);
+
 // Visibility-IS-location: the scene you're in decides who sees you online.
 const SCENE_VISIBILITY: Record<TownSceneKind, PresenceVisibility> = {
   home: 'inner-circle',
   neighborhood: 'community',
   square: 'everyone',
+  arcade: 'everyone',
 };
 
 /**
@@ -70,8 +78,8 @@ const SCENE_VISIBILITY: Record<TownSceneKind, PresenceVisibility> = {
  * and status menu respect it too — and returns what to send.
  */
 function sceneVisibility(kind: TownSceneKind, fof: boolean): PresenceVisibility {
-  // Friends-of-friends narrows the square; buddy-list presence follows suit.
-  setTownVisibilityCap(kind === 'square' && fof ? 'community' : SCENE_VISIBILITY[kind]);
+  // Friends-of-friends narrows the public scenes; buddy-list presence follows suit.
+  setTownVisibilityCap(townScenePublic(kind) && fof ? 'community' : SCENE_VISIBILITY[kind]);
   return effectiveVisibility();
 }
 
@@ -324,6 +332,11 @@ export function ProtoTownPanel() {
   // The square's guide (ProtoBuddy): standing beside him, and talking to him.
   const [guideNear, setGuideNear] = useState(false);
   const [guideOpen, setGuideOpen] = useState(false);
+  /** The arcade station you're standing beside, and the game you've opened. */
+  const [stationNear, setStationNear] = useState<TownArcadeStationId | null>(null);
+  const [playing, setPlaying] = useState<TownArcadeStationId | null>(null);
+  /** The arcade's pool table as the server shows it to you (while you're in the arcade). */
+  const [poolTable, setPoolTable] = useState<PoolTableView | null>(null);
   // He keeps you company in your own yard too, unless you sent him off.
   const [guideInYard, setGuideInYard] = useState(readGuideYardPref);
   const [fof, setFof] = useState(readFofPref);
@@ -392,7 +405,7 @@ export function ProtoTownPanel() {
     const engine = engineRef.current;
     if (!engine) return;
     const display = placements.flatMap((p) => p.display ?? []);
-    if (scene.kind === 'square' || display.length === 0) {
+    if (!('owner' in scene) || display.length === 0) {
       engine.setDisplayItems([]);
       return;
     }
@@ -433,7 +446,7 @@ export function ProtoTownPanel() {
   // Names for gate signs, the neighborhood you're visiting and the signpost.
   const nameDids = useMemo(() => {
     const out = new Set(gates.map((g) => g.owner));
-    if (scene && scene.kind !== 'square') out.add(scene.owner);
+    if (scene && 'owner' in scene) out.add(scene.owner);
     if (noticeOwner) out.add(noticeOwner);
     for (const k of knocks) out.add(k.from);
     for (const r of joinRequests) out.add(r.from);
@@ -442,9 +455,16 @@ export function ProtoTownPanel() {
     if (signpostOpen) for (const d of moreGates.slice(0, SIGNPOST_NAMES)) out.add(d);
     // Only while the list is open: a busy square shouldn't fetch 100 profiles.
     if (hereOpen && here) for (const d of here.dids) out.add(d);
+    // Whoever's at the pool table or on its chalkboard.
+    if (poolTable) {
+      for (const d of [...poolTable.seats, ...poolTable.queue, ...(poolTable.lastWinners ?? [])]) {
+        if (d) out.add(d);
+      }
+    }
     if (did) out.delete(did);
     return [...out];
   }, [
+    poolTable,
     gates,
     scene,
     noticeOwner,
@@ -496,15 +516,20 @@ export function ProtoTownPanel() {
       if (id.startsWith('marquee:')) {
         return tt(`town.buildings.names.${id.slice('marquee:'.length) as TownBuildingId}`);
       }
+      if (id.startsWith('station:')) {
+        return tt(`town.arcade.stations.${id.slice('station:'.length) as TownArcadeStationId}`);
+      }
       // Over the roof: how it's coming along (its name is on the marquee).
-      return tt(
-        id === 'building:arcade'
-          ? 'town.buildings.openingSoon'
-          : 'town.buildings.underConstruction',
-      );
+      return tt('town.buildings.underConstruction');
     },
     [did],
   );
+  /** A name at the pool table — or "someone", for a player you can't see here. */
+  const poolNameOf = useCallback(
+    (d: string | null) => (d ? nameOf(d) : t('town.pool.live.someone')),
+    [nameOf, t],
+  );
+
   const signTextRef = useRef(signText);
   signTextRef.current = signText;
   /** Finish a doorway hand-off: drop the fade, and on failure step back off the door. */
@@ -752,6 +777,17 @@ export function ProtoTownPanel() {
     engine.onGuideTalk = () => {
       setGuideOpen(true);
     };
+    engine.onStationNear = (station) => {
+      setStationNear(station);
+      if (station && PLAYABLE.has(station)) {
+        const tr = tRef.current;
+        const name = tr(`town.arcade.stations.${station}`);
+        announce(`${tr('town.arcade.play', { name })}. ${tr('town.arcade.playHint')}`);
+      }
+    };
+    engine.onStationUse = (station) => {
+      if (PLAYABLE.has(station)) setPlaying(station);
+    };
     let building = false;
     let heldItem: string | null = null;
     engine.onBuildChange = (view) => {
@@ -927,7 +963,7 @@ export function ProtoTownPanel() {
           if (msg.data.reason && next) {
             // The server moved us: let in after a knock, the visit ended, or
             // we lost access (taken off the owner's list, or a block).
-            const left = cur && cur.kind !== 'square' ? cur.owner : null;
+            const left = cur && 'owner' in cur ? cur.owner : null;
             e.setWindowLit(msg.data.windowLit ?? false);
             arriveIn(next); // first, so the new scene's signs read right
             e.enterScene(next.kind, msg.data.self, layoutFor(next.kind, msg.data.layout));
@@ -956,7 +992,7 @@ export function ProtoTownPanel() {
           // Otherwise a (re)join confirming the scene we're in: refresh peers,
           // leave any doorway hand-off in flight alone.
           e.setWindowLit(msg.data.windowLit ?? false);
-          if (next && !(next.kind !== 'square' && next.owner === did && saverRef.current.busy())) {
+          if (next && !('owner' in next && next.owner === did && saverRef.current.busy())) {
             e.setLayout(layoutFor(next.kind, msg.data.layout));
             dressRef.current(next, layoutFor(next.kind, msg.data.layout));
           }
@@ -971,6 +1007,9 @@ export function ProtoTownPanel() {
           break;
         case 'town_gates':
           applyGates(msg.data.gates, msg.data.moreGates);
+          break;
+        case 'pool_state':
+          setPoolTable(msg.data);
           break;
         case 'town_knock_request': {
           playImNotify();
@@ -1011,7 +1050,7 @@ export function ProtoTownPanel() {
           if (!here || sceneSpace(here.kind) !== msg.data.space) break;
           // Your own space with a save still to land: this echo is older
           // than what you see. The last save's echo brings it in line.
-          if (here.kind !== 'square' && here.owner === did && saverRef.current.busy()) break;
+          if ('owner' in here && here.owner === did && saverRef.current.busy()) break;
           e.setLayout(msg.data.placements);
           dressRef.current(here, msg.data.placements);
           break;
@@ -1309,8 +1348,46 @@ export function ProtoTownPanel() {
     dismissPublicNotice();
   }, [toggleFof, dismissPublicNotice]);
 
+  // Out of the arcade: the pool table's no longer yours to see (or play at).
+  useEffect(() => {
+    if (scene?.kind === 'arcade') return;
+    setPoolTable(null);
+    setPlaying(null);
+  }, [scene]);
+
+  // The chalkboard by the pool table: the waitlist, or who's playing, or "open".
+  useEffect(() => {
+    const engine = engineRef.current;
+    if (!engine) return;
+    if (!poolTable) {
+      engine.setPoolBoard([]);
+      return;
+    }
+    const lines = [t('town.pool.live.board')];
+    if (poolTable.queue.length > 0) {
+      poolTable.queue.slice(0, 3).forEach((d, i) => {
+        lines.push(`${String(i + 1)}. ${poolNameOf(d)}`);
+      });
+    } else if (poolTable.seats.length > 0) {
+      lines.push(...poolTable.seats.slice(0, 3).map(poolNameOf));
+    } else {
+      lines.push(t('town.pool.live.boardOpen'));
+    }
+    engine.setPoolBoard(lines);
+  }, [poolTable, poolNameOf, t, engineEpoch]);
+
+  // At a game, the town sits still: its keys (arrows, E) belong to the game.
+  useEffect(() => {
+    if (!playing) return;
+    const engine = engineRef.current;
+    engine?.setGamePaused(true);
+    return () => {
+      engine?.setGamePaused(false);
+    };
+  }, [playing, engineEpoch]);
+
   const showPublicNotice =
-    scene?.kind === 'square' && !publicNoticeSeen && !signpostOpen && !guideOpen;
+    !!scene && townScenePublic(scene.kind) && !publicNoticeSeen && !signpostOpen && !guideOpen;
   // Safety copy: make sure screen readers hear it appear, not just sighted users.
   useEffect(() => {
     if (showPublicNotice) announce(tRef.current('town.publicNotice.title'));
@@ -1470,8 +1547,7 @@ export function ProtoTownPanel() {
 
   // Your own home or yard is yours to design; only with a session that can
   // save it (otherwise the button asks for that permission first).
-  const ownSpace =
-    scene && scene.kind !== 'square' && scene.owner === did ? sceneSpace(scene.kind) : null;
+  const ownSpace = scene && 'owner' in scene && scene.owner === did ? sceneSpace(scene.kind) : null;
   useEffect(() => {
     if (engineEpoch === 0) return;
     // B works without the permission too: it opens the prompt for it.
@@ -1582,8 +1658,8 @@ export function ProtoTownPanel() {
       ? t('town.scenes.guestHome.chip', { name: hostName })
       : visitingName
         ? t('town.scenes.visiting.chip', { name: visitingName })
-        : scene.kind === 'square' && fof
-          ? t('town.scenes.square.chipFof')
+        : townScenePublic(scene.kind) && fof
+          ? t(`town.scenes.${scene.kind}.chipFof`)
           : t(`town.scenes.${scene.kind}.chip`);
   const noteText = sceneError
     ? sceneError === 'buildLoad'
@@ -1618,14 +1694,20 @@ export function ProtoTownPanel() {
     if (id === 'door:home' && visitingName) {
       return { label, tip: t('town.doors.houseOf.tooltip', { name: visitingName }) };
     }
+    if (id === 'door:square' && scene?.kind === 'arcade') {
+      return { label, tip: t('town.doors.leaveArcade.tooltip') };
+    }
     if (id.startsWith('door:')) {
       return { label, tip: t(`town.doors.${id.slice('door:'.length) as TownSceneKind}.tooltip`) };
     }
     if (id === 'signpost') return { label, tip: t('town.signpost.tooltip') };
-    return {
-      label,
-      tip: t(id === 'building:arcade' ? 'town.buildings.arcadeTooltip' : 'town.buildings.tooltip'),
-    };
+    if (id.startsWith('station:')) {
+      return {
+        label,
+        tip: t(id === 'station:restrooms' ? 'town.arcade.restrooms' : 'town.arcade.soon'),
+      };
+    }
+    return { label, tip: t('town.buildings.tooltip') };
   };
 
   // The "you're in…" note (or why a door didn't open) fades after a few seconds.
@@ -1658,7 +1740,7 @@ export function ProtoTownPanel() {
         {announcement}
       </div>
       <div
-        className={`${styles.fade} ${fade?.to === 'home' ? styles.fadeIndoors : ''} ${fade?.on ? styles.fadeOn : ''}`}
+        className={`${styles.fade} ${fade?.to === 'home' || fade?.to === 'arcade' ? styles.fadeIndoors : ''} ${fade?.on ? styles.fadeOn : ''}`}
         aria-hidden="true"
       />
       <TownBetaNotice onBannerChange={setBannerShown} />
@@ -1706,7 +1788,7 @@ export function ProtoTownPanel() {
               </button>
             </div>
           )}
-          {scene?.kind === 'square' && (
+          {scene && townScenePublic(scene.kind) && (
             <button
               type="button"
               className={`${styles.voiceButton} ${styles.fofToggle} ${fof ? styles.micOn : ''}`}
@@ -1718,7 +1800,7 @@ export function ProtoTownPanel() {
               {t(fof ? 'town.fof.on' : 'town.fof.off')}
             </button>
           )}
-          {scene?.kind === 'square' && (
+          {scene && townScenePublic(scene.kind) && (
             <span id="town-fof-hint" className={styles.srOnly}>
               {t('town.fof.hint')}
             </span>
@@ -1987,6 +2069,26 @@ export function ProtoTownPanel() {
           />
         )
       )}
+      {stationNear && PLAYABLE.has(stationNear) && !playing && !guideNear && (
+        <TownGuidePrompt
+          label={t('town.arcade.play', { name: t(`town.arcade.stations.${stationNear}`) })}
+          hint={t('town.arcade.playHint')}
+          onTalk={() => {
+            setPlaying(stationNear);
+          }}
+        />
+      )}
+      {playing === 'pool' && did && (
+        <PoolGame
+          table={poolTable}
+          did={did}
+          nameOf={poolNameOf}
+          send={send}
+          onClose={() => {
+            setPlaying(null);
+          }}
+        />
+      )}
       {/* A knock outranks the tray (they share a spot): answer, then carry on. */}
       {buildView && wardrobeEdit && agent && did && !(atOwnHome && knocks.length > 0) && (
         <WardrobePicker
@@ -2025,7 +2127,8 @@ export function ProtoTownPanel() {
       {/* Walking on a touch screen; out of the way while the build tray is up. */}
       {/* Off while the public notice is up: it sits where the stick does on phones. */}
       {/* The guide's card covers the stick's spot on phones, like the notice. */}
-      {touchFirst && !buildView && !showPublicNotice && !guideOpen && (
+      {/* And at a game, the game has the controls. */}
+      {touchFirst && !buildView && !showPublicNotice && !guideOpen && !playing && (
         <TownJoystick onMove={(x, y) => engineRef.current?.setStick(x, y)} />
       )}
       {videos.length > 0 && (

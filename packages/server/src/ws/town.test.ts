@@ -973,6 +973,60 @@ describe('TownRoom with relationships (visiting, mutuals, gates, friends of frie
     expect(seen(d)).toContain(B);
   });
 
+  it('the arcade is open to anyone, and only people inside see each other', async () => {
+    const b = fakeWs();
+    const d = fakeWs();
+    const out = fakeWs();
+    await enter(b, B, 'square', 300, 300);
+    await enter(b, B, 'arcade', 0, 0);
+    await enter(d, D, 'arcade', 400, 400); // a stranger, straight in
+    await enter(out, C, 'square', 300, 300);
+    tick();
+    expect(lastState(b)?.scene).toBe('arcade');
+    // Through the door: placed just inside it, whatever the client asked for.
+    expect(lastState(b)?.self).toEqual(townArrival('arcade', 'square'));
+    expect(lastState(d)?.scene).toBe('arcade');
+    expect(seen(b)).toContain(D);
+    expect(seen(out)).not.toContain(B);
+    // Back out: on the sidewalk below its doors.
+    await enter(b, B, 'square', 0, 0);
+    expect(lastState(b)?.self).toEqual(townArrival('square', 'arcade'));
+  });
+
+  it('shows the pool table to people in the arcade, and only takes requests from there', async () => {
+    const b = fakeWs();
+    const c = fakeWs();
+    await enter(b, B, 'arcade', 300, 300);
+    await enter(c, C, 'square', 300, 300);
+    const poolViews = (s: FakeWs) =>
+      sent(s, 'pool_state').map((m) => m.data as { seats: (string | null)[] });
+    // Walking in: the table's state.
+    expect(poolViews(b)).toHaveLength(1);
+    // From the square, a request does nothing.
+    town.pool(c.ws, { type: 'pool', action: 'join' });
+    expect(poolViews(b).at(-1)?.seats).toEqual([]);
+    // From the arcade, it seats you — and leaving the arcade takes you off again.
+    town.pool(b.ws, { type: 'pool', action: 'join' });
+    expect(poolViews(b).at(-1)?.seats).toEqual([B]);
+    await enter(b, B, 'square', 0, 0);
+    await enter(b, B, 'arcade', 0, 0);
+    expect(poolViews(b).at(-1)?.seats).toEqual([]);
+  });
+
+  it('friends-of-friends mode narrows the arcade like the square', async () => {
+    const b = fakeWs();
+    const c = fakeWs();
+    const d = fakeWs();
+    await enter(b, B, 'arcade', 300, 300);
+    town.setFof(b.ws, true);
+    await enter(c, C, 'arcade', 320, 300);
+    await enter(d, D, 'arcade', 340, 300);
+    tick();
+    expect(seen(b)).toContain(C);
+    expect(seen(b)).not.toContain(D);
+    expect(seen(d)).not.toContain(B);
+  });
+
   describe("who's here", () => {
     type Here = { dids: string[]; total: number };
     const here = (s: FakeWs) => sent(s, 'town_here').at(-1)?.data as Here | undefined;

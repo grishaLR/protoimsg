@@ -1,6 +1,6 @@
 import type { WebSocket } from 'ws';
 import { ERROR_CODES } from '@protoimsg/shared';
-import type { ValidatedClientMessage } from './validation.js';
+import { toPoolMessage, type ValidatedClientMessage } from './validation.js';
 import type { DmSubscriptions } from '../dms/subscriptions.js';
 import type { UserSockets } from './server.js';
 import type { CommunityWatchers } from './buddy-watchers.js';
@@ -825,6 +825,12 @@ export async function handleClientMessage(
 
     case 'town_fof': {
       townRoom.setFof(ws, data.on);
+      break;
+    }
+
+    case 'pool': {
+      const msg = toPoolMessage(data);
+      if (msg) townRoom.pool(ws, msg);
       break;
     }
 

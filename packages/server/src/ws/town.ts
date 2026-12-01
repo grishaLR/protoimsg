@@ -12,8 +12,10 @@ import {
   townClamp,
   townGateArrival,
   townSceneId,
+  townScenePublic,
 } from '@protoimsg/shared';
 import type {
+  PoolMessage,
   PresenceVisibility,
   ServerMessage,
   TownPeer,
@@ -38,6 +40,7 @@ const UNKNOWN_OWNER_BLOCKS: OwnerBlocks = {
   prefetch: () => {},
 };
 import { assignRooms, buildClusters, type ClusterRules, type ProxNode } from './town-proximity.js';
+import { PoolTable } from './pool-table.js';
 
 const log = createLogger('town');
 
@@ -330,6 +333,27 @@ export class TownRoom {
   /** Sorted `${didA}|${didB}` → pass letting them share a conversation. */
   private joinPasses = new Map<string, JoinPass>();
 
+  /** The arcade's pool table: seats, the waitlist and the game. */
+  private poolTable = new PoolTable({
+    watchers: () =>
+      [...this.members.values()]
+        .filter((m) => m.kind === 'arcade')
+        .map((m) => ({ ws: m.ws, did: m.did })),
+    canSee: (viewer, did) => {
+      const v = this.members.get(viewer);
+      if (!v) return false;
+      for (const o of this.members.values()) {
+        if (o.did === did && o.scene === v.scene) return this.canSee(v, o);
+      }
+      // Not in the arcade any more: nobody's told who they were.
+      return false;
+    },
+    blocked: (a, b) => this.blockService.isBlocked(a, b),
+    send: (ws, msg) => {
+      this.sendTo(ws, msg);
+    },
+  });
+
   constructor(
     private blockService: BlockService,
     private voice: TownVoice | null = null,
@@ -384,7 +408,7 @@ export class TownRoom {
     // The space's design must be in hand before its state is sent.
     const designed =
       sceneId === undefined ? ({ kind: 'home', owner: did } as const) : parseTownSceneId(sceneId);
-    if (designed && designed.kind !== 'square') {
+    if (designed && 'owner' in designed) {
       await this.layouts.load(designed.owner, spaceOf(designed.kind));
       if (this.disposed || ws.readyState !== ws.OPEN) return;
     }
@@ -476,6 +500,13 @@ export class TownRoom {
     this.place(ws, did, scene, { ...townClamp(scene.kind, x, y), dir }, undefined, fof, voiceJoin);
   }
 
+  /** Something asked of the arcade's pool table — only from inside the arcade. */
+  pool(ws: WebSocket, msg: PoolMessage): void {
+    const m = this.members.get(ws);
+    if (!m || m.kind !== 'arcade') return;
+    this.poolTable.command(ws, m.did, msg);
+  }
+
   /** Friends-of-friends mode on/off for this socket (applies in the square). */
   setFof(ws: WebSocket, on: boolean): void {
     const m = this.members.get(ws);
@@ -486,6 +517,8 @@ export class TownRoom {
     // Friends-of-friends is per DID: another tab of theirs may be in the square.
     this.scheduleHere(m.scene, SQUARE_SCENE);
     this.scheduleProximity();
+    // Who's "someone" at the pool table changes with it.
+    this.poolTable.broadcast();
   }
 
   /** Forward a community-list sync to the graph (it calls back via onChange). */
@@ -494,13 +527,13 @@ export class TownRoom {
   }
 
   /**
-   * May `did` enter `scene`? The square is open. Your own home and
+   * May `did` enter `scene`? The square and the arcade are open. Your own home and
    * neighborhood are always yours. Someone else's neighborhood needs you in
    * their community (and no block either way). Other homes stay closed until
    * knocking arrives — fail closed.
    */
   private admits(did: string, scene: TownScene): boolean {
-    if (scene.kind === 'square' || scene.owner === did) return true;
+    if (!('owner' in scene) || scene.owner === did) return true;
     if (scene.kind === 'home') {
       // Only someone the owner let in — and never across a block.
       return (
@@ -543,7 +576,7 @@ export class TownRoom {
         this.joinPasses.get(didPair(a.did, b.did))?.scene === a.scene
       );
     }
-    if (a.kind === 'square') {
+    if (townScenePublic(a.kind)) {
       const narrowed = this.fofDids.has(a.did) || this.fofDids.has(b.did);
       return !narrowed || this.graph.friendOfFriend(a.did, b.did);
     }
@@ -649,7 +682,7 @@ export class TownRoom {
       did,
       scene: id,
       kind: scene.kind,
-      owner: scene.kind === 'square' ? null : scene.owner,
+      owner: 'owner' in scene ? scene.owner : null,
       fof: fof ?? prev?.fof ?? false,
       // A new scene gets a fresh list, even if it happens to match.
       hereKey: prev?.scene === id ? prev.hereKey : '',
@@ -712,14 +745,13 @@ export class TownRoom {
         ...(row ? { gates: row.gates, moreGates: row.more } : {}),
         ...(canKnock !== undefined ? { canKnock } : {}),
         ...(knockingOpen !== undefined ? { knockingOpen } : {}),
-        ...(scene.kind !== 'square'
-          ? { layout: this.layouts.get(scene.owner, spaceOf(scene.kind)) }
-          : {}),
+        ...('owner' in scene ? { layout: this.layouts.get(scene.owner, spaceOf(scene.kind)) } : {}),
         ...(scene.kind === 'neighborhood' && scene.owner !== did ? { windowLit } : {}),
         ...(reason ? { reason } : {}),
       },
     });
     if (prev && prev.scene !== id) this.leftScene(prev);
+    if (scene.kind === 'arcade' && prev?.scene !== id) this.poolTable.greet(ws, did);
     if (scene.kind === 'home' && scene.owner === did) this.sendGuests(did);
     // The owner came home or went out: their window changes for visitors.
     const homeOwner = scene.kind === 'home' ? scene.owner : null;
@@ -1061,8 +1093,8 @@ export class TownRoom {
 
   /**
    * Narrow `visibleTo` by where `did` stands in town: home → inner circle,
-   * a neighborhood → community, the square with friends-of-friends on →
-   * community. Across all their sockets the most private wins — so another
+   * a neighborhood → community, the square or the arcade with
+   * friends-of-friends on → community. Across all their sockets the most private wins — so another
    * tab (or a reconnect) re-sending a wider setting can't undo it.
    */
   capVisibility(did: string, visibleTo: PresenceVisibility): PresenceVisibility {
@@ -1194,6 +1226,13 @@ export class TownRoom {
 
   /** `m` (its previous state) just left its scene — or town. */
   private leftScene(m: TownMember): void {
+    // Out of the arcade (their last socket there): off the pool table and its list.
+    if (
+      m.kind === 'arcade' &&
+      ![...this.members.values()].some((o) => o.did === m.did && o.scene === m.scene)
+    ) {
+      this.poolTable.leaveArcade(m.did);
+    }
     // A knock, or a request to join, is withdrawn by walking away.
     for (const k of [...this.knocks.values()]) {
       if (k.visitorWs === m.ws) this.endKnock(k, false);
@@ -1229,6 +1268,7 @@ export class TownRoom {
    */
   private recheckAll(): void {
     if (this.disposed) return;
+    this.poolTable.recheck();
     const removed: TownMember[] = [];
     for (const m of this.members.values()) {
       if (m.kind === 'square') {
@@ -1511,6 +1551,7 @@ export class TownRoom {
 
   dispose(): void {
     this.disposed = true;
+    this.poolTable.dispose();
     if (this.proximityTimer) clearTimeout(this.proximityTimer);
     if (this.viewTimer) clearTimeout(this.viewTimer);
     if (this.hereTimer) clearTimeout(this.hereTimer);

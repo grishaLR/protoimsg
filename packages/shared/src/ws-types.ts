@@ -1,4 +1,5 @@
 /** WebSocket message types — shared contract between server and client */
+import type { PoolCloth, PoolShotWire, PoolTableView } from './pool.js';
 import type { TownGate } from './town.js';
 import type { TownPlacement, TownSpace } from './town-build.js';
 
@@ -160,6 +161,25 @@ export interface GroupCallLeaveMessage extends WsMessageBase {
   type: 'group_call_leave';
   callId: string;
 }
+
+// Pool (the arcade's table) Client → Server messages
+
+/**
+ * Ask something of the arcade's pool table. Only from inside the arcade.
+ * `join` sits you down (or puts you on the waitlist), `leave` gets up (or
+ * off the list), `start` racks with whoever's seated (seat 0 only), `cloth`
+ * changes the table's colour (seat 0, between games), `team` names your
+ * side (teams of two against one or two; checked for slurs), `shot` takes your
+ * shot (your turn; `seq` is the shot number it follows).
+ */
+export type PoolMessage = WsMessageBase & { type: 'pool' } & (
+    | { action: 'join' }
+    | { action: 'leave' }
+    | { action: 'start' }
+    | { action: 'cloth'; cloth: PoolCloth }
+    | { action: 'team'; name: string }
+    | { action: 'shot'; seq: number; shot: PoolShotWire }
+  );
 
 // Town (spatial world) Client → Server messages
 
@@ -336,7 +356,8 @@ export type ClientMessage =
   | TownKnockingMessage
   | TownJoinAskMessage
   | TownJoinAnswerMessage
-  | TownLayoutSavedMessage;
+  | TownLayoutSavedMessage
+  | PoolMessage;
 
 // Server → Client messages
 
@@ -630,6 +651,12 @@ export interface TownGuestsEvent extends WsMessageBase {
   data: { guests: string[] };
 }
 
+/** The arcade's pool table as you see it — sent to everyone in the arcade when it changes. */
+export interface PoolStateEvent extends WsMessageBase {
+  type: 'pool_state';
+  data: PoolTableView;
+}
+
 /** Your gate row changed (someone added or removed you from their community). */
 export interface TownGatesEvent extends WsMessageBase {
   type: 'town_gates';
@@ -764,6 +791,7 @@ export type ServerMessage =
   | TownVoiceRoomEvent
   | TownDeniedEvent
   | TownGatesEvent
+  | PoolStateEvent
   | TownKnockRequestEvent
   | TownKnockEndEvent
   | TownKnockResultEvent

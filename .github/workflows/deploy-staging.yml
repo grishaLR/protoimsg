@@ -43,6 +43,12 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Fetch paid art
+        # Bought packs we may use but not redistribute: kept in a private repo.
+        run: bash scripts/fetch-paid-assets.sh
+        env:
+          PAID_ASSETS_TOKEN: ${{ secrets.PAID_ASSETS_TOKEN }}
+
       - name: Install Vercel CLI
         run: pnpm add -g vercel
 

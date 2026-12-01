@@ -215,6 +215,11 @@
         "privateHouse": "Das ist das Haus von {{name}}.",
         "visitOver": "Der Besuch ist vorbei.",
         "noAnswer": "Keine Antwort."
+      },
+      "arcade": {
+        "chip": "Spielhalle · alle",
+        "enter": "Die Spielhalle. Hier können dich alle sehen, und du kannst reden, wenn ihr nah beieinander seid.",
+        "chipFof": "Spielhalle · Freunde von Freunden"
       }
     },
     "doors": {
@@ -240,6 +245,12 @@
       "neighborhoodOf": {
         "label": "Nachbarschaft von {{name}}",
         "tooltip": "Durch die Haustür raus: Nachbarschaft von {{name}}"
+      },
+      "arcade": {
+        "tooltip": "Geh in die Spielhalle."
+      },
+      "leaveArcade": {
+        "tooltip": "Zurück auf den Marktplatz."
       }
     },
     "buildings": {
@@ -256,9 +267,27 @@
         "petStore": "Zoohandlung"
       },
       "underConstruction": "(im Bau)",
-      "openingSoon": "(öffnet bald)",
-      "tooltip": "Im Bau. Dieses Gebäude öffnet später.",
-      "arcadeTooltip": "Die Spielhalle öffnet bald, mit Spielen drinnen."
+      "tooltip": "Im Bau. Dieses Gebäude öffnet später."
+    },
+    "arcade": {
+      "stations": {
+        "hopper": "Hopper",
+        "hurdles": "Hurdles",
+        "racer": "Dragrennen",
+        "claw": "Greifautomat",
+        "jukebox": "Jukebox",
+        "pool": "Billard",
+        "airHockey": "Airhockey",
+        "pingPong": "Tischtennis",
+        "foosball": "Kicker",
+        "concessions": "Snackbar",
+        "prizes": "Preistheke",
+        "restrooms": "Toiletten"
+      },
+      "soon": "Demnächst.",
+      "restrooms": "Toiletten für alle Geschlechter.",
+      "play": "{{name}} spielen",
+      "playHint": "Drück E oder tippe"
     },
     "signpost": {
       "label": "Weitere Nachbarschaften",
@@ -471,9 +500,89 @@
         "name": "Town RPG Pack",
         "detail": "Grafik von Luis Zuno (@ansimuz), CC0"
       },
+      "arcadePack": {
+        "name": "Arcade Game room von Maru",
+        "detail": "Automaten, Wände und Geräte der Spielhalle"
+      },
+      "poolPack": {
+        "name": "SMS 8-Ball Pool von chasersgaming",
+        "detail": "Billardtisch, Kugeln und Anzeige"
+      },
+      "carsPack": {
+        "name": "Fahrzeuge von oben von Seveneves.ai",
+        "detail": "die Autos der Stadt, geparkt und unterwegs"
+      },
       "rpgActor": {
         "name": "rpg.actor",
         "detail": "Figuren-Sprites"
+      }
+    },
+    "pool": {
+      "canvasLabel": "Billardtisch",
+      "help": "Klick auf den Tisch, um den Queue zu greifen, beweg Maus oder Trackpad, um ihn zu schwenken, und klick erneut, um ihn abzulegen. Leertaste startet die Kraftanzeige; nochmal Leertaste stößt. Klick auf die weiße Kugel rechts, um den Effet zu wählen. Pfeiltasten justieren das Zielen, R baut neu auf.",
+      "power": "Kraft (Leertaste)",
+      "shoot": "Stoßen (Leertaste)",
+      "rerack": "Neu aufbauen (R)",
+      "close": "Schließen",
+      "status": {
+        "ready": "Bereit. Ziel und drück die Leertaste.",
+        "aiming": "Queue schwenkt. Klick zum Ablegen.",
+        "charging": "Drück die Leertaste zum Stoßen.",
+        "moving": "Rollt…",
+        "cleared": "Tisch abgeräumt! Neu aufbauen?"
+      },
+      "cloth": "Tuch (C)",
+      "cloths": {
+        "green": "Grünes Tuch",
+        "blue": "Blaues Tuch",
+        "red": "Rotes Tuch"
+      },
+      "titleShort": "Billard",
+      "live": {
+        "tabTable": "Tisch",
+        "tabPractice": "Training",
+        "modes": {
+          "eightBall": "8-Ball",
+          "teams": "Teams"
+        },
+        "players": "Spielende",
+        "you": "Du",
+        "racks": "Bricht",
+        "groups": {
+          "solids": "Volle",
+          "stripes": "Halbe",
+          "open": "Offener Tisch"
+        },
+        "clock": "Noch {{s}} s",
+        "waitlist": "Warteliste",
+        "empty": "Niemand wartet.",
+        "rack": "Aufbauen",
+        "join": "Auf die Liste",
+        "leave": "Tisch verlassen",
+        "leaveList": "Von der Liste",
+        "cloth": "Tischtuch",
+        "help": "Trag dich ein, um zu spielen. Zwei bis vier pro Spiel: eins gegen eins oder Teams, zwei gegen eins oder zwei gegen zwei – Teams wählen ihren Namen. Wer gewinnt, bleibt und wählt das Tuch; alle anderen kommen ans Ende der Liste. Bist du dran: Klick auf den Tisch, um den Queue zu greifen, bewegen zum Schwenken, Klick zum Ablegen; Leertaste startet die Kraftanzeige, nochmal Leertaste stößt.",
+        "yourShot": "Du bist dran.",
+        "theirShot": "{{name}} ist dran.",
+        "won": "{{names}} gewinnt! Wer gewinnt, bleibt.",
+        "open": "Der Tisch ist frei. Trag dich ein, um zu spielen.",
+        "waiting": "Warte auf eine weitere Person.",
+        "ready": "Bau auf, wenn du so weit bist.",
+        "readyOther": "Warte, bis {{name}} aufbaut.",
+        "fouls": {
+          "scratch": "Foul: Weiße versenkt.",
+          "noHit": "Foul: keine Kugel getroffen.",
+          "wrongBall": "Foul: falsche Kugel zuerst.",
+          "time": "Zeit abgelaufen."
+        },
+        "someone": "Jemand",
+        "board": "Billard",
+        "boardOpen": "Tisch frei!",
+        "teamDefault": "Team {{n}}",
+        "teamName": "Name deines Teams",
+        "teamSave": "Benennen",
+        "nameRejected": "Dieser Name ist nicht erlaubt. Versuch einen anderen.",
+        "openRack": "{{name}} hat noch nicht aufgebaut – jetzt darf jeder am Tisch."
       }
     }
   },

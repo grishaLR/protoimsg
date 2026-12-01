@@ -215,6 +215,11 @@
         "privateHouse": "ここは{{name}}さんの家です。",
         "visitOver": "訪問は終わりました。",
         "noAnswer": "応答がありません。"
+      },
+      "arcade": {
+        "chip": "ゲームセンター · 全員",
+        "enter": "ゲームセンター。ここでは誰でもあなたを見ることができ、近くにいると話せます。",
+        "chipFof": "ゲームセンター · 友だちの友だち"
       }
     },
     "doors": {
@@ -240,6 +245,12 @@
       "neighborhoodOf": {
         "label": "{{name}}さんのご近所",
         "tooltip": "玄関から外へ：{{name}}さんのご近所"
+      },
+      "arcade": {
+        "tooltip": "ゲームセンターに入る。"
+      },
+      "leaveArcade": {
+        "tooltip": "タウン広場に戻る。"
       }
     },
     "buildings": {
@@ -256,9 +267,27 @@
         "petStore": "ペットショップ"
       },
       "underConstruction": "(工事中)",
-      "openingSoon": "(まもなくオープン)",
-      "tooltip": "工事中です。この建物はあとでオープンします。",
-      "arcadeTooltip": "ゲームセンターはまもなくオープン。中でゲームが遊べます。"
+      "tooltip": "工事中です。この建物はあとでオープンします。"
+    },
+    "arcade": {
+      "stations": {
+        "hopper": "Hopper",
+        "hurdles": "Hurdles",
+        "racer": "ドラッグレース",
+        "claw": "クレーンゲーム",
+        "jukebox": "ジュークボックス",
+        "pool": "ビリヤード",
+        "airHockey": "エアホッケー",
+        "pingPong": "卓球",
+        "foosball": "テーブルサッカー",
+        "concessions": "売店",
+        "prizes": "景品カウンター",
+        "restrooms": "トイレ"
+      },
+      "soon": "近日公開。",
+      "restrooms": "オールジェンダートイレ。",
+      "play": "{{name}}で遊ぶ",
+      "playHint": "E を押すかタップ"
     },
     "signpost": {
       "label": "ほかのご近所",
@@ -471,9 +500,89 @@
         "name": "Town RPG Pack",
         "detail": "アート：Luis Zuno（@ansimuz）、CC0"
       },
+      "arcadePack": {
+        "name": "Maru の Arcade Game room",
+        "detail": "ゲームセンターの筐体、壁、機械"
+      },
+      "poolPack": {
+        "name": "chasersgaming の SMS 8-Ball Pool",
+        "detail": "ビリヤード台、球、スコア表示"
+      },
+      "carsPack": {
+        "name": "Seveneves.ai の見下ろし型車両",
+        "detail": "町に停まっている車と走る車"
+      },
       "rpgActor": {
         "name": "rpg.actor",
         "detail": "キャラクタースプライト"
+      }
+    },
+    "pool": {
+      "canvasLabel": "ビリヤード台",
+      "help": "台をクリックしてキューを持ち、マウスかトラックパッドで回して、もう一度クリックで置きます。スペースでパワーゲージを開始、もう一度スペースでショット。右の白球をクリックしてスピンを選びます。矢印キーで狙いを微調整、R でラックし直し。",
+      "power": "パワー（スペース）",
+      "shoot": "ショット（スペース）",
+      "rerack": "ラックし直す（R）",
+      "close": "閉じる",
+      "status": {
+        "ready": "準備OK。狙ってスペースを押そう。",
+        "aiming": "キューを回しています。クリックで置きます。",
+        "charging": "スペースでショット。",
+        "moving": "転がっています…",
+        "cleared": "全部落とした！ラックし直す？"
+      },
+      "cloth": "ラシャ (C)",
+      "cloths": {
+        "green": "緑のラシャ",
+        "blue": "青のラシャ",
+        "red": "赤のラシャ"
+      },
+      "titleShort": "ビリヤード",
+      "live": {
+        "tabTable": "テーブル",
+        "tabPractice": "練習",
+        "modes": {
+          "eightBall": "8ボール",
+          "teams": "チーム戦"
+        },
+        "players": "プレイヤー",
+        "you": "あなた",
+        "racks": "ラック",
+        "groups": {
+          "solids": "ローボール",
+          "stripes": "ハイボール",
+          "open": "オープンテーブル"
+        },
+        "clock": "残り {{s}} 秒",
+        "waitlist": "順番待ち",
+        "empty": "待っている人はいません。",
+        "rack": "ラックする",
+        "join": "リストに入る",
+        "leave": "テーブルを離れる",
+        "leaveList": "リストから抜ける",
+        "cloth": "ラシャ",
+        "help": "リストに入ってプレイしよう。1ゲーム2〜4人：1対1、またはチーム戦（2対1か2対2）で、チームは名前を決められます。勝った人は残ってラシャを選び、ほかの人はリストの最後へ。自分の番：台をクリックしてキューを持ち、動かして回し、クリックで置きます。スペースでパワーゲージ、もう一度スペースでショット。",
+        "yourShot": "あなたのショット。",
+        "theirShot": "{{name}}のショット。",
+        "won": "{{names}}の勝ち！勝者は残ります。",
+        "open": "テーブルが空いています。リストに入ってプレイしよう。",
+        "waiting": "もう1人を待っています。",
+        "ready": "準備ができたらラックしよう。",
+        "readyOther": "{{name}}のラックを待っています。",
+        "fouls": {
+          "scratch": "ファウル：手球がポケット。",
+          "noHit": "ファウル：どの球にも当たらず。",
+          "wrongBall": "ファウル：先に違う球。",
+          "time": "時間切れ。"
+        },
+        "someone": "だれか",
+        "board": "ビリヤード",
+        "boardOpen": "テーブル空いてます！",
+        "teamDefault": "チーム {{n}}",
+        "teamName": "チーム名",
+        "teamSave": "決定",
+        "nameRejected": "その名前は使えません。別の名前にしてください。",
+        "openRack": "{{name}} がまだラックしていないので、台の誰でもラックできます。"
       }
     }
   },

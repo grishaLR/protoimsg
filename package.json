@@ -16,7 +16,8 @@
     "typecheck": "turbo typecheck",
     "test": "turbo test",
     "validate:lexicon": "pnpm --filter @protoimsg/lexicon codegen:check",
-    "prepare": "husky"
+    "prepare": "husky",
+    "assets:paid": "bash scripts/fetch-paid-assets.sh"
   },
   "devDependencies": {
     "@commitlint/cli": "^19.6.1",

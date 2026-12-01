@@ -1,5 +1,7 @@
 import { Container, Graphics, Sprite } from 'pixi.js';
 import {
+  TOWN_ARCADE_LAYOUT,
+  TOWN_ARCADE_STATION_IDS,
   TOWN_BUILDING_IDS,
   TOWN_HOME_LAYOUT,
   TOWN_NEIGHBORHOOD_LAYOUT,
@@ -9,8 +11,24 @@ import {
   townFootprint,
   townRotation,
 } from '@protoimsg/shared';
-import type { TownBuildingId, TownGate, TownPlacement, TownSceneKind } from '@protoimsg/shared';
-import { BUILDING_ART, PROP_ART, SQUARE_PROPS, squareGround, type Prop } from './city';
+import type {
+  TownArcadeStationId,
+  TownBuildingId,
+  TownGate,
+  TownPlacement,
+  TownSceneKind,
+} from '@protoimsg/shared';
+import {
+  ARCADE_DECOR,
+  ARCADE_SHEET_ART,
+  STATION_PACK,
+  stationPackHeight,
+  type ArcadePaintedDecor,
+} from './arcade';
+import { DECOR_ART, STATION_ART, type Painting } from './arcadeArt';
+import { PACK, type ArcadePack, type PackId } from './arcadePack';
+import { BUILDING_ART, PROP_ART, SQUARE_CARS, SQUARE_PROPS, squareGround, type Prop } from './city';
+import { carRect, type ParkedCar, type TownCars } from './cars';
 import { barrierAt, gateSlotAt } from './map';
 import { ART_SCALE, PIECE_FRAMES, type FrameId, type OpenPixels } from './openpixels';
 
@@ -404,10 +422,19 @@ function buildProp(art: OpenPixels, p: Prop): Sprite {
   return s;
 }
 
+/** A parked car, sorted with the row its back end is on. */
+function buildCar(cars: TownCars, c: ParkedCar): Sprite {
+  const s = cars.sprite(c);
+  const r = carRect(c);
+  s.zIndex = rowZ(r.y + r.h - 1);
+  return s;
+}
+
 function buildSquare(
   art: OpenPixels,
   openSlots: ReadonlySet<number>,
   hasSignpost: boolean,
+  cars: TownCars | null,
 ): Container[] {
   const S = TOWN_SQUARE_LAYOUT;
   // A walk along the gate row; sidewalks lead down from it into town.
@@ -448,6 +475,7 @@ function buildSquare(
     ...ground,
     ...TOWN_BUILDING_IDS.map((id) => buildBuilding(art, id)),
     ...SQUARE_PROPS.map((p) => buildProp(art, p)),
+    ...(cars ? SQUARE_CARS.map((c) => buildCar(cars, c)) : []),
     fountain,
     ...benches,
     ...signpost,
@@ -465,6 +493,154 @@ function buildSquare(
   ];
 }
 
+// ── Arcade ──────────────────────────────────────────────────────────────
+
+/** A painting standing on its tiles: centred, feet on the bottom row (walls: flush). */
+function placePainting(
+  art: OpenPixels,
+  key: string,
+  p: Painting,
+  r: { x: number; y: number; w: number; h: number },
+  onWall = false,
+): Sprite {
+  const s = art.paint(key, p);
+  s.position.set(
+    Math.round((r.x + r.w / 2) * T - p.w / 2),
+    (r.y + r.h) * T - p.h - (onWall ? 0 : 2),
+  );
+  return s;
+}
+
+/** The arcade pack's pieces side by side, centred on their tiles, standing on the bottom row. */
+function placePack(
+  pack: ArcadePack,
+  pieces: readonly (PackId | null)[],
+  r: { x: number; y: number; w: number; h: number },
+  centerY = false,
+): Container {
+  const node = new Container();
+  let x = 0;
+  for (const id of pieces) {
+    // A gap: one tile of nothing.
+    if (!id) {
+      x += T;
+      continue;
+    }
+    const s = pack.sprite(id, x, 0);
+    x += s.width;
+    node.addChild(s);
+  }
+  const w = x;
+  const h = node.height;
+  node.position.set(
+    Math.round((r.x + r.w / 2) * T - w / 2),
+    centerY ? Math.round((r.y + r.h / 2) * T - h / 2) : (r.y + r.h) * T - h,
+  );
+  return node;
+}
+
+/** The arcade's walls and floor from its pack: navy back wall, black walls with grey trim. */
+function buildArcadeShell(pack: ArcadePack): Container[] {
+  const A = TOWN_ARCADE_LAYOUT;
+  const out: Container[] = [];
+  const floor = pack.tiled('floor', 1, 2, A.w - 2, A.h - 3);
+  floor.zIndex = FLOOR_Z;
+  const doorway = pack.tiled('floor', A.door.x, A.door.y, A.door.w, 1);
+  doorway.zIndex = FLOOR_Z;
+  out.push(floor, doorway);
+  const piece = (id: PackId, tx: number, ty: number) => {
+    const s = pack.sprite(id, tx * T, ty * T);
+    s.zIndex = rowZ(ty);
+    out.push(s);
+  };
+  for (let tx = 1; tx < A.w - 1; tx++) {
+    piece('wallTop', tx, 0);
+    piece('wallFace', tx, 1);
+  }
+  piece('cornerTL', 0, 0);
+  piece('cornerTR', A.w - 1, 0);
+  for (let ty = 1; ty < A.h - 1; ty++) {
+    piece('wallL', 0, ty);
+    piece('wallR', A.w - 1, ty);
+  }
+  piece('cornerBL', 0, A.h - 1);
+  piece('cornerBR', A.w - 1, A.h - 1);
+  for (let tx = 1; tx < A.w - 1; tx++) {
+    if (tx < A.door.x || tx >= A.door.x + A.door.w) piece('wallBottom', tx, A.h - 1);
+  }
+  return out;
+}
+
+/** Without the pack (it didn't load): the sheet's walls, as at home, on a plain floor. */
+function buildArcadeShellFallback(art: OpenPixels): Container[] {
+  const A = TOWN_ARCADE_LAYOUT;
+  const out: Container[] = [];
+  const floor = art.tiled('floor', 1, 2, A.w - 2, A.h - 3);
+  floor.zIndex = FLOOR_Z;
+  out.push(floor);
+  wallRun(art, 0, A.w, 0, out);
+  for (let tx = 1; tx < A.w - 1; tx++) {
+    const id: FrameId = tx === 1 ? 'paperL' : tx === A.w - 2 ? 'paperR' : 'paperM';
+    out.push(tileSprite(art, id, tx, 1));
+  }
+  wallColumn(art, 0, 1, A.h, out);
+  wallColumn(art, A.w - 1, 1, A.h, out);
+  wallRun(art, 1, A.door.x, A.door.y, out);
+  wallRun(art, A.door.x + A.door.w, A.w - 1, A.door.y, out);
+  return out;
+}
+
+function buildArcade(art: OpenPixels, pack: ArcadePack | null): Container[] {
+  const A = TOWN_ARCADE_LAYOUT;
+  const out = pack ? buildArcadeShell(pack) : buildArcadeShellFallback(art);
+  for (let tx = A.door.x; tx < A.door.x + A.door.w; tx++) {
+    const mat = art.sprite('mat', tx * T, (A.door.y - 1) * T);
+    mat.zIndex = GROUND_Z;
+    out.push(mat);
+  }
+
+  // Stations: the pack's cabinets and counter where it has them, else drawn.
+  for (const id of TOWN_ARCADE_STATION_IDS) {
+    const r = A.stations[id];
+    const pieces = STATION_PACK[id];
+    const p = STATION_ART[id];
+    let node: Container | null = null;
+    if (pack && pieces) node = placePack(pack, pieces, r);
+    else if (p) node = placePainting(art, `station:${id}`, p, r);
+    if (!node) continue;
+    node.zIndex = rowZ(r.y + r.h - 1);
+    out.push(node);
+  }
+  // Furniture: from the pack, drawn, or the sheet's.
+  for (const d of ARCADE_DECOR) {
+    const onWall = d.y + d.h <= 2;
+    let node: Container | null = null;
+    if (d.art in PACK) {
+      if (!pack) continue;
+      // Posters hang mid-wall; everything else stands on its tiles.
+      node = placePack(pack, [d.art as PackId], d, d.art.startsWith('poster'));
+    } else if (d.art in ARCADE_SHEET_ART) {
+      const rect = ARCADE_SHEET_ART[d.art as keyof typeof ARCADE_SHEET_ART];
+      const s = new Sprite(art.rect(rect));
+      s.scale.set(ART_SCALE);
+      s.position.set(Math.round((d.x + d.w / 2) * T - rect[2] / 2), (d.y + d.h) * T - rect[3] - 2);
+      node = s;
+    } else {
+      node = placePainting(
+        art,
+        `decor:${d.art}`,
+        DECOR_ART[d.art as ArcadePaintedDecor],
+        d,
+        onWall,
+      );
+    }
+    // A mat lies on the floor; on the wall, just in front of it; else it sorts with its row.
+    node.zIndex = d.floor ? GROUND_Z : onWall ? rowZ(1) + 1 : rowZ(d.y + d.h - 1);
+    out.push(node);
+  }
+  return out;
+}
+
 /**
  * Build a scene's structures. Each piece's zIndex is the base of the row it
  * stands on, so avatars depth-sort correctly in front of / behind it.
@@ -474,10 +650,13 @@ export function buildStructures(
   kind: TownSceneKind,
   openSlots: ReadonlySet<number> = new Set(),
   hasSignpost = false,
+  pack: ArcadePack | null = null,
+  cars: TownCars | null = null,
 ): Container[] {
   if (kind === 'home') return buildHome(art);
   if (kind === 'neighborhood') return buildNeighborhood(art);
-  return buildSquare(art, openSlots, hasSignpost);
+  if (kind === 'arcade') return buildArcade(art, pack);
+  return buildSquare(art, openSlots, hasSignpost, cars);
 }
 
 /**
@@ -514,6 +693,7 @@ export type SignId =
   | `door:${TownSceneKind}`
   | `gate:${string}`
   | `building:${TownBuildingId}`
+  | `station:${TownArcadeStationId}`
   /** Not floating: the name board on a building's front (see marquee.ts). */
   | `marquee:${TownBuildingId}`
   | 'signpost';
@@ -547,6 +727,40 @@ export function sceneSigns(
       },
     ];
   }
+  if (kind === 'arcade') {
+    const A = TOWN_ARCADE_LAYOUT;
+    const signs: SignSpec[] = [
+      {
+        id: 'door:square',
+        x: (A.door.x + 1) * TOWN_TILE,
+        y: (A.door.y + 0.5) * TOWN_TILE,
+        anchorY: 0.5,
+      },
+    ];
+    for (const id of TOWN_ARCADE_STATION_IDS) {
+      const r = A.stations[id];
+      const packHeight = stationPackHeight(id);
+      const drawn = STATION_ART[id];
+      const p = packHeight !== null ? { h: packHeight } : drawn;
+      // Over its art — the restrooms' just below their doors, on the floor.
+      signs.push(
+        p
+          ? {
+              id: `station:${id}`,
+              x: (r.x + r.w / 2) * TOWN_TILE,
+              y: (r.y + r.h) * TOWN_TILE - p.h - (packHeight !== null ? 2 : 4),
+              anchorY: 1,
+            }
+          : {
+              id: `station:${id}`,
+              x: (r.x + r.w / 2) * TOWN_TILE,
+              y: (r.y + r.h) * TOWN_TILE + 2,
+              anchorY: 0,
+            },
+      );
+    }
+    return signs;
+  }
   if (kind === 'neighborhood') {
     return [
       {
@@ -570,8 +784,9 @@ export function sceneSigns(
     y: SL.fenceY * TOWN_TILE + 2,
     anchorY: 1,
   }));
-  // Each building's name over its roof.
+  // How each building's coming along, over its roof (the arcade's open: no sign).
   for (const id of TOWN_BUILDING_IDS) {
+    if (id === 'arcade') continue;
     const b = SL.buildings[id];
     signs.push({
       id: `building:${id}`,

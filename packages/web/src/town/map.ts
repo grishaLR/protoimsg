@@ -4,6 +4,7 @@
 // @protoimsg/shared so the server sees the same shapes.
 
 import {
+  TOWN_ARCADE_LAYOUT,
   TOWN_HOME_LAYOUT,
   TOWN_LAYOUTS,
   TOWN_NEIGHBORHOOD_LAYOUT,
@@ -14,6 +15,7 @@ import {
   townFootprint,
 } from '@protoimsg/shared';
 import type { TownPlacement, TownSceneKind, TownSpace } from '@protoimsg/shared';
+import { arcadeBlocks } from './arcade';
 import { cityBlocks, isPaved } from './city';
 
 export const TILE = TOWN_TILE;
@@ -105,6 +107,12 @@ export function barrierAt(kind: TownSceneKind, tx: number, ty: number): Barrier 
     if (ty <= 1 || onEdge({ x: 0, y: 0, w: H.w, h: H.h }, tx, ty)) return 'wall';
     return null;
   }
+  if (kind === 'arcade') {
+    const A = TOWN_ARCADE_LAYOUT;
+    // Like home: a two-row back wall, one-tile walls around the rest.
+    if (ty <= 1 || onEdge({ x: 0, y: 0, w: A.w, h: A.h }, tx, ty)) return 'wall';
+    return null;
+  }
   if (kind === 'neighborhood') {
     const N = TOWN_NEIGHBORHOOD_LAYOUT;
     if (inRect(N.house, tx, ty)) return 'house';
@@ -153,8 +161,15 @@ function buildSceneMap(
     for (const r of [S.fountain, ...S.benches]) {
       for (let dx = 0; dx < r.w; dx++) for (let dy = 0; dy < r.h; dy++) block(r.x + dx, r.y + dy);
     }
-    // Buildings, parked cars, the garden's plants, trees.
-    for (const k of cityBlocks()) blocked.add(k);
+    // Buildings, parked cars, the garden's plants, trees — but never a doorway (the arcade's).
+    for (const k of cityBlocks()) {
+      const [x, y] = k.split(',').map(Number);
+      if (!townDoorwayAtTile(kind, x ?? -1, y ?? -1)) blocked.add(k);
+    }
+  }
+  if (kind === 'arcade') {
+    // Cabinets, game tables, the counters and the furniture.
+    for (const k of arcadeBlocks()) blocked.add(k);
   }
   for (let x = 0; x < w; x++) {
     for (let y = 0; y < h; y++) if (barrierAt(kind, x, y)) block(x, y);
@@ -189,6 +204,8 @@ const GRASS_EDGE = 0x5f9446;
 export const SCENE_MAPS: Record<TownSceneKind, SceneMap> = {
   // Lamplit evening indoors — the warm dark beyond the walls frames the room.
   home: buildSceneMap('home', 0x241a14, false, []),
+  // The arcade's neon-lit dark.
+  arcade: buildSceneMap('arcade', 0x120c22, false, []),
   neighborhood: buildSceneMap('neighborhood', GRASS_EDGE, true, [
     // Inside the fence is the owner's to design (their layout); the pond stays.
     ...perimeterForest(N.w, N.h, true),

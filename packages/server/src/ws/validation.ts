@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { LIMITS, BOT } from '@protoimsg/shared';
-import type { IceCandidateInit } from '@protoimsg/shared';
+import type { IceCandidateInit, PoolMessage } from '@protoimsg/shared';
 
 const MAX_BLOCK_LIST_SIZE = 10_000;
 
@@ -208,7 +208,46 @@ const townJoinAnswer = z.object({
   accept: z.boolean(),
 });
 
+/**
+ * The arcade's pool table. Bounded here; `toPoolMessage` checks that each
+ * action carries what it needs, and the table checks it's yours to do.
+ */
+const pool = z.object({
+  type: z.literal('pool'),
+  action: z.enum(['join', 'leave', 'start', 'cloth', 'team', 'shot']),
+  // A team name: tidied, capped and screened by the table; here only bounded.
+  name: z.string().max(80).optional(),
+  cloth: z.enum(['green', 'blue', 'red']).optional(),
+  seq: z.number().int().min(0).max(1_000_000_000).optional(),
+  shot: z
+    .object({
+      aimX: z.number().int().min(-100_000).max(100_000),
+      aimY: z.number().int().min(-100_000).max(100_000),
+      power: z.number().int().min(1).max(100),
+      tipX: z.number().int().min(-4).max(4),
+      tipY: z.number().int().min(-4).max(4),
+    })
+    .optional(),
+});
+
+/** A validated pool message as its typed action, or null if it's missing a part. */
+export function toPoolMessage(m: z.infer<typeof pool>): PoolMessage | null {
+  switch (m.action) {
+    case 'cloth':
+      return m.cloth ? { type: 'pool', action: 'cloth', cloth: m.cloth } : null;
+    case 'team':
+      return m.name !== undefined ? { type: 'pool', action: 'team', name: m.name } : null;
+    case 'shot':
+      return m.shot && m.seq !== undefined
+        ? { type: 'pool', action: 'shot', seq: m.seq, shot: m.shot }
+        : null;
+    default:
+      return { type: 'pool', action: m.action };
+  }
+}
+
 const clientMessage = z.discriminatedUnion('type', [
+  pool,
   statusChange,
   ping,
   requestCommunityPresence,

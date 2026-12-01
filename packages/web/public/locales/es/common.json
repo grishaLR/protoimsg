@@ -215,6 +215,11 @@
         "privateHouse": "Esta es la casa de {{name}}.",
         "visitOver": "La visita terminó.",
         "noAnswer": "Nadie responde."
+      },
+      "arcade": {
+        "chip": "Arcade · todo el mundo",
+        "enter": "El arcade. Cualquiera puede verte aquí y puedes hablar cuando estás cerca.",
+        "chipFof": "Arcade · amigos de amigos"
       }
     },
     "doors": {
@@ -240,6 +245,12 @@
       "neighborhoodOf": {
         "label": "Vecindario de {{name}}",
         "tooltip": "Sal por la puerta principal: Vecindario de {{name}}"
+      },
+      "arcade": {
+        "tooltip": "Entra al arcade."
+      },
+      "leaveArcade": {
+        "tooltip": "Volver a la plaza del pueblo."
       }
     },
     "buildings": {
@@ -256,9 +267,27 @@
         "petStore": "Tienda de mascotas"
       },
       "underConstruction": "(en construcción)",
-      "openingSoon": "(abre pronto)",
-      "tooltip": "En construcción. Este edificio abrirá más adelante.",
-      "arcadeTooltip": "El arcade abre pronto, con juegos dentro."
+      "tooltip": "En construcción. Este edificio abrirá más adelante."
+    },
+    "arcade": {
+      "stations": {
+        "hopper": "Hopper",
+        "hurdles": "Hurdles",
+        "racer": "Carrera de arrancones",
+        "claw": "Máquina de garra",
+        "jukebox": "Rocola",
+        "pool": "Billar",
+        "airHockey": "Hockey de aire",
+        "pingPong": "Ping pong",
+        "foosball": "Futbolito",
+        "concessions": "Snacks",
+        "prizes": "Mostrador de premios",
+        "restrooms": "Baños"
+      },
+      "soon": "Próximamente.",
+      "restrooms": "Baños para todos los géneros.",
+      "play": "Jugar {{name}}",
+      "playHint": "Pulsa E o toca"
     },
     "signpost": {
       "label": "Más vecindarios",
@@ -471,9 +500,89 @@
         "name": "Town RPG Pack",
         "detail": "arte de Luis Zuno (@ansimuz), CC0"
       },
+      "arcadePack": {
+        "name": "Arcade Game room de Maru",
+        "detail": "las máquinas, paredes y aparatos del arcade"
+      },
+      "poolPack": {
+        "name": "SMS 8-Ball Pool de chasersgaming",
+        "detail": "la mesa, las bolas y el marcador del billar"
+      },
+      "carsPack": {
+        "name": "Vehículos vistos desde arriba de Seveneves.ai",
+        "detail": "los coches del pueblo, aparcados y en marcha"
+      },
       "rpgActor": {
         "name": "rpg.actor",
         "detail": "sprites de personajes"
+      }
+    },
+    "pool": {
+      "canvasLabel": "Mesa de billar",
+      "help": "Haz clic en la mesa para tomar el taco, mueve el ratón o el trackpad para girarlo y vuelve a hacer clic para soltarlo. Espacio inicia el medidor de fuerza; Espacio otra vez tira. Haz clic en la bola blanca de la derecha para elegir el efecto. Las flechas ajustan la puntería, R vuelve a armar.",
+      "power": "Fuerza (Espacio)",
+      "shoot": "Tirar (Espacio)",
+      "rerack": "Armar de nuevo (R)",
+      "close": "Cerrar",
+      "status": {
+        "ready": "Listo. Apunta y pulsa Espacio.",
+        "aiming": "Girando el taco. Haz clic para soltarlo.",
+        "charging": "Pulsa Espacio para tirar.",
+        "moving": "Rodando…",
+        "cleared": "¡Mesa limpia! ¿Armar de nuevo?"
+      },
+      "cloth": "Paño (C)",
+      "cloths": {
+        "green": "Paño verde",
+        "blue": "Paño azul",
+        "red": "Paño rojo"
+      },
+      "titleShort": "Billar",
+      "live": {
+        "tabTable": "Mesa",
+        "tabPractice": "Práctica",
+        "modes": {
+          "eightBall": "Bola 8",
+          "teams": "Equipos"
+        },
+        "players": "Jugadores",
+        "you": "Tú",
+        "racks": "Arma",
+        "groups": {
+          "solids": "Lisas",
+          "stripes": "Rayadas",
+          "open": "Mesa abierta"
+        },
+        "clock": "Quedan {{s}} s",
+        "waitlist": "Lista de espera",
+        "empty": "No hay nadie esperando.",
+        "rack": "Armar",
+        "join": "Apuntarse",
+        "leave": "Dejar la mesa",
+        "leaveList": "Salir de la lista",
+        "cloth": "Paño de la mesa",
+        "help": "Apúntate para jugar. De dos a cuatro por partida: uno contra uno, o equipos de dos contra uno o dos contra dos, que eligen su nombre. Quien gana se queda y elige el paño; los demás van al final de la lista. En tu turno: haz clic en la mesa para tomar el taco, muévelo para girarlo y haz clic para soltarlo; Espacio inicia la fuerza y Espacio otra vez tira.",
+        "yourShot": "Tu tiro.",
+        "theirShot": "Tira {{name}}.",
+        "won": "¡Ganó {{names}}! Quien gana se queda.",
+        "open": "La mesa está libre. Apúntate para jugar.",
+        "waiting": "Esperando a otra persona.",
+        "ready": "Arma cuando quieras.",
+        "readyOther": "Esperando a que {{name}} arme.",
+        "fouls": {
+          "scratch": "Falta: blanca dentro.",
+          "noHit": "Falta: no tocó ninguna bola.",
+          "wrongBall": "Falta: bola equivocada primero.",
+          "time": "Se acabó el tiempo."
+        },
+        "someone": "Alguien",
+        "board": "Billar",
+        "boardOpen": "¡Mesa libre!",
+        "teamDefault": "Equipo {{n}}",
+        "teamName": "Nombre de tu equipo",
+        "teamSave": "Nombrar",
+        "nameRejected": "Ese nombre no está permitido. Prueba otro.",
+        "openRack": "{{name}} aún no ha armado la mesa, así que cualquiera en la mesa puede hacerlo."
       }
     }
   },
