@@ -242,10 +242,23 @@
         "tooltip": "Ra cửa trước: Khu phố của {{name}}"
       }
     },
-    "lots": {
-      "arcade": "Khu trò chơi (sắp có)",
-      "theater": "Rạp chiếu phim (sắp có)",
-      "tooltip": "Lô đất này đang chờ một tòa nhà. Sắp có."
+    "buildings": {
+      "names": {
+        "arcade": "Khu trò chơi",
+        "theater": "Nhà hát",
+        "townHall": "Tòa thị chính",
+        "nursery": "Cảnh quan & vườn ươm",
+        "homeGoods": "Đồ gia dụng",
+        "gallery": "Phòng tranh",
+        "carDealer": "Đại lý ô tô",
+        "mechanic": "Thợ sửa xe",
+        "grocery": "Tạp hóa",
+        "petStore": "Cửa hàng thú cưng"
+      },
+      "underConstruction": "(đang xây dựng)",
+      "openingSoon": "(sắp mở cửa)",
+      "tooltip": "Đang xây dựng. Tòa nhà này sẽ mở sau.",
+      "arcadeTooltip": "Khu trò chơi sắp mở cửa, có trò chơi bên trong."
     },
     "signpost": {
       "label": "Thêm khu phố",

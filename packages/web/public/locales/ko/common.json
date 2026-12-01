@@ -242,10 +242,23 @@
         "tooltip": "현관문 밖으로: {{name}} 님의 동네"
       }
     },
-    "lots": {
-      "arcade": "오락실 (곧 오픈)",
-      "theater": "극장 (곧 오픈)",
-      "tooltip": "이 부지는 건물을 기다리고 있어요. 곧 추가돼요."
+    "buildings": {
+      "names": {
+        "arcade": "오락실",
+        "theater": "극장",
+        "townHall": "시청",
+        "nursery": "조경·화원",
+        "homeGoods": "생활용품점",
+        "gallery": "미술관",
+        "carDealer": "자동차 대리점",
+        "mechanic": "정비소",
+        "grocery": "식료품점",
+        "petStore": "펫숍"
+      },
+      "underConstruction": "(공사 중)",
+      "openingSoon": "(곧 오픈)",
+      "tooltip": "공사 중입니다. 이 건물은 나중에 열려요.",
+      "arcadeTooltip": "오락실이 곧 열려요. 안에서 게임을 할 수 있어요."
     },
     "signpost": {
       "label": "다른 동네",

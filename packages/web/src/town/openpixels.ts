@@ -107,10 +107,15 @@ export const PIECE_FRAMES: Partial<Record<string, readonly FrameId[]>> = {
   wildflowers: ['wildflowers'],
 };
 
+/** A rect of the sheet in px: x, y, w, h. */
+type SheetRect = readonly [x: number, y: number, w: number, h: number];
+
 /** The loaded sheet: frames as textures, made once and shared. */
 export class OpenPixels {
   private frames = new Map<FrameId, Texture>();
   private repeats = new Map<FrameId, Texture>();
+  private rects = new Map<string, Texture>();
+  private baked = new Map<string, Texture>();
 
   constructor(
     private base: Texture,
@@ -157,10 +162,72 @@ export class OpenPixels {
     return t;
   }
 
+  /** Any rect of the sheet (a tile by column and row, a car, a tree). */
+  rect(r: SheetRect): Texture {
+    const key = r.join(',');
+    let tex = this.rects.get(key);
+    if (!tex) {
+      const [x, y, w, h] = r;
+      tex = new Texture({ source: this.base.source, frame: new Rectangle(x, y, w, h) });
+      this.rects.set(key, tex);
+    }
+    return tex;
+  }
+
+  /** One tile of the sheet at (col, row) as a world sprite, its top-left at (x, y). */
+  cell(col: number, row: number, x: number, y: number, flip = false): Sprite {
+    const s = new Sprite(this.rect([col * ART_TILE, row * ART_TILE, ART_TILE, ART_TILE]));
+    s.scale.set(flip ? -ART_SCALE : ART_SCALE, ART_SCALE);
+    s.position.set(flip ? x + s.width : x, y);
+    return s;
+  }
+
+  /**
+   * Tiles drawn once into a texture of their own (`w`×`h` tiles), kept under
+   * `key` for as long as the sheet is loaded: big static ground, one sprite.
+   */
+  bake(
+    key: string,
+    w: number,
+    h: number,
+    tiles: Iterable<{ x: number; y: number; col: number; row: number }>,
+  ): Sprite {
+    let tex = this.baked.get(key);
+    if (!tex) {
+      const canvas = document.createElement('canvas');
+      canvas.width = w * ART_TILE;
+      canvas.height = h * ART_TILE;
+      const ctx = canvas.getContext('2d');
+      for (const t of tiles) {
+        ctx?.drawImage(
+          this.image,
+          t.col * ART_TILE,
+          t.row * ART_TILE,
+          ART_TILE,
+          ART_TILE,
+          t.x * ART_TILE,
+          t.y * ART_TILE,
+          ART_TILE,
+          ART_TILE,
+        );
+      }
+      tex = Texture.from(canvas);
+      tex.source.scaleMode = 'nearest';
+      this.baked.set(key, tex);
+    }
+    const s = new Sprite(tex);
+    s.scale.set(ART_SCALE);
+    return s;
+  }
+
   destroy(): void {
     for (const t of this.frames.values()) t.destroy();
+    for (const t of this.rects.values()) t.destroy();
     for (const t of this.repeats.values()) t.destroy(true);
+    for (const t of this.baked.values()) t.destroy(true);
     this.frames.clear();
+    this.rects.clear();
     this.repeats.clear();
+    this.baked.clear();
   }
 }

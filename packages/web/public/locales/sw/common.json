@@ -240,10 +240,23 @@
         "tooltip": "Toka kwa mlango wa mbele: Mtaa wa {{name}}"
       }
     },
-    "lots": {
-      "arcade": "Ukumbi wa michezo (hivi karibuni)",
-      "theater": "Sinema (hivi karibuni)",
-      "tooltip": "Kiwanja hiki kinasubiri jengo. Kinakuja hivi karibuni."
+    "buildings": {
+      "names": {
+        "arcade": "Ukumbi wa Michezo",
+        "theater": "Ukumbi wa Maonyesho",
+        "townHall": "Ukumbi wa Mji",
+        "nursery": "Bustani na Kitalu",
+        "homeGoods": "Vifaa vya Nyumbani",
+        "gallery": "Jumba la Sanaa",
+        "carDealer": "Muuzaji wa Magari",
+        "mechanic": "Fundi Magari",
+        "grocery": "Duka la Vyakula",
+        "petStore": "Duka la Wanyama"
+      },
+      "underConstruction": "(inajengwa)",
+      "openingSoon": "(inafunguliwa hivi karibuni)",
+      "tooltip": "Inajengwa. Jengo hili litafunguliwa baadaye.",
+      "arcadeTooltip": "Ukumbi wa michezo unafunguliwa hivi karibuni, ukiwa na michezo ndani."
     },
     "signpost": {
       "label": "Mitaa zaidi",

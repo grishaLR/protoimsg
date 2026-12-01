@@ -242,10 +242,23 @@
         "tooltip": "Durch die Haustür raus: Nachbarschaft von {{name}}"
       }
     },
-    "lots": {
-      "arcade": "Spielhalle (bald)",
-      "theater": "Kino (bald)",
-      "tooltip": "Dieses Grundstück wartet auf ein Gebäude. Kommt bald."
+    "buildings": {
+      "names": {
+        "arcade": "Spielhalle",
+        "theater": "Theater",
+        "townHall": "Rathaus",
+        "nursery": "Garten- und Pflanzencenter",
+        "homeGoods": "Wohnen & Einrichten",
+        "gallery": "Kunstgalerie",
+        "carDealer": "Autohaus",
+        "mechanic": "Werkstatt",
+        "grocery": "Lebensmittel",
+        "petStore": "Zoohandlung"
+      },
+      "underConstruction": "(im Bau)",
+      "openingSoon": "(öffnet bald)",
+      "tooltip": "Im Bau. Dieses Gebäude öffnet später.",
+      "arcadeTooltip": "Die Spielhalle öffnet bald, mit Spielen drinnen."
     },
     "signpost": {
       "label": "Weitere Nachbarschaften",

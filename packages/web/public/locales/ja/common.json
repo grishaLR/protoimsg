@@ -242,10 +242,23 @@
         "tooltip": "玄関から外へ：{{name}}さんのご近所"
       }
     },
-    "lots": {
-      "arcade": "ゲームセンター（近日公開）",
-      "theater": "映画館（近日公開）",
-      "tooltip": "この区画は建物を待っています。近日公開予定です。"
+    "buildings": {
+      "names": {
+        "arcade": "ゲームセンター",
+        "theater": "劇場",
+        "townHall": "市役所",
+        "nursery": "造園・園芸店",
+        "homeGoods": "生活雑貨",
+        "gallery": "美術館",
+        "carDealer": "カーディーラー",
+        "mechanic": "整備工場",
+        "grocery": "食料品店",
+        "petStore": "ペットショップ"
+      },
+      "underConstruction": "(工事中)",
+      "openingSoon": "(まもなくオープン)",
+      "tooltip": "工事中です。この建物はあとでオープンします。",
+      "arcadeTooltip": "ゲームセンターはまもなくオープン。中でゲームが遊べます。"
     },
     "signpost": {
       "label": "ほかのご近所",

@@ -240,10 +240,23 @@
         "tooltip": "Fita ta ƙofar gaba: Unguwar {{name}}"
       }
     },
-    "lots": {
-      "arcade": "Wurin wasanni (nan ba da jimawa ba)",
-      "theater": "Gidan sinima (nan ba da jimawa ba)",
-      "tooltip": "Wannan fili yana jiran gini. Nan ba da jimawa ba."
+    "buildings": {
+      "names": {
+        "arcade": "Dakin Wasanni",
+        "theater": "Gidan Wasan Kwaikwayo",
+        "townHall": "Zauren Gari",
+        "nursery": "Lambu da Gandun Shuka",
+        "homeGoods": "Kayan Gida",
+        "gallery": "Gidan Zane-zane",
+        "carDealer": "Dillalin Motoci",
+        "mechanic": "Makanike",
+        "grocery": "Kantin Kayan Abinci",
+        "petStore": "Shagon Dabbobi"
+      },
+      "underConstruction": "(ana gini)",
+      "openingSoon": "(za a buɗe nan ba da jimawa ba)",
+      "tooltip": "Ana gini. Za a buɗe wannan gini daga baya.",
+      "arcadeTooltip": "Za a buɗe dakin wasanni nan ba da jimawa ba, da wasanni a ciki."
     },
     "signpost": {
       "label": "Ƙarin unguwanni",

@@ -13,6 +13,7 @@ import {
   type FederatedPointerEvent,
 } from 'pixi.js';
 import {
+  TOWN_BUILDING_IDS,
   TOWN_BUILD_AREA,
   TOWN_BUILTINS,
   TOWN_MAX_PLACEMENTS,
@@ -63,6 +64,7 @@ import {
 import { loadDisplayArt } from './displayArt';
 import { PeerClock, PeerTrack, type PeerSample } from './peerMotion';
 import { pictureKey, type WardrobeItem } from './wardrobeItems';
+import { Marquee } from './marquee';
 import { OPENPIXELS_SHEET, OpenPixels } from './openpixels';
 import {
   ASSET_BASE,
@@ -95,6 +97,16 @@ const AURA_SPEAKING = 0xf0e6ff;
 const AURA_R = 15; // world px around the body centre
 const MESH_Z = -4000; // above ground + pond, below y-sorted avatars/trees
 const SIGN_Z = 9000; // door signs float over everything that walks
+/** How often a marquee's bulbs swap. */
+const MARQUEE_CHASE_MS = 450;
+
+const reducedMotionQuery =
+  typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+    ? window.matchMedia('(prefers-reduced-motion: reduce)')
+    : null;
+function prefersReducedMotion(): boolean {
+  return reducedMotionQuery?.matches ?? false;
+}
 
 // Build mode: the grid, the piece you're about to place, the piece you'd remove.
 const GRID_Z = -4300; // over the floor and rugs, under everything solid
@@ -321,6 +333,9 @@ export class WorldEngine {
   /** Pack art for placeable pieces, by builtin id. */
   private pieceTextures = new Map<string, Texture>();
   private signTexts = new Map<SignId, Text>();
+  /** The square's name boards, one over each building's door. */
+  private marquees: Marquee[] = [];
+  private marqueeMs = 0;
   /** Text for each sign — supplied by the panel (it owns i18n and names). */
   private signText: (id: SignId) => string = () => '';
   /** The square's gate row: open slots are doorways, the rest stay fence. */
@@ -562,6 +577,7 @@ export class WorldEngine {
   /** Re-read every sign's text (language changed, a name resolved, …). */
   refreshSigns(): void {
     for (const [id, text] of this.signTexts) text.text = this.signText(id);
+    for (const m of this.marquees) m.setName(this.signText(`marquee:${m.id}`));
   }
 
   /** Light (or darken) the windows of the house you're outside. */
@@ -1220,6 +1236,15 @@ export class WorldEngine {
 
   private buildSignLabels(): void {
     this.signTexts.clear();
+    // Scene nodes: the old scene's went with it.
+    this.marquees = [];
+    if (this.map.kind === 'square') {
+      for (const id of TOWN_BUILDING_IDS) {
+        const m = new Marquee(id, this.signText(`marquee:${id}`));
+        this.marquees.push(m);
+        this.addSceneNode(m.node);
+      }
+    }
     for (const pos of sceneSigns(this.map.kind, this.gates, this.hasMoreGates)) {
       const sign = pos.id;
       const label = new Text({
@@ -1427,6 +1452,15 @@ export class WorldEngine {
     if (this.map.kind !== 'square') return false;
     const slot = gateSlotAt(tx, ty);
     return slot !== null && !this.openSlots.has(slot);
+  }
+
+  /** Marquee bulbs chase, unless motion is reduced (then they stay lit). */
+  private chaseMarquees(dtMs: number): void {
+    if (this.marquees.length === 0 || prefersReducedMotion()) return;
+    this.marqueeMs += dtMs;
+    if (this.marqueeMs < MARQUEE_CHASE_MS) return;
+    this.marqueeMs = 0;
+    for (const m of this.marquees) m.chase();
   }
 
   private addSceneNode(node: Container): void {
@@ -1818,6 +1852,7 @@ export class WorldEngine {
     // tunnels the player through one-tile-thick collision footprints.
     const dtMs = Math.min(this.app.ticker.deltaMS, MAX_FRAME_MS);
     const dt = dtMs / 1000;
+    this.chaseMarquees(dtMs);
 
     let dx = 0;
     let dy = 0;

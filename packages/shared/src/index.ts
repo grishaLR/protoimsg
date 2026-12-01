@@ -119,6 +119,7 @@ export {
   TOWN_NEIGHBORHOOD_LAYOUT,
   TOWN_SQUARE_LAYOUT,
   TOWN_GATE_SLOTS,
+  TOWN_BUILDING_IDS,
   TOWN_KNOCK_MS,
   TOWN_JOIN_ASK_MS,
   townGateArrival,
@@ -161,4 +162,6 @@ export type {
   TownSpawn,
   TownLayout,
   TownGate,
+  TownBuildingId,
+  TownRect,
 } from './town.js';
