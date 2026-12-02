@@ -704,8 +704,8 @@ describe('TownRoom views (scene privacy, area of interest, batching)', () => {
   it("clamps positions to the scene's bounds", () => {
     const a = fakeWs();
     town.join(a.ws, A, homeOf(A), 5000, 5000, 0);
-    // Home is 14×10 tiles; you stay one tile in from the edge.
-    expect(lastState(a)?.self).toMatchObject({ x: 13 * TOWN_TILE, y: 9 * TOWN_TILE });
+    // Home is 32×18 tiles; you stay one tile in from the edge.
+    expect(lastState(a)?.self).toMatchObject({ x: 31 * TOWN_TILE, y: 17 * TOWN_TILE });
   });
 
   it('only sends avatars within your view, and removes them when they walk out', () => {

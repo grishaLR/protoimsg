@@ -33,6 +33,8 @@ function fakeFetch(opts: {
   videos?: unknown[];
   labels?: Record<string, { val: string; src: string; neg?: boolean }[]>;
   profilesFail?: boolean;
+  /** Chat messages in each person's repo: the streamers they chatted to. */
+  chats?: Record<string, string[]>;
 }) {
   return vi.fn((url: string) => {
     const json = (body: unknown, status = 200) =>
@@ -44,6 +46,14 @@ function fakeFetch(opts: {
       const repo = new URL(url).searchParams.get('repo');
       const all = (opts.videos ?? []) as { author: { did: string } }[];
       return json({ videos: repo ? all.filter((v) => v.author.did === repo) : all });
+    }
+    if (url.includes('com.atproto.repo.listRecords')) {
+      const repo = new URL(url).searchParams.get('repo') ?? '';
+      return json({
+        records: (opts.chats?.[repo] ?? []).map((streamer) => ({
+          value: { streamer, createdAt: new Date(NOW - 60_000).toISOString() },
+        })),
+      });
     }
     if (url.includes('getProfiles')) {
       if (opts.profilesFail) return json({}, 500);
@@ -204,6 +214,46 @@ describe('TheaterService', () => {
       'screen8',
       'screen9',
     ]);
+  });
+
+  const pds = () => Promise.resolve('https://pds.test');
+
+  it('shows only chatters who pass: chatting on a stream we show, not banned, not labelled', async () => {
+    const f = fakeFetch({
+      live: [live(9, 5)],
+      labels: { [did(3)]: [{ val: 'porn', src: 'did:plc:ar7c4by46qjdydhdevvrndac' }] },
+      // did(5) chats elsewhere, did(6) never: not anyone's to ask about.
+      chats: { [did(2)]: [did(9)], [did(3)]: [did(9)], [did(4)]: [did(9)], [did(5)]: [did(8)] },
+    });
+    const t = new TheaterService({ isBanned: (d) => d === did(4) }, f, () => NOW, pds);
+    const all = [did(2), did(3), did(4), did(5), did(6)];
+    expect(await t.screenChatters(all)).toEqual({ ok: [did(2)], later: [] });
+    // Known now: asked again, nothing's looked up.
+    const calls = (f as unknown as { mock: { calls: unknown[] } }).mock.calls.length;
+    await t.screenChatters([did(2), did(3)]);
+    expect((f as unknown as { mock: { calls: unknown[] } }).mock.calls.length).toBe(calls);
+  });
+
+  it('checks a few new chatters a call, and says which to ask about later', async () => {
+    const many = Array.from(
+      { length: 30 },
+      (_, i) => `did:plc:${String.fromCharCode(97 + (i % 26)).repeat(23)}${String(i % 10)}`,
+    ).map((d) => d.slice(0, 32));
+    const f = fakeFetch({
+      live: [live(9, 5)],
+      chats: Object.fromEntries(many.map((d) => [d, [did(9)]])),
+    });
+    const t = new TheaterService(noBans, f, () => NOW, pds);
+    const first = await t.screenChatters(many);
+    expect(first.ok).toHaveLength(25);
+    expect(first.later).toEqual(many.slice(25));
+  });
+
+  it('holds chatters back when labels cannot be checked', async () => {
+    const f = fakeFetch({ live: [live(9, 5)], chats: { [did(2)]: [did(9)] }, profilesFail: true });
+    const t = new TheaterService(noBans, f, () => NOW, pds);
+    // Nothing's shown live without the label check, so nobody's chatting on it either.
+    expect((await t.screenChatters([did(2)])).ok).toEqual([]);
   });
 
   it('picks again only once a minute', async () => {

@@ -25,7 +25,11 @@ export type TownShopKind =
   | 'petStore'
   | 'carDealer'
   | 'mechanic'
-  | 'nursery';
+  | 'nursery'
+  /** The glass greenhouse beside the nursery (not a building with a marquee). */
+  | 'greenhouse'
+  /** Downtown Station: stairs down from the square to the trains (not a building either). */
+  | 'station';
 
 /** The theater's screening rooms: three off the lobby, six more off the hallway. */
 export type TownScreenKind =
@@ -51,6 +55,8 @@ export const TOWN_SHOP_KINDS: readonly TownShopKind[] = [
   'carDealer',
   'mechanic',
   'nursery',
+  'greenhouse',
+  'station',
 ];
 export const TOWN_SCREEN_KINDS: readonly TownScreenKind[] = [
   'screen1',
@@ -71,14 +77,28 @@ export const TOWN_INTERIOR_KINDS: readonly TownInteriorKind[] = [
   ...TOWN_SCREEN_KINDS,
 ];
 
+/**
+ * Districts out along the train line from Downtown Station (the square): you
+ * get there by train, and step off onto their own platform. Public.
+ */
+export type TownDistrictKind = 'oldTown';
+
+export const TOWN_DISTRICT_KINDS: readonly TownDistrictKind[] = ['oldTown'];
+
 /** Scenes everyone shares: one of each, open to all, nobody owns them. */
-export type TownPublicKind = 'square' | 'arcade' | TownInteriorKind;
+export type TownPublicKind = 'square' | 'arcade' | TownInteriorKind | TownDistrictKind;
 
 export const TOWN_PUBLIC_KINDS: readonly TownPublicKind[] = [
   'square',
   'arcade',
   ...TOWN_INTERIOR_KINDS,
+  ...TOWN_DISTRICT_KINDS,
 ];
+
+/** A district out along the train line (drawn outdoors, reached by train). */
+export function townSceneDistrict(kind: TownSceneKind): kind is TownDistrictKind {
+  return (TOWN_DISTRICT_KINDS as readonly string[]).includes(kind);
+}
 
 export type TownScene = { kind: 'home' | 'neighborhood'; owner: string } | { kind: TownPublicKind };
 
@@ -157,12 +177,46 @@ function between(fromX: number, ty: number, dir: number): TownSpawn {
   return { x: (fromX + 1) * TOWN_TILE, y: ty * TOWN_TILE + TOWN_TILE / 2, dir };
 }
 
-/** Home interior: back wall (2 rows), side walls, door in the bottom wall. */
+/**
+ * Home: an open-plan L, walls round the outside. The living room (the
+ * original room, so saved designs stay where they were) is at the front
+ * left, with the front door. The kitchen and the dining room open off its
+ * right; behind them, the bedroom and the bathroom. The corner below the
+ * living room is outside. Back wall two rows tall, the rest one tile.
+ *
+ * Only the outside walls are fixed. The walls between rooms, their doors
+ * and the rooms' own floors are pieces the owner can move (see
+ * TOWN_HOME_STRUCTURE), so `rooms` is where things start, not a rule.
+ */
 export const TOWN_HOME_LAYOUT = {
-  w: 14,
-  h: 10,
+  w: 32,
+  h: 18,
   door: { x: 6, y: 9, w: 2, h: 1 },
+  rooms: {
+    living: { x: 1, y: 2, w: 13, h: 7 },
+    kitchen: { x: 14, y: 2, w: 8, h: 7 },
+    dining: { x: 22, y: 2, w: 9, h: 8 },
+    bedroom: { x: 14, y: 10, w: 9, h: 7 },
+    bathroom: { x: 24, y: 11, w: 7, h: 6 },
+  },
 } as const;
+
+/**
+ * A home's floor (somewhere you can stand or put things): inside the
+ * outside walls, not the outside corner or the wall round it.
+ */
+export function townHomeFloor(x: number, y: number): boolean {
+  const H = TOWN_HOME_LAYOUT;
+  const L = H.rooms.living;
+  if (x < 1 || x > H.w - 2 || y < 2 || y > H.h - 2) return false;
+  return !(x <= L.x + L.w - 1 && y >= H.door.y);
+}
+
+/** The corner of a home's map below the living room: outside, nothing drawn there. */
+export function townHomeOutside(x: number, y: number): boolean {
+  const L = TOWN_HOME_LAYOUT.rooms.living;
+  return x < L.x + L.w - 1 && y > TOWN_HOME_LAYOUT.door.y;
+}
 
 /** Neighborhood: forest edge, fenced yard, your house with its door and a gate out. */
 export const TOWN_NEIGHBORHOOD_LAYOUT = {
@@ -330,7 +384,79 @@ export const TOWN_SHOP_DOORS: Record<TownShopKind, TownRect> = {
   carDealer: { x: 4, y: 18, w: 2, h: 1 },
   mechanic: { x: 9, y: 18, w: 2, h: 1 },
   nursery: { x: 46, y: 18, w: 2, h: 1 },
+  // The greenhouse stands a tile past the nursery (x 50–53); its glass doors are its middle two.
+  greenhouse: { x: 51, y: 18, w: 2, h: 1 },
+  // The top step of the stairs down to Downtown Station, below Second Street's sidewalk.
+  station: { x: 27, y: 33, w: 2, h: 1 },
 };
+
+/** Downtown Station's stairs on the square (the top step is its door; the rest is stairway). */
+export const TOWN_STATION_STAIRS = { x: 27, y: 33, w: 2, h: 3 } as const;
+
+/**
+ * Downtown Station's platform edge: stand on the yellow line and the route
+ * map opens (pick a stop to ride there).
+ */
+export const TOWN_STATION_BOARDING = { x: 1, y: 4, w: 24, h: 1 } as const;
+
+/** Where you step off a train at Downtown Station: the middle of the platform, facing in. */
+export const TOWN_STATION_PLATFORM = { x: 12, y: 6 } as const;
+
+/**
+ * Old Town: a Georgian quarter. Its platform runs along the top (the
+ * yellow line is where you board), the stairs down from it lead between
+ * two terraces of townhouses to a cobbled street, and across the street is
+ * the Green, a railed garden square with a well in the middle.
+ */
+export const TOWN_OLD_TOWN_LAYOUT = {
+  w: 48,
+  h: 30,
+  /** The platform's yellow line: stand on it to ride. */
+  boarding: { x: 6, y: 3, w: 36, h: 1 },
+  /** Where you step off the train. */
+  platform: { x: 24, y: 4 },
+  /** The platform (paved, behind its railing; the stairs down are its gap). */
+  platformArea: { x: 6, y: 3, w: 36, h: 3 },
+  stairs: { x: 22, y: 6, w: 4, h: 1 },
+  /** The terraces either side of the walk down from the stairs. */
+  terraces: [
+    { x: 2, y: 7, w: 20, h: 4 },
+    { x: 26, y: 7, w: 20, h: 4 },
+  ],
+  walk: { x: 22, y: 7, w: 4, h: 4 },
+  /** The street, sidewalks either side. */
+  street: { x: 0, y: 12, w: 48, h: 2 },
+  sidewalks: [
+    { x: 0, y: 11, w: 48, h: 1 },
+    { x: 0, y: 14, w: 48, h: 1 },
+    { x: 0, y: 27, w: 48, h: 1 },
+  ],
+  southStreet: { x: 0, y: 28, w: 48, h: 1 },
+  /** The Green: railed all round, a gate in the middle of its top and bottom. */
+  green: { x: 4, y: 15, w: 40, h: 12 },
+  gates: [
+    { x: 24, y: 15, w: 2, h: 1 },
+    { x: 24, y: 26, w: 2, h: 1 },
+  ],
+  /** Its paths: across the middle, and down from gate to gate. */
+  paths: [
+    { x: 5, y: 20, w: 38, h: 2 },
+    { x: 24, y: 16, w: 2, h: 10 },
+  ],
+  /** Where the paths cross. */
+  well: { x: 24, y: 20, w: 2, h: 2 },
+} as const;
+
+/** Where you stand to board a train in a scene (its platform's yellow line), if it has one. */
+export function townBoardingAt(kind: TownSceneKind, tx: number, ty: number): boolean {
+  const r =
+    kind === 'station'
+      ? TOWN_STATION_BOARDING
+      : kind === 'oldTown'
+        ? TOWN_OLD_TOWN_LAYOUT.boarding
+        : null;
+  return !!r && tx >= r.x && tx < r.x + r.w && ty >= r.y && ty < r.y + r.h;
+}
 
 /** A room inside a building: its size, the way out (bottom middle), and doors further in. */
 export interface TownInteriorLayout {
@@ -385,6 +511,9 @@ export const TOWN_INTERIOR_LAYOUTS: Record<TownInteriorKind, TownInteriorLayout>
   carDealer: room(20, 12),
   mechanic: room(16, 12),
   nursery: room(18, 13),
+  greenhouse: room(20, 13),
+  // The tracks and the platform at the back, the turnstiles, the ticket hall by the door.
+  station: room(26, 16),
   ...(Object.fromEntries(TOWN_SCREEN_KINDS.map((k) => [k, SCREEN_ROOM])) as Record<
     TownScreenKind,
     TownInteriorLayout
@@ -414,7 +543,12 @@ export const TOWN_LAYOUTS: Record<TownSceneKind, TownLayout> = {
       { ...N.door, to: 'home' },
       { ...N.gate, to: 'square' },
     ],
-    arrivals: { square: between(N.gate.x, N.gate.y - 1, DIR_UP) },
+    // In through the gate (walking, or off the train from Downtown Station).
+    arrivals: {
+      square: between(N.gate.x, N.gate.y - 1, DIR_UP),
+      station: between(N.gate.x, N.gate.y - 1, DIR_UP),
+      oldTown: between(N.gate.x, N.gate.y - 1, DIR_UP),
+    },
     // On the doormat, facing out.
     spawn: between(N.door.x, N.door.y + 1, DIR_DOWN),
   },
@@ -439,7 +573,11 @@ export const TOWN_LAYOUTS: Record<TownSceneKind, TownLayout> = {
       ...Object.fromEntries(
         TOWN_SHOP_KINDS.map((k) => {
           const d = TOWN_SHOP_DOORS[k];
-          return [k, between(d.x, d.y + 1, DIR_DOWN)];
+          // Up the station's stairs: on the sidewalk above them, facing the street.
+          return [
+            k,
+            k === 'station' ? between(d.x, d.y - 1, DIR_UP) : between(d.x, d.y + 1, DIR_DOWN),
+          ];
         }),
       ),
     },
@@ -453,10 +591,24 @@ export const TOWN_LAYOUTS: Record<TownSceneKind, TownLayout> = {
     arrivals: {},
     spawn: between(A.door.x, A.door.y - 1, DIR_UP),
   },
-  ...(Object.fromEntries(TOWN_INTERIOR_KINDS.map((kind) => [kind, interiorLayout(kind)])) as Record<
-    TownInteriorKind,
-    TownLayout
-  >),
+  ...(Object.fromEntries(
+    TOWN_INTERIOR_KINDS.map((kind) => [
+      kind,
+      kind === 'station' ? withTrainArrivals(interiorLayout(kind)) : interiorLayout(kind),
+    ]),
+  ) as Record<TownInteriorKind, TownLayout>),
+  // Reached only by train: you step off onto the platform, facing the town.
+  oldTown: {
+    w: TOWN_OLD_TOWN_LAYOUT.w,
+    h: TOWN_OLD_TOWN_LAYOUT.h,
+    doorways: [],
+    arrivals: {},
+    spawn: {
+      x: TOWN_OLD_TOWN_LAYOUT.platform.x * TOWN_TILE,
+      y: TOWN_OLD_TOWN_LAYOUT.platform.y * TOWN_TILE + TOWN_TILE / 2,
+      dir: DIR_DOWN,
+    },
+  },
 };
 
 /** Where a building's room's front door leads: the square, or the room it's off. */
@@ -490,6 +642,22 @@ function interiorLayout(kind: TownInteriorKind): TownLayout {
     ),
     // Just inside the front door, facing in.
     spawn: between(L.door.x, L.door.y - 1, DIR_UP),
+  };
+}
+
+/** Off a train at Downtown Station (from any district): on the platform, facing in. */
+function withTrainArrivals(layout: TownLayout): TownLayout {
+  const off = {
+    x: TOWN_STATION_PLATFORM.x * TOWN_TILE,
+    y: TOWN_STATION_PLATFORM.y * TOWN_TILE + TOWN_TILE / 2,
+    dir: DIR_DOWN,
+  };
+  return {
+    ...layout,
+    arrivals: {
+      ...layout.arrivals,
+      ...Object.fromEntries(TOWN_DISTRICT_KINDS.map((k) => [k, off])),
+    },
   };
 }
 

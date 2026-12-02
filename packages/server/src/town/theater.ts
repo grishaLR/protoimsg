@@ -1,3 +1,4 @@
+import { resolvePdsEndpoint } from '../auth/verify.js';
 import { Router, type RequestHandler } from 'express';
 import { z } from 'zod';
 import {
@@ -46,6 +47,15 @@ const BLOCKING_LABELS = new Set([
   'gore',
   'spam',
 ]);
+
+/** How long proof that someone's chatting on a stream we show holds (and that they're not). */
+const CHAT_PROOF_TTL_MS = 10 * 60_000;
+const CHAT_NO_PROOF_TTL_MS = 60_000;
+/** A chat message older than this isn't chatting now. */
+const CHAT_RECENT_MS = 6 * 60 * 60_000;
+/** New people checked for chatting here a call (each is a read of their repo), how many at once. */
+const PROOFS_PER_CALL = 25;
+const PROOF_CONCURRENCY = 6;
 
 /** How long a lineup lasts before it's picked again. */
 const LINEUP_TTL_MS = 60_000;
@@ -250,6 +260,12 @@ export class TheaterService {
   private freeScreens: FreeScreens | null = null;
   private people: Cached<TownTheaterPerson[]> | null = null;
   private peopleLoading: Promise<TownTheaterPerson[]> | null = null;
+  /** Chat authors checked (true: may be shown), so each is looked up once in a while. */
+  private chatters = new Map<string, Cached<boolean>>();
+  /** Chatter checks under way, so the same DIDs aren't looked up twice at once. */
+  private chatterLookups = new Map<string, Promise<void>>();
+  /** Who's been seen chatting on a stream we're showing (from their own repo). */
+  private chatProofs = new Map<string, Cached<boolean>>();
   /** Handles looked up (null: didn't resolve), so the same miss isn't asked again. */
   private handles = new Map<string, Cached<string | null>>();
   /** One lookup of a person's past streams at a time, however many ask. */
@@ -267,6 +283,7 @@ export class TheaterService {
     private readonly bans: Pick<GlobalBanService, 'isBanned'>,
     private readonly fetchFn: Fetch = fetch,
     private readonly now: () => number = Date.now,
+    private readonly resolvePds: (did: string) => Promise<string | null> = resolvePdsEndpoint,
   ) {}
 
   /** The free screens (the town's), so live streams leave busy ones alone. */
@@ -493,6 +510,113 @@ export class TheaterService {
     return value;
   }
 
+  /**
+   * Of these people, which are chatting on a stream we're showing live: a
+   * recent stream.place chat message to one of its streamers, in their own
+   * repo. Only they are screened (so the endpoint can't be used to ask about
+   * just anyone: whether they're banned here, say). At most
+   * PROOFS_PER_CALL new people are checked a call; `later` are the rest.
+   */
+  private async chattingHere(
+    dids: readonly string[],
+  ): Promise<{ here: string[]; later: string[] }> {
+    const live = new Set((await this.shows()).filter((s) => s.kind === 'live').map((s) => s.did));
+    if (live.size === 0) return { here: [], later: [] };
+    const now = this.now();
+    const fresh = (d: string) => {
+      const c = this.chatProofs.get(d);
+      return c && now - c.at < (c.value ? CHAT_PROOF_TTL_MS : CHAT_NO_PROOF_TTL_MS);
+    };
+    const unknown = dids.filter((d) => !fresh(d));
+    const check = unknown.slice(0, PROOFS_PER_CALL);
+    const later = unknown.slice(PROOFS_PER_CALL);
+    for (let i = 0; i < check.length; i += PROOF_CONCURRENCY) {
+      await Promise.all(
+        check.slice(i, i + PROOF_CONCURRENCY).map(async (did) => {
+          const ok = await this.chatsTo(did, live).catch(() => false);
+          this.chatProofs.delete(did);
+          this.chatProofs.set(did, { value: ok, at: this.now() });
+        }),
+      );
+    }
+    while (this.chatProofs.size > 5000) {
+      const oldest = this.chatProofs.keys().next().value;
+      if (!oldest) break;
+      this.chatProofs.delete(oldest);
+    }
+    const here = dids.filter((d) => this.chatProofs.get(d)?.value === true);
+    return { here, later };
+  }
+
+  /** Whether someone's repo has a recent chat message to one of `streamers`. */
+  private async chatsTo(did: string, streamers: ReadonlySet<string>): Promise<boolean> {
+    const pds = await this.resolvePds(did);
+    if (!pds) return false;
+    const params = new URLSearchParams({
+      repo: did,
+      collection: 'place.stream.chat.message',
+      limit: '25',
+    });
+    const data = (await getJson(
+      `${pds}/xrpc/com.atproto.repo.listRecords?${params.toString()}`,
+      this.fetchFn,
+    )) as { records?: { value?: { streamer?: unknown; createdAt?: unknown } }[] };
+    const now = this.now();
+    return (data.records ?? []).some((r) => {
+      const streamer = r.value?.streamer;
+      const at = Date.parse(typeof r.value?.createdAt === 'string' ? r.value.createdAt : '');
+      return (
+        typeof streamer === 'string' &&
+        streamers.has(streamer) &&
+        Number.isFinite(at) &&
+        now - at < CHAT_RECENT_MS
+      );
+    });
+  }
+
+  /**
+   * Of the people chatting on a stream, which may be shown: not banned here,
+   * and no label that keeps them off our screens. Throws if the label check
+   * can't be made, so the caller can hold their messages back rather than guess.
+   */
+  async screenChatters(asked: readonly string[]): Promise<{ ok: string[]; later: string[] }> {
+    const { here: dids, later } = await this.chattingHere(asked);
+    const now = this.now();
+    const unknown = dids.filter((d) => {
+      const c = this.chatters.get(d);
+      return !c || now - c.at >= CATALOG_TTL_MS;
+    });
+    if (unknown.length) {
+      // Look each one up once, however many ask at the same time.
+      const fresh = unknown.filter((d) => !this.chatterLookups.has(d));
+      if (fresh.length) {
+        const lookup = screened(fresh, this.fetchFn)
+          .then((ok) => {
+            for (const d of fresh) {
+              // Least recently checked goes first: re-insert to move it to the end.
+              this.chatters.delete(d);
+              this.chatters.set(d, { value: ok.has(d), at: this.now() });
+            }
+            while (this.chatters.size > 5000) {
+              const oldest = this.chatters.keys().next().value;
+              if (!oldest) break;
+              this.chatters.delete(oldest);
+            }
+          })
+          .finally(() => {
+            for (const d of fresh) this.chatterLookups.delete(d);
+          });
+        for (const d of fresh) this.chatterLookups.set(d, lookup);
+      }
+      const waits = new Set(unknown.map((d) => this.chatterLookups.get(d)));
+      await Promise.all([...waits]);
+    }
+    return {
+      ok: dids.filter((d) => !this.bans.isBanned(d) && this.chatters.get(d)?.value === true),
+      later,
+    };
+  }
+
   /** A past stream a free screen may play (one the catalog offers), or null. */
   async video(uri: string): Promise<TownTheaterVideo | null> {
     const m = /^at:\/\/(did:[^/]+)\/place\.stream\.video\/[A-Za-z0-9._~:-]{1,100}$/.exec(uri);
@@ -529,10 +653,15 @@ export class TheaterService {
 }
 
 const actorQuery = z.object({ actor: z.string().trim().min(3).max(253) });
+const chattersBody = z.object({
+  // Any strings (one odd DID mustn't sink the whole batch); invalid ones are never shown.
+  dids: z.array(z.string().max(2048)).min(1).max(100),
+});
 
 /**
  * GET / — what's on in the theater; GET /people — who has past streams to
- * pick from; GET /videos?actor= — one person's (signed-in town visitors).
+ * pick from; GET /videos?actor= — one person's; POST /chatters — which of a
+ * stream's chatters may be shown (signed-in town visitors).
  */
 export function theaterRouter(theater: TheaterService, rateLimit: RequestHandler): Router {
   const router = Router();
@@ -568,6 +697,22 @@ export function theaterRouter(theater: TheaterService, rateLimit: RequestHandler
       res.json(found);
     } catch (err) {
       next(err);
+    }
+  });
+  // POST /chatters — which of a stream's chatters may be shown (bans, labels).
+  router.post('/chatters', rateLimit, async (req, res) => {
+    try {
+      const body = chattersBody.safeParse(req.body);
+      if (!body.success) {
+        res.status(400).json({ error: 'Invalid dids' });
+        return;
+      }
+      const dids = [...new Set(body.data.dids)].filter((d) => DID_RE.test(d));
+      res.json(dids.length ? await theater.screenChatters(dids) : { ok: [], later: [] });
+    } catch (err) {
+      // Couldn't check: say so, and the client holds their messages back.
+      log.warn({ err: String(err) }, 'Chatter check failed');
+      res.status(503).json({ error: 'Unavailable' });
     }
   });
   return router;

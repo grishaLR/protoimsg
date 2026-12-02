@@ -9,11 +9,13 @@ import { CID } from 'multiformats/cid';
 export interface Record {
   /** Which space this layout furnishes. Matches the record key. */
   space: 'home' | 'yard' | (string & {});
-  /** Objects placed in the space. */
+  /** Objects placed in the space: furniture (at most 200), walls and doors (at most 150) and painted floor tiles (at most 450). */
   placements: Placement[];
   /** How the space looks: the house in the yard, or the rooms inside the home. Unknown or missing values show the default. */
   style?: 'suburb' | 'georgian' | 'villa' | 'cottage' | (string & {});
   updatedAt: string;
+  /** Which version of the layout rules this record was saved under. 2: homes are open plan (a home saved before gets the new rooms' starter furniture once). 3: the front room is the living room (a bed there moves to the bedroom once). Missing means 1. */
+  version?: number;
   [k: string]: unknown;
 }
 
@@ -57,6 +59,36 @@ export interface Placement {
     | 'wildflowers'
     | 'wardrobe'
     | 'screen'
+    | 'kitchenCounter'
+    | 'stove'
+    | 'fridge'
+    | 'kitchenSink'
+    | 'kitchenIsland'
+    | 'diningTable'
+    | 'diningChair'
+    | 'bathtub'
+    | 'toilet'
+    | 'bathSink'
+    | 'shower'
+    | 'washer'
+    | 'tallBookcase'
+    | 'readingChair'
+    | 'floorLamp'
+    | 'fireplace'
+    | 'bigPlant'
+    | 'wall'
+    | 'door'
+    | 'floorOak'
+    | 'floorParquet'
+    | 'floorWalnut'
+    | 'floorCherry'
+    | 'floorBoards'
+    | 'floorGrey'
+    | 'floorChecker'
+    | 'floorBath'
+    | 'floorMosaic'
+    | 'floorMarble'
+    | 'floorStone'
     | (string & {});
   /** Tile column of the object's top-left footprint tile. */
   x: number;
