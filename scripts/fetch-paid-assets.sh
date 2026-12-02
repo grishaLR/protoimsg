@@ -28,5 +28,5 @@ else
 fi
 
 mkdir -p "$DEST"
-rsync -a --delete --exclude README.md --exclude .git "$tmp/art/" "$DEST/"
+rsync -a --delete --exclude README.md --exclude .git --exclude sources/ "$tmp/art/" "$DEST/"
 echo "fetch-paid-assets: $(find "$DEST" -type f ! -name README.md | wc -l | tr -d ' ') files from $REPO@$REF"
