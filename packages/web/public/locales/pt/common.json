@@ -185,7 +185,7 @@
     },
     "scenes": {
       "home": {
-        "chip": "Sua casa · seu círculo íntimo vê você online",
+        "chip": "Sua casa · privada",
         "enter": "Você está em casa. Ninguém entra sem você deixar."
       },
       "neighborhood": {
@@ -310,6 +310,21 @@
         "chip": "Sala 9 · todos",
         "chipFof": "Sala 9 · amigos de amigos",
         "enter": "Sala 9. Qualquer pessoa pode te ver aqui, e você pode conversar quando estiver perto."
+      },
+      "greenhouse": {
+        "chip": "Estufa · todos",
+        "chipFof": "Estufa · amigos de amigos",
+        "enter": "Estufa. Qualquer pessoa pode te ver aqui, e você pode conversar quando estiver perto."
+      },
+      "station": {
+        "chip": "Estação Centro · todos",
+        "chipFof": "Estação Centro · amigos de amigos",
+        "enter": "Estação Centro. Qualquer pessoa pode te ver aqui, e você pode conversar quando estiver perto."
+      },
+      "oldTown": {
+        "chip": "Cidade Velha · todos",
+        "chipFof": "Cidade Velha · amigos de amigos",
+        "enter": "Cidade Velha. Qualquer pessoa pode te ver aqui, e você pode conversar quando estiver perto."
       }
     },
     "doors": {
@@ -529,7 +544,7 @@
       "remove": "Remover",
       "done": "Pronto",
       "retry": "Tentar de novo",
-      "hint": "Clique para colocar, ou clique em uma peça para movê-la. O clique direito remove. Teclas: R gira, E pega, Enter coloca, Delete remove, [ ] troca de peça.",
+      "hint": "Clique para colocar. Clique em uma peça para selecioná-la; arraste para movê-la. Teclas: R gira, E levanta, Enter coloca, Delete remove, [ ] troca de peça.",
       "hintCarrying": "Clique onde ela vai (ou aperte Enter). R gira, Delete remove, Esc devolve ao lugar.",
       "full": "Esse é o máximo de peças que cabem num espaço. Remova uma para colocar outra.",
       "saving": "Salvando…",
@@ -570,7 +585,37 @@
         "barrel": "Barril",
         "wildflowers": "Flores silvestres",
         "wardrobe": "Guarda-roupa",
-        "screen": "Tela de streams"
+        "screen": "Tela de streams",
+        "kitchenCounter": "Bancada",
+        "stove": "Fogão",
+        "fridge": "Geladeira",
+        "kitchenSink": "Pia da cozinha",
+        "kitchenIsland": "Ilha de cozinha",
+        "diningChair": "Cadeira de jantar",
+        "bathtub": "Banheira",
+        "toilet": "Vaso sanitário",
+        "bathSink": "Pia do banheiro",
+        "shower": "Chuveiro",
+        "washer": "Máquina de lavar",
+        "tallBookcase": "Estante alta",
+        "readingChair": "Poltrona de leitura",
+        "floorLamp": "Luminária de chão",
+        "fireplace": "Lareira",
+        "bigPlant": "Planta grande",
+        "diningTable": "Mesa de jantar",
+        "wall": "Parede",
+        "door": "Porta",
+        "floorOak": "Piso de carvalho",
+        "floorParquet": "Parquê",
+        "floorWalnut": "Piso de nogueira",
+        "floorCherry": "Piso de cerejeira",
+        "floorBoards": "Tábuas escuras",
+        "floorGrey": "Tábuas cinzentas",
+        "floorChecker": "Xadrez",
+        "floorBath": "Azulejos de banheiro",
+        "floorMosaic": "Mosaico",
+        "floorMarble": "Mármore",
+        "floorStone": "Pedra"
       },
       "consent": {
         "title": "Salve suas decorações",
@@ -601,7 +646,22 @@
         "georgian": "Georgiano",
         "villa": "Vila moderna",
         "cottage": "Chalé"
-      }
+      },
+      "hintPaint": "Clique e arraste para pintar · clique direito (ou Remover) para tirar",
+      "categories": {
+        "living": "Sala",
+        "kitchen": "Cozinha e jantar",
+        "bedroom": "Quarto",
+        "bath": "Banheiro",
+        "plants": "Plantas",
+        "storage": "Estantes e arrumação",
+        "outdoor": "Área externa",
+        "floors": "Pisos",
+        "structure": "Paredes e portas"
+      },
+      "search": "Buscar peças",
+      "noResults": "Nada corresponde.",
+      "selected": "Selecionado: {{name}}"
     },
     "sprite": {
       "borrowed": "No momento você está usando um sprite padrão para seu personagem.",
@@ -713,7 +773,8 @@
       "past": "Streams anteriores",
       "untitled": "Stream sem título",
       "nothing": "Nada para mostrar ainda. Os streams do stream.place aparecem aqui.",
-      "credit": "Streams do stream.place"
+      "credit": "Streams do stream.place",
+      "privacy": "Os streams e o chat vêm direto do stream.place, que vê seu endereço IP enquanto você assiste."
     },
     "theater": {
       "room": "Sala {{n}}",
@@ -763,9 +824,29 @@
       "freeDoor": "Sala livre",
       "freeHintYours": "Você está com o controle: escolha um VOD para todo mundo aqui.",
       "freeHintTake": "Pegue o controle e escolha um VOD.",
-      "freeHintHeld": "{{name}} está com o controle e escolhendo o que assistir."
+      "freeHintHeld": "{{name}} está com o controle e escolhendo o que assistir.",
+      "failedTitle": "Não foi possível carregar este stream",
+      "failedHint": "O stream.place não respondeu. Tente de novo daqui a pouco.",
+      "retry": "Tentar de novo"
     },
-    "loading": "Abrindo a cidade…"
+    "loading": "Abrindo a cidade…",
+    "station": {
+      "title": "Para onde?",
+      "hint": "Escolha uma parada e vá até lá.",
+      "downtown": "Centro",
+      "home": "Seu bairro",
+      "homeHint": "Direto para o seu portão",
+      "close": "Fechar",
+      "riding": "Próxima parada: {{stop}}",
+      "downtownHint": "A praça, as lojas e o teatro",
+      "oldTown": "Cidade Velha",
+      "oldTownHint": "Sobrados e o Jardim",
+      "chinatown": "Bairro Chinês",
+      "waterfront": "Orla",
+      "park": "O Parque",
+      "here": "Você está aqui",
+      "soonTag": "Em breve"
+    }
   },
   "atmochi": {
     "meet": "Conheça {{name}}",

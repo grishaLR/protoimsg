@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TheaterMessage, TownTheaterScreenView, TownTheaterShow } from '@protoimsg/shared';
 import type { WorldEngine } from '../../town/WorldEngine';
-import { ScreenPlayer, type ScreenSource } from '../../town/streamPlace';
+import { ScreenPlayer, type PlayerState, type ScreenSource } from '../../town/streamPlace';
 import {
   STREAM_CHAT_MAX,
   StreamChat,
@@ -11,6 +11,7 @@ import {
   type StreamChatMessage,
 } from '../../town/streamChat';
 import { useAuth } from '../../hooks/useAuth';
+import { fetchTheaterChatters } from '../../lib/api';
 import { useBlocks } from '../../contexts/BlockContext';
 import styles from './TownScreen.module.css';
 import theater from './TownTheater.module.css';
@@ -34,6 +35,11 @@ function writeChatOpen(open: boolean): void {
     // Storage blocked: it just won't be remembered.
   }
 }
+
+/** New chat authors are checked together, this long after they first speak. */
+const CHATTER_BATCH_MS = 250;
+/** If they couldn't be checked, try again after this long. */
+const CHATTER_RETRY_MS = 10_000;
 
 /** Keys that move the scrubber (only they, released, send the room's new place). */
 const SCRUB_KEYS = new Set([
@@ -104,12 +110,18 @@ export function TownTheater({
   const { did } = useAuth();
   const [muted, setMuted] = useState(true);
   const [picking, setPicking] = useState(false);
+  const [playerState, setPlayerState] = useState<PlayerState>('idle');
   const playerRef = useRef<ScreenPlayer | null>(null);
 
   // The player, on the big screen while you're in the room.
   useEffect(() => {
     const player = new ScreenPlayer('auto');
     playerRef.current = player;
+    player.onState = (state) => {
+      setPlayerState(state);
+      // Retrying or given up: drop the frozen last frame for the loader or the message.
+      if (state === 'retrying' || state === 'failed') engine.clearScreenPicture();
+    };
     engine.setScreenVideo(player.video);
     return () => {
       engine.setScreenVideo(null);
@@ -163,19 +175,21 @@ export function TownTheater({
   // A free screen with nothing picked says so on the big screen, and what to do.
   const holder = free?.view.holder;
   const idle =
-    !liveDid && free && !free.view.video
-      ? {
-          title: t('town.theater.freeTitle'),
-          hint:
-            holder && holder === did
-              ? t('town.theater.freeHintYours')
-              : holder === null
-                ? t('town.theater.freeHintTake')
-                : t('town.theater.freeHintHeld', {
-                    name: holder ? nameOf(holder) : t('town.theater.someone'),
-                  }),
-        }
-      : null;
+    playerState === 'failed'
+      ? { title: t('town.theater.failedTitle'), hint: t('town.theater.failedHint') }
+      : !liveDid && free && !free.view.video
+        ? {
+            title: t('town.theater.freeTitle'),
+            hint:
+              holder && holder === did
+                ? t('town.theater.freeHintYours')
+                : holder === null
+                  ? t('town.theater.freeHintTake')
+                  : t('town.theater.freeHintHeld', {
+                      name: holder ? nameOf(holder) : t('town.theater.someone'),
+                    }),
+          }
+        : null;
   const idleTitle = idle?.title;
   const idleHint = idle?.hint;
   useEffect(() => {
@@ -186,7 +200,8 @@ export function TownTheater({
   }, [engine, idleTitle, idleHint]);
 
   // Until its first frame, the screen shows stream.place's mark, spinning.
-  const loading = liveDid || pickUri ? t('town.theater.loading') : null;
+  const loading =
+    (liveDid || pickUri) && playerState !== 'failed' ? t('town.theater.loading') : null;
   useEffect(() => {
     engine.setScreenLoading(loading);
     return () => {
@@ -270,7 +285,24 @@ export function TownTheater({
           }}
         />
       )}
+      {playerState === 'failed' && (
+        <div className={theater.remote}>
+          <p className={theater.callout} role="alert">
+            {t('town.theater.failedTitle')}
+          </p>
+          <button
+            type="button"
+            className={styles.button}
+            onClick={() => {
+              playerRef.current?.retry();
+            }}
+          >
+            {t('town.theater.retry')}
+          </button>
+        </div>
+      )}
       {!playingNow && <p className={styles.credit}>{t('town.screen.credit')}</p>}
+      <p className={theater.note}>{t('town.screen.privacy')}</p>
       {liveShow && chatOpen && <TheaterChat streamer={liveShow.did} handle={liveShow.handle} />}
       {picking && (
         <TownTheaterPicker
@@ -495,9 +527,65 @@ function TheaterChat({ streamer, handle }: { streamer: string; handle: string })
     };
   }, [streamer]);
 
+  // Our own screening on top of stream.place's: an author shows once the
+  // server has cleared them (not banned here, no label that keeps them off
+  // our screens). New authors are asked about together a moment after they
+  // first speak (a busy chat still gets asked: the wait isn't restarted by
+  // each new message); if the check can't be made, they wait, and it's
+  // tried again after a while (not on every message meanwhile).
+  const [cleared, setCleared] = useState<ReadonlySet<string>>(() => new Set());
+  /** Authors checked, or being checked now (each is asked about once). */
+  const askedRef = useRef(new Set<string>());
+  const messagesRef = useRef(messages);
+  messagesRef.current = messages;
+  /** Ask about new authors soon (no-op while a batch is already waiting). */
+  const askSoonRef = useRef<() => void>(() => undefined);
+  useEffect(() => {
+    const ac = new AbortController();
+    let timer: number | null = null;
+    let backoffUntil = 0;
+    const askSoon = () => {
+      if (timer !== null || ac.signal.aborted) return;
+      const wait = Math.max(CHATTER_BATCH_MS, backoffUntil - Date.now());
+      timer = window.setTimeout(() => {
+        timer = null;
+        const ask = [...new Set(messagesRef.current.map((m) => m.did))]
+          .filter((d) => !askedRef.current.has(d))
+          .slice(0, 100);
+        if (ask.length === 0) return;
+        for (const d of ask) askedRef.current.add(d);
+        fetchTheaterChatters(ask, ac.signal)
+          .then(({ ok, later }) => {
+            if (ac.signal.aborted) return;
+            setCleared((prev) => new Set([...prev, ...ok]));
+            // Not checked yet (too many new at once): ask about them again.
+            for (const d of later) askedRef.current.delete(d);
+            // More than a batch's worth: the rest next.
+            askSoon();
+          })
+          .catch(() => {
+            if (ac.signal.aborted) return;
+            // Not checked: ask about them again in a while.
+            for (const d of ask) askedRef.current.delete(d);
+            backoffUntil = Date.now() + CHATTER_RETRY_MS;
+            askSoon();
+          });
+      }, wait);
+    };
+    askSoonRef.current = askSoon;
+    return () => {
+      ac.abort();
+      if (timer !== null) window.clearTimeout(timer);
+      askSoonRef.current = () => undefined;
+    };
+  }, []);
+  useEffect(() => {
+    askSoonRef.current();
+  }, [messages]);
+
   const shown = useMemo(
-    () => messages.filter((m) => !blockedDids.has(m.did)),
-    [messages, blockedDids],
+    () => messages.filter((m) => cleared.has(m.did) && !blockedDids.has(m.did)),
+    [messages, cleared, blockedDids],
   );
 
   // Keep the newest in view, unless you've scrolled back.

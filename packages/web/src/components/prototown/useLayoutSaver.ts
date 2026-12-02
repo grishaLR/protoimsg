@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Agent } from '@atproto/api';
-import { TOWN_LAYOUT_COLLECTION } from '@protoimsg/shared';
+import { TOWN_LAYOUT_COLLECTION, TOWN_LAYOUT_VERSION } from '@protoimsg/shared';
 import type { ClientMessage, TownHouseStyle, TownPlacement, TownSpace } from '@protoimsg/shared';
 
 /** A design waiting to be written: what's placed, and how the space looks. */
@@ -63,6 +63,7 @@ export function useLayoutSaver(
             space,
             placements: design.placements,
             style: design.style,
+            version: TOWN_LAYOUT_VERSION,
             updatedAt: new Date().toISOString(),
           },
         });

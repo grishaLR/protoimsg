@@ -17,6 +17,8 @@ import {
   townScenePublic,
   townHouseStyle,
   validateTownLayout,
+  upgradeTownLayout,
+  townLayoutVersion,
   townDisplaySlots,
 } from '@protoimsg/shared';
 import type {
@@ -29,6 +31,7 @@ import type {
   PoolTableView,
   TownArcadeStationId,
   TownBuildingId,
+  TownBuiltinId,
   TownSceneKind,
   TownSpace,
 } from '@protoimsg/shared';
@@ -42,9 +45,15 @@ import {
   setTownVisibilityCap,
 } from '../../lib/presence-state';
 import { useWebSocket } from '../../contexts/WebSocketContext';
-import { WorldEngine, type SignId, type TownBuildView } from '../../town/WorldEngine';
+import {
+  WorldEngine,
+  type SignId,
+  type TownBuildSelection,
+  type TownBuildView,
+} from '../../town/WorldEngine';
 import { sceneSpace } from '../../town/map';
-import { BuildConsent, BuildTray } from './TownBuild';
+import { BuildConsent, BuildTray, SelectionToolbar } from './TownBuild';
+import { TownRouteMap, type TownRouteStop } from './TownRouteMap';
 import { WardrobePicker } from './TownWardrobe';
 import { loadWardrobeItems } from '../../town/wardrobeItems';
 import { canSaveLayouts, useLayoutSaver } from './useLayoutSaver';
@@ -401,7 +410,9 @@ export function ProtoTownPanel() {
   fofRef.current = fof;
   // Doorway hand-off: the fade is up and we're waiting to be let in.
   // The colour stays put while it fades back out, so it never flips mid-fade.
-  const [fade, setFade] = useState<{ to: TownSceneKind; on: boolean } | null>(null);
+  /** The hand-off's fade (`ride`: what it says over the fade, riding a train there). */
+  const [fade, setFade] = useState<{ to: TownSceneKind; on: boolean; ride?: string } | null>(null);
+  const [routeOpen, setRouteOpen] = useState(false);
   const transitionTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   /** Scene id the current doorway hand-off is heading to. */
   const pendingSceneRef = useRef<string | null>(null);
@@ -423,6 +434,53 @@ export function ProtoTownPanel() {
   // Designing your own home or yard: the tray's state, and the permission
   // prompt for sessions that can't save designs yet.
   const [buildView, setBuildView] = useState<TownBuildView | null>(null);
+  const [buildSelection, setBuildSelection] = useState<TownBuildSelection | null>(null);
+  // Where the selected piece's toolbar goes: the world says as the piece
+  // moves on screen, straight onto the element (no render per frame).
+  const selectionAt = useRef<{ x: number; y: number; below: boolean } | null>(null);
+  const toolbarEl = useRef<HTMLDivElement | null>(null);
+  const placeToolbar = useCallback(() => {
+    const el = toolbarEl.current;
+    const at = selectionAt.current;
+    if (!el || !at) return;
+    el.style.setProperty('--sel-x', `${String(at.x)}px`);
+    el.style.setProperty('--sel-y', `${String(at.y)}px`);
+    el.dataset.placed = '';
+    if (at.below) el.dataset.below = '';
+    else delete el.dataset.below;
+  }, []);
+  const toolbarRef = useCallback(
+    (el: HTMLDivElement | null) => {
+      toolbarEl.current = el;
+      placeToolbar();
+    },
+    [placeToolbar],
+  );
+  // Where the top bar (scene chip, voice controls) ends, for panels that
+  // must stay below it (the Decorator mustn't cover mute): a CSS variable on
+  // the town's panel, kept up to date as the bar wraps or the banner moves it.
+  const topBarRef = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    const bar = topBarRef.current;
+    const panel = bar?.parentElement;
+    if (!bar || !panel) return;
+    const measure = () => {
+      panel.style.setProperty('--town-hud-bottom', `${String(bar.offsetTop + bar.offsetHeight)}px`);
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(bar);
+    return () => {
+      observer.disconnect();
+    };
+  }, [bannerShown]);
+  const setViewInset = useCallback((right: number, bottom: number) => {
+    engineRef.current?.setViewInset(right, bottom);
+  }, []);
+  const thumbnail = useCallback(
+    (id: TownBuiltinId) => engineRef.current?.thumbnail(id) ?? null,
+    [],
+  );
   const [consentOpen, setConsentOpen] = useState(false);
   // The items on this space's wardrobes, read from its owner's PDS (like the
   // items tab on their profile). A newer layout cancels an older read.
@@ -589,16 +647,17 @@ export function ProtoTownPanel() {
    * The swap happens when town_state for that scene arrives.
    */
   const startTransition = useCallback(
-    (target: TownScene) => {
+    (target: TownScene, ride?: string): boolean => {
       const from = sceneRef.current;
-      if (!from || transitioningRef.current) return;
+      if (!from || transitioningRef.current) return false;
       const spawn = townArrival(target.kind, from.kind);
       transitioningRef.current = true;
       pendingSceneRef.current = townSceneId(target);
-      setFade({ to: target.kind, on: true });
+      setFade({ to: target.kind, on: true, ...(ride ? { ride } : {}) });
       setSceneNote(null);
       setSceneError(null);
       setSignpostOpen(false);
+      setRouteOpen(false);
       setGuideNear(false);
       setGuideOpen(false);
       playDoorOpen();
@@ -624,6 +683,7 @@ export function ProtoTownPanel() {
         },
         prefersReducedMotion() ? 0 : FADE_MS,
       );
+      return true;
     },
     [endTransition],
   );
@@ -831,6 +891,10 @@ export function ProtoTownPanel() {
       }
       startTransition(target);
     };
+    engine.onPlatformEdge = (on) => {
+      setRouteOpen(on);
+      if (on) announce(tRef.current('town.station.title'));
+    };
     engine.onSignpost = (on) => {
       setSignpostOpen(on);
       if (on) announce(tRef.current('town.signpost.title'));
@@ -879,6 +943,20 @@ export function ProtoTownPanel() {
       if (document.activeElement?.closest('[data-town-build]')) {
         requestAnimationFrame(() => designButtonRef.current?.focus());
       }
+    };
+    engine.onBuildSelect = (sel) => {
+      selectionAt.current = null;
+      setBuildSelection(sel);
+      if (sel)
+        announce(
+          tRef.current('town.build.selected', {
+            name: tRef.current(`town.build.items.${sel.builtin}`),
+          }),
+        );
+    };
+    engine.onBuildSelectMove = (x, y, below) => {
+      selectionAt.current = { x, y, below };
+      placeToolbar();
     };
     engine.onBuildRequest = () => {
       void startBuildingRef.current();
@@ -1631,6 +1709,32 @@ export function ProtoTownPanel() {
     };
   }, [knocks.length, t]);
 
+  /** Ride the train from Downtown Station to a stop. */
+  const rideFromStation = useCallback(
+    (stop: TownRouteStop) => {
+      if (!did) return;
+      const riding = t('town.station.riding', { stop: t(`town.station.${stop}`) });
+      const engine = engineRef.current;
+      if (!engine) return;
+      setRouteOpen(false);
+      announce(riding);
+      const target: TownScene =
+        stop === 'downtown'
+          ? { kind: 'station' }
+          : stop === 'oldTown'
+            ? { kind: 'oldTown' }
+            : { kind: 'neighborhood', owner: did };
+      // You step aboard and the train pulls out; then the ride itself. At a
+      // stop with a platform the train pulls in (home, you walk in at your
+      // gate). If the ride can't start after all, you step back off.
+      engine.departByTrain(() => {
+        if (target.kind !== 'neighborhood') engine.expectTrainArrival();
+        if (!startTransition(target, riding)) engine.leaveDoorway();
+      });
+    },
+    [did, t, announce, startTransition],
+  );
+
   const visitFromSignpost = useCallback(
     (owner: string) => {
       engineRef.current?.freeze();
@@ -1678,11 +1782,24 @@ export function ProtoTownPanel() {
             space?: unknown;
             placements?: unknown;
             style?: unknown;
+            version?: unknown;
+            updatedAt?: unknown;
           };
+          // A home saved before open plan gets the new rooms' starter
+          // furniture (once: your next save is current).
           design =
             value.space === space
               ? {
-                  placements: validateTownLayout(space, value.placements, did),
+                  placements: validateTownLayout(
+                    space,
+                    upgradeTownLayout(
+                      space,
+                      value.placements,
+                      townLayoutVersion(value.version),
+                      value.updatedAt,
+                    ),
+                    did,
+                  ),
                   style: townHouseStyle(value.style),
                 }
               : { placements: TOWN_DEFAULT_LAYOUT[space], style: TOWN_DEFAULT_STYLE };
@@ -1866,9 +1983,11 @@ export function ProtoTownPanel() {
         {announcement}
       </div>
       <div
-        className={`${styles.fade} ${fade?.to && fade.to !== 'neighborhood' && fade.to !== 'square' ? styles.fadeIndoors : ''} ${fade?.on ? styles.fadeOn : ''}`}
+        className={`${styles.fade} ${fade?.to && fade.to !== 'neighborhood' && fade.to !== 'square' ? styles.fadeIndoors : ''} ${fade?.ride ? styles.fadeRide : ''} ${fade?.on ? styles.fadeOn : ''}`}
         aria-hidden="true"
-      />
+      >
+        {fade?.ride && <span className={styles.rideNote}>{fade.ride}</span>}
+      </div>
       <TownBetaNotice onBannerChange={setBannerShown} />
       {signTip && (
         <div className={styles.areaTip} role="tooltip" style={{ left: signTip.x, top: signTip.y }}>
@@ -1880,7 +1999,7 @@ export function ProtoTownPanel() {
       <div className={noteText ? styles.zoneNote : styles.srOnly} role="status">
         {noteText}
       </div>
-      <div className={`${styles.topBar} ${bannerShown ? styles.belowBanner : ''}`}>
+      <div ref={topBarRef} className={`${styles.topBar} ${bannerShown ? styles.belowBanner : ''}`}>
         <div className={styles.hudGroup}>
           {scene && <div className={styles.sceneChip}>{chipText}</div>}
           {scene && (
@@ -2159,6 +2278,15 @@ export function ProtoTownPanel() {
           onDismiss={dismissPublicNotice}
         />
       )}
+      {routeOpen && (scene?.kind === 'station' || scene?.kind === 'oldTown') && (
+        <TownRouteMap
+          here={scene.kind === 'station' ? 'downtown' : 'oldTown'}
+          onRide={rideFromStation}
+          onClose={() => {
+            setRouteOpen(false);
+          }}
+        />
+      )}
       {signpostOpen && moreGates.length > 0 && (
         <TownSignpost
           owners={moreGates}
@@ -2261,6 +2389,8 @@ export function ProtoTownPanel() {
         <BuildTray
           view={buildView}
           status={saver.status}
+          thumbnail={thumbnail}
+          onInset={setViewInset}
           onSelect={(id) => engineRef.current?.selectBuildItem(id)}
           onPlace={() => engineRef.current?.placeAtCursor()}
           onRotate={() => engineRef.current?.rotateBuildItem()}
@@ -2270,6 +2400,16 @@ export function ProtoTownPanel() {
           onDone={() => engineRef.current?.endBuild()}
           onChooseItems={chooseWardrobeItems}
           onStyle={(style) => engineRef.current?.chooseHouseStyle(style)}
+        />
+      )}
+      {buildView && buildSelection && !buildView.carrying && (
+        <SelectionToolbar
+          selection={buildSelection}
+          thumbnail={thumbnail(buildSelection.builtin)}
+          toolbarRef={toolbarRef}
+          onMove={() => engineRef.current?.moveSelected()}
+          onRotate={() => engineRef.current?.rotateSelected()}
+          onRemove={() => engineRef.current?.removeSelected()}
         />
       )}
       {consentOpen && ownSpace && !canSave && (

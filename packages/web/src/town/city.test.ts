@@ -11,6 +11,8 @@ import {
 } from '@protoimsg/shared';
 import {
   BUILDING_ART,
+  GREENHOUSE,
+  LOT_LAMPS,
   SQUARE_CARS,
   SQUARE_PROPS,
   SQUARE_TRAFFIC,
@@ -69,6 +71,7 @@ describe('the square', () => {
     const taken = new Set<string>();
     for (const r of Object.values(S.buildings)) for (const c of cells(r)) taken.add(c);
     for (const p of SQUARE_PROPS) for (const c of cells(p)) taken.add(c);
+    for (const l of LOT_LAMPS) for (const c of cells(l)) taken.add(c);
     for (const d of TOWN_LAYOUTS.square.doorways) for (const c of cells(d)) taken.add(c);
     // Zebra crossings: beside each junction, where the gate paths cross Main Street, and just inside each avenue.
     for (const st of S.streets) {
@@ -105,7 +108,10 @@ describe('the square', () => {
   });
 
   it('opens every building but town hall onto the sidewalk', () => {
-    const doors = [TOWN_ARCADE_DOOR, ...TOWN_SHOP_KINDS.map((k) => TOWN_SHOP_DOORS[k])];
+    const doors = [
+      TOWN_ARCADE_DOOR,
+      ...TOWN_SHOP_KINDS.filter((k) => k !== 'station').map((k) => TOWN_SHOP_DOORS[k]),
+    ];
     for (const d of doors) {
       for (let dx = 0; dx < d.w; dx++) {
         expect(square.isBlockedTile(d.x + dx, d.y)).toBe(false);
@@ -161,5 +167,27 @@ describe('the square', () => {
       const front = buildingFront(id);
       expect(reached.has(`${String(front.x)},${String(front.y + 1)}`), id).toBe(true);
     }
+  });
+
+  it('goes down to Downtown Station from the sidewalk above its stairs', () => {
+    const d = TOWN_SHOP_DOORS.station;
+    for (let dx = 0; dx < d.w; dx++) {
+      // The top step is the way in, the sidewalk above it is open, the stairs below aren't.
+      expect(square.isBlockedTile(d.x + dx, d.y)).toBe(false);
+      expect(square.isBlockedTile(d.x + dx, d.y - 1)).toBe(false);
+      expect(isPaved(d.x + dx, d.y - 1)).toBe(true);
+      expect(square.isBlockedTile(d.x + dx, d.y + 1)).toBe(true);
+    }
+    // Coming back up, you're on the sidewalk, not on the stairs.
+    const up = townArrival('square', 'station');
+    expect(tile(up.y)).toBe(d.y - 1);
+  });
+
+  it('puts the greenhouse’s doorway under its glass doors', () => {
+    const d = TOWN_SHOP_DOORS.greenhouse;
+    // The doors are the middle two of its four columns, on its bottom row.
+    expect(d.x).toBe(GREENHOUSE.x + 1);
+    expect(d.w).toBe(2);
+    expect(d.y).toBe(GREENHOUSE.y + GREENHOUSE.h - 1);
   });
 });

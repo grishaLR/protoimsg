@@ -63,6 +63,8 @@ export function TownScreen({ engine, owner, ownerName, mine, near }: TownScreenP
   }, [found, screened.isSuccess, screened.data]);
   const [source, setSource] = useState<ScreenSource | null>(null);
   const [muted, setMuted] = useState(true);
+  /** The stream couldn't be loaded (after retrying): say so, and offer to try again. */
+  const [failed, setFailed] = useState(false);
   const playerRef = useRef<ScreenPlayer | null>(null);
   /** Picked by hand: don't switch away from it when the live status changes. */
   const pickedRef = useRef(false);
@@ -71,6 +73,10 @@ export function TownScreen({ engine, owner, ownerName, mine, near }: TownScreenP
   useEffect(() => {
     const player = new ScreenPlayer();
     playerRef.current = player;
+    player.onState = (state) => {
+      setFailed(state === 'failed');
+      if (state === 'retrying' || state === 'failed') engine.clearScreenPicture();
+    };
     engine.setScreenVideo(player.video);
     return () => {
       engine.setScreenVideo(null);
@@ -196,7 +202,24 @@ export function TownScreen({ engine, owner, ownerName, mine, near }: TownScreenP
       {media && !live && videos.length === 0 && (
         <p className={styles.empty}>{t('town.screen.nothing')}</p>
       )}
+      {failed && (
+        <div className={styles.live}>
+          <span className={styles.liveTitle} role="alert">
+            {t('town.theater.failedTitle')}
+          </span>
+          <button
+            type="button"
+            className={styles.button}
+            onClick={() => {
+              playerRef.current?.retry();
+            }}
+          >
+            {t('town.theater.retry')}
+          </button>
+        </div>
+      )}
       <p className={styles.credit}>{t('town.screen.credit')}</p>
+      <p className={styles.credit}>{t('town.screen.privacy')}</p>
     </section>
   );
 }

@@ -100,17 +100,53 @@ export function playlistUrl(src: ScreenSource): string {
     : `${STREAMPLACE}/xrpc/place.stream.playback.getVideoPlaylist?uri=${encodeURIComponent(src.uri)}`;
 }
 
+/** How a screen's stream is doing. */
+export type PlayerState = 'idle' | 'loading' | 'playing' | 'retrying' | 'failed';
+
+/** Waits before each retry after an error (then it gives up: `failed`). */
+const RETRY_MS = [2000, 5000, 10_000];
+/** Playing but not moving this long: treated as an error (a stalled stream). */
+const STALL_MS = 20_000;
+
 /**
  * Plays one source in a video element (muted until asked otherwise). A
  * yard's screen is small, so it plays the lowest quality; the theater's big
  * screens let hls.js pick by bandwidth. Browsers that play HLS themselves
  * (Safari, newer Chrome) choose their own quality; elsewhere hls.js plays it,
  * loaded only when needed.
+ *
+ * When a stream fails (a network or media error, or it stalls) it's tried
+ * again a few times, waiting longer each time; then it's `failed` until
+ * `retry()`. `onState` hears how it's going.
  */
 export class ScreenPlayer {
   readonly video: HTMLVideoElement;
+  /** How the stream is doing (set it to hear). */
+  onState: (state: PlayerState) => void = () => undefined;
   private hls: { destroy(): void } | null = null;
   private gen = 0;
+  private src: ScreenSource | null = null;
+  private state: PlayerState = 'idle';
+  private tries = 0;
+  private retryTimer: ReturnType<typeof setTimeout> | null = null;
+  private watchdog: ReturnType<typeof setInterval>;
+  private lastTime = 0;
+  private lastProgressAt = 0;
+  /** A sync waiting for the video's metadata (only the latest counts). */
+  private pendingSync: { position: number; playing: boolean } | null = null;
+  private readonly onError = (): void => {
+    this.fail();
+  };
+  private readonly onPlaying = (): void => {
+    this.tries = 0;
+    this.lastProgressAt = Date.now();
+    this.setState('playing');
+  };
+  private readonly onMetadata = (): void => {
+    const p = this.pendingSync;
+    this.pendingSync = null;
+    if (p) this.sync(p.position, p.playing);
+  };
 
   /** `low`: the lowest quality (a yard's small screen); `auto`: by bandwidth (the theater). */
   constructor(private readonly quality: 'low' | 'auto' = 'low') {
@@ -119,11 +155,52 @@ export class ScreenPlayer {
     this.video.playsInline = true;
     this.video.crossOrigin = 'anonymous';
     this.video.loop = false;
+    this.video.addEventListener('error', this.onError);
+    this.video.addEventListener('playing', this.onPlaying);
+    this.video.addEventListener('loadedmetadata', this.onMetadata);
+    // A stream that's meant to be playing but hasn't moved in a while has stalled.
+    this.watchdog = setInterval(() => {
+      const v = this.video;
+      if (v.currentTime !== this.lastTime) {
+        this.lastTime = v.currentTime;
+        this.lastProgressAt = Date.now();
+        return;
+      }
+      if (
+        this.state === 'playing' &&
+        !v.paused &&
+        !v.ended &&
+        Date.now() - this.lastProgressAt > STALL_MS
+      ) {
+        this.fail();
+      }
+    }, 5000);
   }
 
+  private setState(state: PlayerState): void {
+    if (state === this.state) return;
+    this.state = state;
+    this.onState(state);
+  }
+
+  /** Play a source (from the start of trying: errors so far are forgotten). */
   async play(src: ScreenSource): Promise<void> {
+    this.src = src;
+    this.tries = 0;
+    this.clearRetry();
+    this.setState('loading');
+    await this.load(src);
+  }
+
+  /** Try a `failed` stream again. */
+  retry(): void {
+    if (this.src) void this.play(this.src);
+  }
+
+  private async load(src: ScreenSource): Promise<void> {
     const gen = ++this.gen;
     this.stopHls();
+    this.lastProgressAt = Date.now();
     const url = playlistUrl(src);
     if (this.video.canPlayType('application/vnd.apple.mpegurl')) {
       this.video.src = url;
@@ -138,11 +215,37 @@ export class ScreenPlayer {
           hls.currentLevel = 0;
         });
       }
+      hls.on(Hls.Events.ERROR, (_e, data) => {
+        if (data.fatal && gen === this.gen) this.fail();
+      });
       hls.loadSource(url);
       hls.attachMedia(this.video);
       this.hls = hls;
     }
     await this.video.play().catch(() => undefined);
+  }
+
+  /** Something went wrong: try again after a while, or give up. */
+  private fail(): void {
+    const src = this.src;
+    if (!src || this.retryTimer) return;
+    this.stopHls();
+    const wait = RETRY_MS[this.tries];
+    if (wait === undefined) {
+      this.setState('failed');
+      return;
+    }
+    this.tries++;
+    this.setState('retrying');
+    this.retryTimer = setTimeout(() => {
+      this.retryTimer = null;
+      if (this.src === src) void this.load(src);
+    }, wait);
+  }
+
+  private clearRetry(): void {
+    if (this.retryTimer) clearTimeout(this.retryTimer);
+    this.retryTimer = null;
   }
 
   /**
@@ -151,13 +254,13 @@ export class ScreenPlayer {
    */
   sync(position: number, playing: boolean): void {
     const v = this.video;
-    const apply = (): void => {
-      if (Math.abs(v.currentTime - position) > SYNC_SLACK_S) v.currentTime = position;
-      if (playing && v.paused) void v.play().catch(() => undefined);
-      if (!playing && !v.paused) v.pause();
-    };
-    if (v.readyState >= 1) apply();
-    else v.addEventListener('loadedmetadata', apply, { once: true });
+    if (v.readyState < 1) {
+      this.pendingSync = { position, playing }; // applied once it knows its length
+      return;
+    }
+    if (Math.abs(v.currentTime - position) > SYNC_SLACK_S) v.currentTime = position;
+    if (playing && v.paused) void v.play().catch(() => undefined);
+    if (!playing && !v.paused) v.pause();
   }
 
   setMuted(muted: boolean): void {
@@ -173,13 +276,21 @@ export class ScreenPlayer {
   /** Stop playing whatever's on (and stop fetching it): the screen has nothing to show. */
   stop(): void {
     this.gen++;
+    this.src = null;
+    this.pendingSync = null;
+    this.clearRetry();
     this.stopHls();
     this.video.pause();
     this.video.removeAttribute('src');
     this.video.load();
+    this.setState('idle');
   }
 
   destroy(): void {
     this.stop();
+    clearInterval(this.watchdog);
+    this.video.removeEventListener('error', this.onError);
+    this.video.removeEventListener('playing', this.onPlaying);
+    this.video.removeEventListener('loadedmetadata', this.onMetadata);
   }
 }

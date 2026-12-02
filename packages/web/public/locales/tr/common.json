@@ -185,7 +185,7 @@
     },
     "scenes": {
       "home": {
-        "chip": "Evin · yakın çevren seni çevrimiçi görür",
+        "chip": "Evin · özel",
         "enter": "Evdesin. Sen izin vermedikçe kimse giremez."
       },
       "neighborhood": {
@@ -310,6 +310,21 @@
         "chip": "Salon 9 · herkes",
         "chipFof": "Salon 9 · arkadaşların arkadaşları",
         "enter": "Salon 9. Burada herkes seni görebilir ve yakındayken konuşabilirsin."
+      },
+      "greenhouse": {
+        "chip": "Sera · herkes",
+        "chipFof": "Sera · arkadaşların arkadaşları",
+        "enter": "Sera. Burada herkes seni görebilir ve yakındayken konuşabilirsin."
+      },
+      "station": {
+        "chip": "Merkez İstasyonu · herkes",
+        "chipFof": "Merkez İstasyonu · arkadaşların arkadaşları",
+        "enter": "Merkez İstasyonu. Burada herkes seni görebilir, yakındayken konuşabilirsin."
+      },
+      "oldTown": {
+        "chip": "Eski Şehir · herkes",
+        "chipFof": "Eski Şehir · arkadaşların arkadaşları",
+        "enter": "Eski Şehir. Burada herkes seni görebilir, yakındayken konuşabilirsin."
       }
     },
     "doors": {
@@ -529,7 +544,7 @@
       "remove": "Kaldır",
       "done": "Bitti",
       "retry": "Tekrar dene",
-      "hint": "Yerleştirmek için tıkla ya da taşımak için bir eşyaya tıkla. Sağ tık kaldırır. Tuşlar: R döndürür, E eline alır, Enter yerleştirir, Delete kaldırır, [ ] eşya değiştirir.",
+      "hint": "Yerleştirmek için tıkla. Seçmek için bir eşyaya tıkla; taşımak için sürükle. Tuşlar: R döndürür, E kaldırır, Enter yerleştirir, Delete kaldırır, [ ] eşya değiştirir.",
       "hintCarrying": "Gideceği yere tıkla (ya da Enter'a bas). R döndürür, Delete kaldırır, Esc yerine geri koyar.",
       "full": "Bir alana sığabilecek eşya bu kadar. Başka birini koymak için birini kaldır.",
       "saving": "Kaydediliyor…",
@@ -570,7 +585,37 @@
         "barrel": "Fıçı",
         "wildflowers": "Kır çiçekleri",
         "wardrobe": "Gardırop",
-        "screen": "Yayın ekranı"
+        "screen": "Yayın ekranı",
+        "kitchenCounter": "Mutfak tezgâhı",
+        "stove": "Ocak",
+        "fridge": "Buzdolabı",
+        "kitchenSink": "Mutfak lavabosu",
+        "kitchenIsland": "Mutfak adası",
+        "diningChair": "Yemek sandalyesi",
+        "bathtub": "Küvet",
+        "toilet": "Tuvalet",
+        "bathSink": "Banyo lavabosu",
+        "shower": "Duş",
+        "washer": "Çamaşır makinesi",
+        "tallBookcase": "Uzun kitaplık",
+        "readingChair": "Okuma koltuğu",
+        "floorLamp": "Ayaklı lamba",
+        "fireplace": "Şömine",
+        "bigPlant": "Büyük bitki",
+        "diningTable": "Yemek masası",
+        "wall": "Duvar",
+        "door": "Kapı",
+        "floorOak": "Meşe zemin",
+        "floorParquet": "Parke",
+        "floorWalnut": "Ceviz zemin",
+        "floorCherry": "Kiraz zemin",
+        "floorBoards": "Koyu tahtalar",
+        "floorGrey": "Gri tahtalar",
+        "floorChecker": "Dama deseni",
+        "floorBath": "Banyo fayansı",
+        "floorMosaic": "Mozaik",
+        "floorMarble": "Mermer",
+        "floorStone": "Taş"
       },
       "consent": {
         "title": "Tasarımlarını kaydet",
@@ -601,7 +646,22 @@
         "georgian": "Gürcü dönemi",
         "villa": "Modern villa",
         "cottage": "Kır evi"
-      }
+      },
+      "hintPaint": "Boyamak için tıklayıp sürükle · kaldırmak için sağ tık (veya Kaldır)",
+      "categories": {
+        "living": "Oturma odası",
+        "kitchen": "Mutfak ve yemek",
+        "bedroom": "Yatak odası",
+        "bath": "Banyo",
+        "plants": "Bitkiler",
+        "storage": "Raflar ve depolama",
+        "outdoor": "Dış mekân",
+        "floors": "Zeminler",
+        "structure": "Duvarlar ve kapılar"
+      },
+      "search": "Eşya ara",
+      "noResults": "Eşleşen bir şey yok.",
+      "selected": "Seçili: {{name}}"
     },
     "sprite": {
       "borrowed": "Şu anda karakterin için varsayılan bir sprite ödünç alıyorsun.",
@@ -713,7 +773,8 @@
       "past": "Geçmiş yayınlar",
       "untitled": "Başlıksız yayın",
       "nothing": "Henüz gösterilecek bir şey yok. stream.place yayınları burada görünür.",
-      "credit": "stream.place yayınları"
+      "credit": "stream.place yayınları",
+      "privacy": "Yayınlar ve sohbetleri doğrudan stream.place’ten gelir; izlerken IP adresini görür."
     },
     "theater": {
       "room": "Salon {{n}}",
@@ -763,9 +824,29 @@
       "freeDoor": "Salon boş",
       "freeHintYours": "Kumanda sende: buradaki herkes için bir VOD seç.",
       "freeHintTake": "Kumandayı al ve bir VOD seç.",
-      "freeHintHeld": "Kumanda {{name}} kişisinde, ne oynatılacağını seçiyor."
+      "freeHintHeld": "Kumanda {{name}} kişisinde, ne oynatılacağını seçiyor.",
+      "failedTitle": "Bu yayın yüklenemedi",
+      "failedHint": "stream.place yanıt vermedi. Birazdan tekrar dene.",
+      "retry": "Tekrar dene"
     },
-    "loading": "Kasaba açılıyor…"
+    "loading": "Kasaba açılıyor…",
+    "station": {
+      "title": "Nereye?",
+      "hint": "Bir durak seç ve oraya git.",
+      "downtown": "Merkez",
+      "home": "Mahallen",
+      "homeHint": "Doğrudan kapına",
+      "close": "Kapat",
+      "riding": "Sonraki durak: {{stop}}",
+      "downtownHint": "Meydan, dükkânlar ve tiyatro",
+      "oldTown": "Eski Şehir",
+      "oldTownHint": "Sıra evler ve Yeşil Alan",
+      "chinatown": "Çin Mahallesi",
+      "waterfront": "Sahil",
+      "park": "Park",
+      "here": "Buradasın",
+      "soonTag": "Yakında"
+    }
   },
   "atmochi": {
     "meet": "{{name}} ile tanış",

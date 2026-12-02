@@ -185,7 +185,7 @@
     },
     "scenes": {
       "home": {
-        "chip": "Nhà bạn · bạn thân thấy bạn online",
+        "chip": "Nhà bạn · riêng tư",
         "enter": "Bạn đang ở nhà. Không ai vào được nếu bạn không cho."
       },
       "neighborhood": {
@@ -310,6 +310,21 @@
         "chip": "Phòng chiếu 9 · mọi người",
         "chipFof": "Phòng chiếu 9 · bạn của bạn bè",
         "enter": "Phòng chiếu 9. Ai cũng có thể thấy bạn ở đây, và bạn có thể nói chuyện khi ở gần."
+      },
+      "greenhouse": {
+        "chip": "Nhà kính · mọi người",
+        "chipFof": "Nhà kính · bạn của bạn bè",
+        "enter": "Nhà kính. Ai cũng có thể thấy bạn ở đây, và bạn có thể nói chuyện khi ở gần."
+      },
+      "station": {
+        "chip": "Ga Trung tâm · mọi người",
+        "chipFof": "Ga Trung tâm · bạn của bạn bè",
+        "enter": "Ga Trung tâm. Ai cũng có thể thấy bạn ở đây, và bạn có thể nói chuyện khi ở gần."
+      },
+      "oldTown": {
+        "chip": "Phố Cổ · mọi người",
+        "chipFof": "Phố Cổ · bạn của bạn bè",
+        "enter": "Phố Cổ. Ai cũng có thể thấy bạn ở đây, và bạn có thể nói chuyện khi ở gần."
       }
     },
     "doors": {
@@ -529,7 +544,7 @@
       "remove": "Gỡ",
       "done": "Xong",
       "retry": "Thử lại",
-      "hint": "Nhấp để đặt, hoặc nhấp vào đồ vật để di chuyển. Nhấp chuột phải để gỡ. Phím: R để xoay, E để nhấc lên, Enter để đặt, Delete để gỡ, [ ] đổi đồ vật.",
+      "hint": "Nhấp để đặt. Nhấp vào món đồ để chọn; kéo để di chuyển. Phím: R xoay, E nhấc, Enter đặt, Delete gỡ, [ ] đổi món đồ.",
       "hintCarrying": "Nhấp vào chỗ muốn đặt (hoặc nhấn Enter). R để xoay, Delete để gỡ, Esc để trả về chỗ cũ.",
       "full": "Một không gian chỉ chứa được chừng này đồ vật. Gỡ bớt một món để đặt món khác.",
       "saving": "Đang lưu…",
@@ -570,7 +585,37 @@
         "barrel": "Thùng gỗ",
         "wildflowers": "Hoa dại",
         "wardrobe": "Tủ quần áo",
-        "screen": "Màn hình phát trực tiếp"
+        "screen": "Màn hình phát trực tiếp",
+        "kitchenCounter": "Quầy bếp",
+        "stove": "Bếp nấu",
+        "fridge": "Tủ lạnh",
+        "kitchenSink": "Bồn rửa bếp",
+        "kitchenIsland": "Đảo bếp",
+        "diningChair": "Ghế ăn",
+        "bathtub": "Bồn tắm",
+        "toilet": "Bồn cầu",
+        "bathSink": "Bồn rửa mặt",
+        "shower": "Vòi sen",
+        "washer": "Máy giặt",
+        "tallBookcase": "Kệ sách cao",
+        "readingChair": "Ghế đọc sách",
+        "floorLamp": "Đèn cây",
+        "fireplace": "Lò sưởi",
+        "bigPlant": "Cây lớn",
+        "diningTable": "Bàn ăn",
+        "wall": "Tường",
+        "door": "Cửa",
+        "floorOak": "Sàn gỗ sồi",
+        "floorParquet": "Sàn lát ván",
+        "floorWalnut": "Sàn gỗ óc chó",
+        "floorCherry": "Sàn gỗ anh đào",
+        "floorBoards": "Ván tối màu",
+        "floorGrey": "Ván xám",
+        "floorChecker": "Ô bàn cờ",
+        "floorBath": "Gạch phòng tắm",
+        "floorMosaic": "Gạch mosaic",
+        "floorMarble": "Đá cẩm thạch",
+        "floorStone": "Đá"
       },
       "consent": {
         "title": "Lưu thiết kế của bạn",
@@ -601,7 +646,22 @@
         "georgian": "Georgia cổ điển",
         "villa": "Biệt thự hiện đại",
         "cottage": "Nhà tranh"
-      }
+      },
+      "hintPaint": "Nhấp và kéo để lát · nhấp chuột phải (hoặc Gỡ) để bỏ",
+      "categories": {
+        "living": "Phòng khách",
+        "kitchen": "Bếp và phòng ăn",
+        "bedroom": "Phòng ngủ",
+        "bath": "Phòng tắm",
+        "plants": "Cây cối",
+        "storage": "Kệ và đồ chứa",
+        "outdoor": "Ngoài trời",
+        "floors": "Sàn",
+        "structure": "Tường và cửa"
+      },
+      "search": "Tìm món đồ",
+      "noResults": "Không có gì khớp.",
+      "selected": "Đã chọn: {{name}}"
     },
     "sprite": {
       "borrowed": "Hiện bạn đang mượn một sprite mặc định cho nhân vật.",
@@ -713,7 +773,8 @@
       "past": "Buổi phát trước",
       "untitled": "Buổi phát không tên",
       "nothing": "Chưa có gì. Các buổi phát từ stream.place sẽ hiện ở đây.",
-      "credit": "Phát trực tiếp từ stream.place"
+      "credit": "Phát trực tiếp từ stream.place",
+      "privacy": "Buổi phát và trò chuyện đến thẳng từ stream.place, nơi thấy địa chỉ IP của bạn khi bạn xem."
     },
     "theater": {
       "room": "Phòng chiếu {{n}}",
@@ -763,9 +824,29 @@
       "freeDoor": "Đang trống",
       "freeHintYours": "Bạn đang cầm điều khiển: chọn một bản ghi cho mọi người ở đây.",
       "freeHintTake": "Lấy điều khiển và chọn một bản ghi.",
-      "freeHintHeld": "{{name}} đang cầm điều khiển và chọn nội dung phát."
+      "freeHintHeld": "{{name}} đang cầm điều khiển và chọn nội dung phát.",
+      "failedTitle": "Không tải được buổi phát này",
+      "failedHint": "stream.place không phản hồi. Thử lại sau giây lát.",
+      "retry": "Thử lại"
     },
-    "loading": "Đang mở thị trấn…"
+    "loading": "Đang mở thị trấn…",
+    "station": {
+      "title": "Đi đâu?",
+      "hint": "Chọn một trạm và đi tới đó.",
+      "downtown": "Trung tâm",
+      "home": "Khu phố của bạn",
+      "homeHint": "Thẳng tới cổng nhà bạn",
+      "close": "Đóng",
+      "riding": "Trạm kế tiếp: {{stop}}",
+      "downtownHint": "Quảng trường, cửa hàng và nhà hát",
+      "oldTown": "Phố Cổ",
+      "oldTownHint": "Nhà phố và Vườn Xanh",
+      "chinatown": "Phố Tàu",
+      "waterfront": "Bờ sông",
+      "park": "Công viên",
+      "here": "Bạn đang ở đây",
+      "soonTag": "Sắp có"
+    }
   },
   "atmochi": {
     "meet": "Gặp {{name}}",

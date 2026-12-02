@@ -1,9 +1,13 @@
 import { Container, Rectangle, Sprite, Texture } from 'pixi.js';
 import {
   TOWN_HOME_LAYOUT,
+  townHomeFloor,
+  townHomeOutside,
   TOWN_NEIGHBORHOOD_LAYOUT,
   TOWN_TILE,
+  townBuiltin,
   type TownHouseStyle,
+  type TownPlacement,
 } from '@protoimsg/shared';
 import {
   SCKR_AUTOTILES,
@@ -71,14 +75,20 @@ export function floorQuarter(
   return [qx, qy];
 }
 
-/** The same for a wall face (an A4 side block: 2×2 cells, 4×4 quarters, no inside corners). */
+/**
+ * The same for a wall face (an A4 side block: 2×2 cells, 4×4 quarters, no
+ * inside corners). Along the wall, every tile repeats the block's left cell
+ * — one whole panel each — so panelled walls keep even panels (swapping in
+ * the middle quarters, as floors do, cut them in half). The wall's ends keep
+ * their end caps.
+ */
 export function wallQuarter(
   dx: 0 | 1,
   dy: 0 | 1,
   h: boolean,
   v: boolean,
 ): [qx: number, qy: number] {
-  const qx = h ? (dx === 0 ? 2 : 1) : dx === 0 ? 0 : 3;
+  const qx = h ? dx : dx === 0 ? 0 : 3;
   const qy = v ? (dy === 0 ? 2 : 1) : dy === 0 ? 0 : 3;
   return [qx, qy];
 }
@@ -91,6 +101,23 @@ function isWallFace(tile: SckrAutotile): boolean {
 export class SckrArt {
   private cut = new Map<string, Texture>();
   private baked = new Map<string, Texture>();
+  private previews = new Map<string, string>();
+
+  /** Let go of baked textures whose keys start with `prefix`, all but `keep` (nothing shows them now). */
+  forget(prefix: string, keep: string): void {
+    for (const [key, tex] of this.baked) {
+      if (key.startsWith(prefix) && key !== keep) {
+        // Its canvas too, now (browsers cap canvas memory: Safari's is low).
+        const canvas = tex.source.resource as unknown;
+        if (canvas instanceof HTMLCanvasElement) {
+          canvas.width = 0;
+          canvas.height = 0;
+        }
+        tex.destroy(true);
+        this.baked.delete(key);
+      }
+    }
+  }
 
   private sheets = new Map<number, { base: Texture; image: HTMLImageElement }>();
 
@@ -130,6 +157,27 @@ export class SckrArt {
     s.anchor.set(0.5, 1);
     s.scale.set(SCKR_SCALE);
     return s;
+  }
+
+  /**
+   * A small picture for the builder's catalog, `size` px square: an object
+   * whole, or a tile (a floor or a wall's top, its first cell). Pixel for
+   * pixel where it fits, else shrunk to fit. A data URL, made once.
+   */
+  preview(id: { object: SckrObject } | { tile: SckrAutotile }, size: number): string {
+    const key = 'object' in id ? `o:${id.object}` : `t:${id.tile}`;
+    const known = this.previews.get(key);
+    if (known) return known;
+    const r: Rect =
+      'object' in id
+        ? SCKR_OBJECTS[id.object]
+        : (() => {
+            const t = SCKR_AUTOTILES[id.tile];
+            return [t[0], t[1], CELL, CELL, t[4]] as const;
+          })();
+    const url = previewImage(this.sheet(r[4]).image, r[0], r[1], r[2], r[3], size);
+    this.previews.set(key, url);
+    return url;
   }
 
   /** An object's height in world px. */
@@ -246,6 +294,41 @@ export class SckrArt {
   }
 }
 
+/**
+ * Part of an image, centred in a `size` px square: at its own size if it
+ * fits, else scaled down to fit (crisp, never smoothed). A PNG data URL.
+ */
+export function previewImage(
+  image: CanvasImageSource,
+  sx: number,
+  sy: number,
+  sw: number,
+  sh: number,
+  size: number,
+): string {
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return '';
+  ctx.imageSmoothingEnabled = false;
+  const scale = Math.min(1, size / sw, size / sh);
+  const w = Math.round(sw * scale);
+  const h = Math.round(sh * scale);
+  ctx.drawImage(
+    image,
+    sx,
+    sy,
+    sw,
+    sh,
+    Math.floor((size - w) / 2),
+    Math.floor((size - h) / 2),
+    w,
+    h,
+  );
+  return canvas.toDataURL('image/png');
+}
+
 // ── Placed pieces ───────────────────────────────────────────────────────
 
 /** Starter pieces drawn from this art (the rest keep their own). */
@@ -268,6 +351,24 @@ export const SCKR_PIECES: Partial<Record<string, SckrObject>> = {
   bench: 'bench',
   lamppost: 'lamppost',
   screen: 'screen',
+  kitchenCounter: 'kitchenCounter',
+  stove: 'stove',
+  fridge: 'fridge',
+  kitchenSink: 'kitchenSink',
+  kitchenIsland: 'kitchenIsland',
+  diningTable: 'diningTable',
+  diningChair: 'diningChair',
+  bathtub: 'bathtub',
+  toilet: 'toilet',
+  bathSink: 'bathSink',
+  shower: 'shower',
+  washer: 'washer',
+  tallBookcase: 'tallBookcase',
+  readingChair: 'readingChair',
+  floorLamp: 'floorLamp',
+  fireplace: 'fireplace',
+  bigPlant: 'bigPlant',
+  door: 'door',
 };
 
 /** The screen piece's white panel, in art px from its top-left: where a stream plays. */
@@ -280,23 +381,65 @@ const T = TOWN_TILE;
 const GROUND_Z = -10000;
 
 /**
- * Inside a home, in its style: the floor, a back wall two tiles tall, and
- * the ceiling's edge around the sides and along the front, open at the door.
+ * Inside a home, in its style, with the owner's own walls and floors: the
+ * style's floor everywhere inside, then each painted floor tile; a back
+ * wall two tiles tall; and the walls' tops all round the outside and along
+ * every wall piece (they join up with each other and the outside walls),
+ * open at the front door. The corner outside is left empty.
+ *
+ * Baked once per arrangement: `homeBakeKey` says when it needs baking again.
  */
-export function buildSckrHome(art: SckrArt, style: TownHouseStyle): Container[] {
+export function buildSckrHome(
+  art: SckrArt,
+  style: TownHouseStyle,
+  layout: readonly TownPlacement[] = [],
+): Container[] {
   const H = TOWN_HOME_LAYOUT;
-  const isDoor = (x: number, y: number) =>
-    y === H.door.y && x >= H.door.x && x < H.door.x + H.door.w;
+  const inDoor = (x: number, y: number) =>
+    x >= H.door.x && x < H.door.x + H.door.w && y >= H.door.y && y < H.door.y + H.door.h;
   const isFace = (x: number, y: number) => y < 2 && x > 0 && x < H.w - 1;
+  const walls = new Set<string>();
+  const floors = new Map<string, Set<string>>();
+  for (const p of layout) {
+    const k = `${String(p.x)},${String(p.y)}`;
+    if (p.builtin === 'wall') walls.add(k);
+    else if (p.builtin && townBuiltin(p.builtin)?.kind === 'floor') {
+      let set = floors.get(p.builtin);
+      if (!set) floors.set(p.builtin, (set = new Set()));
+      set.add(k);
+    }
+  }
+  const at = (x: number, y: number) => `${String(x)},${String(y)}`;
   const isCeiling = (x: number, y: number) =>
-    (x === 0 || x === H.w - 1 || y === H.h - 1) && !isDoor(x, y);
-  const room = art.bake(`home:${style}`, H.w, H.h, [
-    { tile: `floor.${style}`, covers: () => true },
+    walls.has(at(x, y)) ||
+    (!townHomeFloor(x, y) && !isFace(x, y) && !inDoor(x, y) && !townHomeOutside(x, y));
+  const painted: SckrLayer[] = [...floors].flatMap(([id, set]) => {
+    const tile = `paint.${id}`;
+    return tile in SCKR_AUTOTILES
+      ? [{ tile: tile as SckrAutotile, covers: (x: number, y: number) => set.has(at(x, y)) }]
+      : [];
+  });
+  const room = art.bake(homeBakeKey(style, layout), H.w, H.h, [
+    { tile: `floor.${style}`, covers: (x, y) => !townHomeOutside(x, y) },
+    ...painted,
     { tile: `wall.${style}`, covers: isFace },
     { tile: `ceiling.${style}`, covers: isCeiling },
   ]);
   room.zIndex = GROUND_Z;
+  room.label = HOME_ROOM_LABEL;
   return [room];
+}
+
+/** The baked room's label (the engine swaps it when the walls or floors change). */
+export const HOME_ROOM_LABEL = 'sckr-home-room';
+
+/** What a home's bake depends on: its style, and where its walls and floors are. */
+export function homeBakeKey(style: TownHouseStyle, layout: readonly TownPlacement[]): string {
+  const parts = layout
+    .filter((p) => p.builtin === 'wall' || townBuiltin(p.builtin)?.kind === 'floor')
+    .map((p) => `${p.builtin ?? ''}@${String(p.x)},${String(p.y)}`)
+    .sort();
+  return `home:${style}:${parts.join(';')}`;
 }
 
 // ── Yards ───────────────────────────────────────────────────────────────
@@ -345,7 +488,8 @@ function buildHouse(art: SckrArt, style: TownHouseStyle): Container {
           c,
           2,
         );
-        put(door || c === 4 ? 'geo.base2' : odd ? 'geo.base1' : 'geo.base0', c, 3);
+        // Steps up to the door only; the window beside it (with the lamp) keeps its railings.
+        put(door ? 'geo.base2' : c === 4 ? 'geo.base3' : odd ? 'geo.base1' : 'geo.base0', c, 3);
       }
       break;
     }

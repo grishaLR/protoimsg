@@ -649,3 +649,20 @@ export async function fetchTheaterVideos(
   if (!res.ok) throw new Error(`Failed to fetch theater videos: ${String(res.status)}`);
   return (await res.json()) as { person: TownTheaterPerson; videos: TownTheaterVideo[] };
 }
+
+/** Which of a stream's chatters may be shown (not banned here, no blocking label). Throws if it can't tell. */
+export async function fetchTheaterChatters(
+  dids: string[],
+  signal?: AbortSignal,
+): Promise<{ ok: string[]; later: string[] }> {
+  const res = await authFetch('/api/town/theater/chatters', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ dids }),
+    signal,
+  });
+  if (!res.ok) throw new Error(`Failed to check chatters: ${String(res.status)}`);
+  // `later`: not checked this time (too many new at once); ask again.
+  const data = (await res.json()) as { ok?: string[]; later?: string[] };
+  return { ok: data.ok ?? [], later: data.later ?? [] };
+}

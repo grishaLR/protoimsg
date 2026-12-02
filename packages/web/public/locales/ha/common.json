@@ -183,7 +183,7 @@
     },
     "scenes": {
       "home": {
-        "chip": "Gidanka · mutanenka na kusa suna ganinka a kan layi",
+        "chip": "Gidanka · na sirri",
         "enter": "Kana gida. Babu mai shigowa sai ka bar shi."
       },
       "neighborhood": {
@@ -308,6 +308,21 @@
         "chip": "Zaure 9 · kowa",
         "chipFof": "Zaure 9 · abokan abokai",
         "enter": "Zaure 9. Kowa zai iya ganin ka a nan, kuma za ka iya magana idan kuna kusa."
+      },
+      "greenhouse": {
+        "chip": "Gidan shuke-shuke · kowa",
+        "chipFof": "Gidan shuke-shuke · abokan abokai",
+        "enter": "Gidan shuke-shuke. Kowa zai iya ganin ka a nan, kuma za ka iya magana idan kuna kusa."
+      },
+      "station": {
+        "chip": "Tashar Tsakiyar Gari · kowa",
+        "chipFof": "Tashar Tsakiyar Gari · abokan abokai",
+        "enter": "Tashar Tsakiyar Gari. Kowa zai iya ganinka a nan, kuma za ka iya magana idan kana kusa."
+      },
+      "oldTown": {
+        "chip": "Tsohon Gari · kowa",
+        "chipFof": "Tsohon Gari · abokan abokai",
+        "enter": "Tsohon Gari. Kowa zai iya ganinka a nan, kuma za ka iya magana idan kana kusa."
       }
     },
     "doors": {
@@ -527,7 +542,7 @@
       "remove": "Cire",
       "done": "An gama",
       "retry": "Sake gwadawa",
-      "hint": "Danna don sanyawa, ko danna kaya don matsar da shi. Danna dama yana cirewa. Maɓallai: R don juyawa, E don ɗauka, Enter don sanyawa, Delete don cirewa, [ ] don sauya kaya.",
+      "hint": "Danna don ajiyewa. Danna wani abu don zaɓe shi; ja shi don motsa shi. Maɓallai: R juyawa, E ɗauka, Enter ajiyewa, Delete cirewa, [ ] canza abu.",
       "hintCarrying": "Danna inda zai tafi (ko danna Enter). R don juya shi, Delete don cire shi, Escape don mayar da shi.",
       "full": "Wannan shi ne iyakar kayan da wuri zai iya ɗauka. Cire ɗaya don sanya wani.",
       "saving": "Ana adanawa…",
@@ -568,7 +583,37 @@
         "barrel": "Ganga",
         "wildflowers": "Furannin daji",
         "wardrobe": "Akwatin tufafi",
-        "screen": "Allon watsa shirye-shirye"
+        "screen": "Allon watsa shirye-shirye",
+        "kitchenCounter": "Teburin kicin",
+        "stove": "Murhu",
+        "fridge": "Firji",
+        "kitchenSink": "Sink na kicin",
+        "kitchenIsland": "Tsibirin kicin",
+        "diningChair": "Kujerar cin abinci",
+        "bathtub": "Bahon wanka",
+        "toilet": "Bayan gida",
+        "bathSink": "Sink na wanka",
+        "shower": "Shawa",
+        "washer": "Injin wanki",
+        "tallBookcase": "Dogon akwatin littattafai",
+        "readingChair": "Kujerar karatu",
+        "floorLamp": "Fitilar ƙasa",
+        "fireplace": "Murhun ɗumi",
+        "bigPlant": "Babban shuka",
+        "diningTable": "Teburin cin abinci",
+        "wall": "Bango",
+        "door": "Ƙofa",
+        "floorOak": "Ƙasan katakon oak",
+        "floorParquet": "Parke",
+        "floorWalnut": "Ƙasan katakon goro",
+        "floorCherry": "Ƙasan katakon ceri",
+        "floorBoards": "Katakai masu duhu",
+        "floorGrey": "Katakai masu toka",
+        "floorChecker": "Allon dara",
+        "floorBath": "Tayil na banɗaki",
+        "floorMosaic": "Tayil na mozaik",
+        "floorMarble": "Marmara",
+        "floorStone": "Dutse"
       },
       "consent": {
         "title": "Adana tsarinka",
@@ -599,7 +644,22 @@
         "georgian": "Na Georgia",
         "villa": "Villa ta zamani",
         "cottage": "Ƙaramin gidan karkara"
-      }
+      },
+      "hintPaint": "Danna ka ja don shafa · danna dama (ko Cire) don cirewa",
+      "categories": {
+        "living": "Falo",
+        "kitchen": "Kicin da cin abinci",
+        "bedroom": "Ɗakin kwana",
+        "bath": "Banɗaki",
+        "plants": "Shuke-shuke",
+        "storage": "Shelf da ajiya",
+        "outdoor": "Waje",
+        "floors": "Ƙasa",
+        "structure": "Bango da ƙofofi"
+      },
+      "search": "Nemi kayayyaki",
+      "noResults": "Babu abin da ya dace.",
+      "selected": "An zaɓa: {{name}}"
     },
     "sprite": {
       "borrowed": "A yanzu kana aron sprite na asali don haruffanka.",
@@ -711,7 +771,8 @@
       "past": "Shirye-shiryen da suka wuce",
       "untitled": "Shiri marar suna",
       "nothing": "Babu abin nunawa tukuna. Shirye-shirye daga stream.place suna bayyana a nan.",
-      "credit": "Shirye-shirye daga stream.place"
+      "credit": "Shirye-shirye daga stream.place",
+      "privacy": "Shirye-shirye da hirarsu suna zuwa kai tsaye daga stream.place, wanda ke ganin adireshin IP ɗinka yayin kallo."
     },
     "theater": {
       "room": "Allo na {{n}}",
@@ -761,9 +822,29 @@
       "freeDoor": "A buɗe",
       "freeHintYours": "Rimot yana hannunka: zaɓi rikodi don kowa da ke nan.",
       "freeHintTake": "Ɗauki rimot ka zaɓi rikodi.",
-      "freeHintHeld": "{{name}} yana da rimot kuma yana zaɓar abin da za a kunna."
+      "freeHintHeld": "{{name}} yana da rimot kuma yana zaɓar abin da za a kunna.",
+      "failedTitle": "Ba a iya loda wannan shirin ba",
+      "failedHint": "stream.place bai amsa ba. Sake gwadawa nan ba da jimawa ba.",
+      "retry": "Sake gwadawa"
     },
-    "loading": "Ana buɗe gari…"
+    "loading": "Ana buɗe gari…",
+    "station": {
+      "title": "Ina za a je?",
+      "hint": "Zaɓi tasha ka tafi can.",
+      "downtown": "Tsakiyar gari",
+      "home": "Unguwarka",
+      "homeHint": "Kai tsaye zuwa ƙofarka",
+      "close": "Rufe",
+      "riding": "Tasha ta gaba: {{stop}}",
+      "downtownHint": "Fili, shaguna da gidan wasan kwaikwayo",
+      "oldTown": "Tsohon Gari",
+      "oldTownHint": "Gidaje a jere da Lambu",
+      "chinatown": "Unguwar Sinawa",
+      "waterfront": "Bakin ruwa",
+      "park": "Wurin shakatawa",
+      "here": "Kana nan",
+      "soonTag": "Nan gaba"
+    }
   },
   "atmochi": {
     "meet": "Meet {{name}}",

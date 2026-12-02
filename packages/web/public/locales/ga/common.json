@@ -185,7 +185,7 @@
     },
     "scenes": {
       "home": {
-        "chip": "Do bhaile · feiceann do chiorcal inmheánach ar líne tú",
+        "chip": "Do theach · príobháideach",
         "enter": "Tá tú sa bhaile. Ní thagann aon duine isteach mura ligeann tú isteach é."
       },
       "neighborhood": {
@@ -310,6 +310,21 @@
         "chip": "Scáileán 9 · cách",
         "chipFof": "Scáileán 9 · cairde cairde",
         "enter": "Scáileán 9. Is féidir le duine ar bith tú a fheiceáil anseo, agus is féidir leat labhairt nuair atá tú gar."
+      },
+      "greenhouse": {
+        "chip": "Teach gloine · gach duine",
+        "chipFof": "Teach gloine · cairde cairde",
+        "enter": "Teach gloine. Is féidir le duine ar bith tú a fheiceáil anseo, agus is féidir leat labhairt nuair atá tú gar."
+      },
+      "station": {
+        "chip": "Stáisiún Lár na Cathrach · gach duine",
+        "chipFof": "Stáisiún Lár na Cathrach · cairde cairde",
+        "enter": "Stáisiún Lár na Cathrach. Is féidir le duine ar bith tú a fheiceáil anseo, agus is féidir leat labhairt nuair atá tú gar."
+      },
+      "oldTown": {
+        "chip": "An Seanbhaile · gach duine",
+        "chipFof": "An Seanbhaile · cairde cairde",
+        "enter": "An Seanbhaile. Is féidir le duine ar bith tú a fheiceáil anseo, agus is féidir leat labhairt nuair atá tú gar."
       }
     },
     "doors": {
@@ -529,7 +544,7 @@
       "remove": "Bain",
       "done": "Déanta",
       "retry": "Bain triail eile as",
-      "hint": "Cliceáil chun cur, nó cliceáil ar phíosa chun é a bhogadh. Baineann deaschliceáil é. Eochracha: R chun casadh, E chun piocadh suas, Enter chun cur, Delete chun baint, [ ] chun píosaí a athrú.",
+      "hint": "Cliceáil chun cur. Cliceáil ar phíosa chun é a roghnú; tarraing é chun é a bhogadh. Eochracha: R casann, E tógann, Enter cuireann, Delete baineann, [ ] athraíonn píosa.",
       "hintCarrying": "Cliceáil an áit a dtéann sé (nó brúigh Enter). R chun é a chasadh, Delete chun é a bhaint, Escape chun é a chur ar ais.",
       "full": "Sin an méid píosaí is féidir le spás a choinneáil. Bain ceann chun ceann eile a chur.",
       "saving": "Á shábháil…",
@@ -570,7 +585,37 @@
         "barrel": "Bairille",
         "wildflowers": "Bláthanna fiáine",
         "wardrobe": "Vardrús",
-        "screen": "Scáileán sruthanna"
+        "screen": "Scáileán sruthanna",
+        "kitchenCounter": "Cuntar cistine",
+        "stove": "Sorn",
+        "fridge": "Cuisneoir",
+        "kitchenSink": "Doirteal cistine",
+        "kitchenIsland": "Oileán cistine",
+        "diningChair": "Cathaoir bhia",
+        "bathtub": "Folcadán",
+        "toilet": "Leithreas",
+        "bathSink": "Báisín níocháin",
+        "shower": "Cithfholcadh",
+        "washer": "Meaisín níocháin",
+        "tallBookcase": "Leabhragán ard",
+        "readingChair": "Cathaoir léitheoireachta",
+        "floorLamp": "Lampa urláir",
+        "fireplace": "Teallach",
+        "bigPlant": "Planda mór",
+        "diningTable": "Bord bia",
+        "wall": "Balla",
+        "door": "Doras",
+        "floorOak": "Urlár darach",
+        "floorParquet": "Parcaí",
+        "floorWalnut": "Urlár gallchnó",
+        "floorCherry": "Urlár silín",
+        "floorBoards": "Cláir dhorcha",
+        "floorGrey": "Cláir liatha",
+        "floorChecker": "Clár ficheall",
+        "floorBath": "Tíleanna seomra folctha",
+        "floorMosaic": "Tíleanna mósáice",
+        "floorMarble": "Marmar",
+        "floorStone": "Cloch"
       },
       "consent": {
         "title": "Sábháil do dhearthaí",
@@ -601,7 +646,22 @@
         "georgian": "Seoirseach",
         "villa": "Villa nua-aimseartha",
         "cottage": "Teachín"
-      }
+      },
+      "hintPaint": "Cliceáil agus tarraing chun péinteáil · deaschliceáil (nó Bain) chun baint",
+      "categories": {
+        "living": "Seomra suí",
+        "kitchen": "Cistin agus bia",
+        "bedroom": "Seomra leapa",
+        "bath": "Seomra folctha",
+        "plants": "Plandaí",
+        "storage": "Seilfeanna agus stóráil",
+        "outdoor": "Lasmuigh",
+        "floors": "Urláir",
+        "structure": "Ballaí agus doirse"
+      },
+      "search": "Cuardaigh píosaí",
+      "noResults": "Níl aon rud ag teacht leis sin.",
+      "selected": "Roghnaithe: {{name}}"
     },
     "sprite": {
       "borrowed": "Faoi láthair tá sprite réamhshocraithe ar iasacht ag do charachtar.",
@@ -713,7 +773,8 @@
       "past": "Sruthanna roimhe seo",
       "untitled": "Sruth gan teideal",
       "nothing": "Níl aon rud le taispeáint fós. Taispeántar sruthanna ó stream.place anseo.",
-      "credit": "Sruthanna ó stream.place"
+      "credit": "Sruthanna ó stream.place",
+      "privacy": "Tagann sruthanna agus a gcomhrá díreach ó stream.place, a fheiceann do sheoladh IP agus tú ag féachaint."
     },
     "theater": {
       "room": "Scáileán {{n}}",
@@ -763,9 +824,29 @@
       "freeDoor": "Saor",
       "freeHintYours": "Tá an cianrialtán agat: roghnaigh taifeadadh do gach duine anseo.",
       "freeHintTake": "Tóg an cianrialtán agus roghnaigh taifeadadh.",
-      "freeHintHeld": "Tá an cianrialtán ag {{name}} agus iad ag roghnú."
+      "freeHintHeld": "Tá an cianrialtán ag {{name}} agus iad ag roghnú.",
+      "failedTitle": "Níorbh fhéidir an sruth seo a lódáil",
+      "failedHint": "Níor fhreagair stream.place. Bain triail eile as i gceann tamaillín.",
+      "retry": "Bain triail eile as"
     },
-    "loading": "An baile á oscailt…"
+    "loading": "An baile á oscailt…",
+    "station": {
+      "title": "Cá háit?",
+      "hint": "Roghnaigh stad agus téigh ann.",
+      "downtown": "Lár na cathrach",
+      "home": "Do chomharsanacht",
+      "homeHint": "Díreach chuig do gheata",
+      "close": "Dún",
+      "riding": "An chéad stad eile: {{stop}}",
+      "downtownHint": "An chearnóg, na siopaí agus an amharclann",
+      "oldTown": "An Seanbhaile",
+      "oldTownHint": "Tithe sraithe agus an Faiche",
+      "chinatown": "Ceantar na Síne",
+      "waterfront": "Cois Cuain",
+      "park": "An Pháirc",
+      "here": "Tá tú anseo",
+      "soonTag": "Ag teacht go luath"
+    }
   },
   "atmochi": {
     "meet": "Buail le {{name}}",

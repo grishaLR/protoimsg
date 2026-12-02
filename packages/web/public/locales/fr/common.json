@@ -185,7 +185,7 @@
     },
     "scenes": {
       "home": {
-        "chip": "Ta maison · ton cercle intime te voit en ligne",
+        "chip": "Chez toi · privé",
         "enter": "Tu es chez toi. Personne n’entre sans ton accord."
       },
       "neighborhood": {
@@ -310,6 +310,21 @@
         "chip": "Salle 9 · tout le monde",
         "chipFof": "Salle 9 · amis d’amis",
         "enter": "Salle 9. Tout le monde peut te voir ici, et tu peux parler quand tu es proche."
+      },
+      "greenhouse": {
+        "chip": "Serre · tout le monde",
+        "chipFof": "Serre · amis d’amis",
+        "enter": "Serre. Tout le monde peut te voir ici, et tu peux parler quand tu es proche."
+      },
+      "station": {
+        "chip": "Gare du Centre · tout le monde",
+        "chipFof": "Gare du Centre · amis d’amis",
+        "enter": "Gare du Centre. Tout le monde peut te voir ici, et tu peux parler quand tu es proche."
+      },
+      "oldTown": {
+        "chip": "Vieille Ville · tout le monde",
+        "chipFof": "Vieille Ville · amis d’amis",
+        "enter": "Vieille Ville. Tout le monde peut te voir ici, et tu peux parler quand tu es proche."
       }
     },
     "doors": {
@@ -529,7 +544,7 @@
       "remove": "Retirer",
       "done": "Terminé",
       "retry": "Réessayer",
-      "hint": "Clique pour placer, ou clique sur un objet pour le déplacer. Le clic droit retire. Touches : R tourne, E prend, Entrée place, Suppr retire, [ ] change d’objet.",
+      "hint": "Clique pour poser. Clique sur un objet pour le sélectionner ; fais-le glisser pour le déplacer. Touches : R tourne, E soulève, Entrée pose, Suppr retire, [ ] change d'objet.",
       "hintCarrying": "Clique là où il va (ou appuie sur Entrée). R le tourne, Suppr le retire, Échap le remet en place.",
       "full": "Un espace ne peut pas contenir plus d’objets. Retires-en un pour en placer un autre.",
       "saving": "Enregistrement…",
@@ -570,7 +585,37 @@
         "barrel": "Tonneau",
         "wildflowers": "Fleurs sauvages",
         "wardrobe": "Penderie",
-        "screen": "Écran de streams"
+        "screen": "Écran de streams",
+        "kitchenCounter": "Plan de travail",
+        "stove": "Cuisinière",
+        "fridge": "Frigo",
+        "kitchenSink": "Évier",
+        "kitchenIsland": "Îlot de cuisine",
+        "diningChair": "Chaise de salle à manger",
+        "bathtub": "Baignoire",
+        "toilet": "Toilettes",
+        "bathSink": "Lavabo",
+        "shower": "Douche",
+        "washer": "Lave-linge",
+        "tallBookcase": "Grande bibliothèque",
+        "readingChair": "Fauteuil de lecture",
+        "floorLamp": "Lampadaire",
+        "fireplace": "Cheminée",
+        "bigPlant": "Grande plante",
+        "diningTable": "Table à manger",
+        "wall": "Mur",
+        "door": "Porte",
+        "floorOak": "Parquet chêne",
+        "floorParquet": "Parquet",
+        "floorWalnut": "Parquet noyer",
+        "floorCherry": "Parquet merisier",
+        "floorBoards": "Planches sombres",
+        "floorGrey": "Planches grises",
+        "floorChecker": "Damier",
+        "floorBath": "Carrelage de salle de bain",
+        "floorMosaic": "Mosaïque",
+        "floorMarble": "Marbre",
+        "floorStone": "Pierre"
       },
       "consent": {
         "title": "Enregistre tes aménagements",
@@ -601,7 +646,22 @@
         "georgian": "Géorgien",
         "villa": "Villa moderne",
         "cottage": "Cottage"
-      }
+      },
+      "hintPaint": "Clique et glisse pour peindre · clic droit (ou Retirer) pour enlever",
+      "categories": {
+        "living": "Salon",
+        "kitchen": "Cuisine et salle à manger",
+        "bedroom": "Chambre",
+        "bath": "Salle de bain",
+        "plants": "Plantes",
+        "storage": "Étagères et rangement",
+        "outdoor": "Extérieur",
+        "floors": "Sols",
+        "structure": "Murs et portes"
+      },
+      "search": "Rechercher des objets",
+      "noResults": "Rien ne correspond.",
+      "selected": "Sélectionné : {{name}}"
     },
     "sprite": {
       "borrowed": "Pour l'instant, tu empruntes un sprite par défaut pour ton personnage.",
@@ -713,7 +773,8 @@
       "past": "Streams passés",
       "untitled": "Stream sans titre",
       "nothing": "Rien à montrer pour l’instant. Les streams de stream.place s’affichent ici.",
-      "credit": "Streams de stream.place"
+      "credit": "Streams de stream.place",
+      "privacy": "Les streams et leur chat viennent directement de stream.place, qui voit ton adresse IP pendant que tu regardes."
     },
     "theater": {
       "room": "Salle {{n}}",
@@ -763,9 +824,29 @@
       "freeDoor": "Salle libre",
       "freeHintYours": "Tu as la télécommande : choisis un replay pour tout le monde ici.",
       "freeHintTake": "Prends la télécommande et choisis un replay.",
-      "freeHintHeld": "{{name}} a la télécommande et choisit quoi regarder."
+      "freeHintHeld": "{{name}} a la télécommande et choisit quoi regarder.",
+      "failedTitle": "Impossible de charger ce stream",
+      "failedHint": "stream.place n’a pas répondu. Réessaie dans un instant.",
+      "retry": "Réessayer"
     },
-    "loading": "Ouverture de la ville…"
+    "loading": "Ouverture de la ville…",
+    "station": {
+      "title": "Où aller ?",
+      "hint": "Choisis un arrêt et vas-y.",
+      "downtown": "Centre-ville",
+      "home": "Ton quartier",
+      "homeHint": "Directement à ton portail",
+      "close": "Fermer",
+      "riding": "Prochain arrêt : {{stop}}",
+      "downtownHint": "La place, les boutiques et le théâtre",
+      "oldTown": "Vieille Ville",
+      "oldTownHint": "Maisons de ville et le Square",
+      "chinatown": "Quartier chinois",
+      "waterfront": "Front de mer",
+      "park": "Le Parc",
+      "here": "Tu es ici",
+      "soonTag": "Bientôt"
+    }
   },
   "atmochi": {
     "meet": "Rencontrer {{name}}",

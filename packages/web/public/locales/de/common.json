@@ -185,7 +185,7 @@
     },
     "scenes": {
       "home": {
-        "chip": "Dein Zuhause · dein engster Kreis sieht dich online",
+        "chip": "Dein Zuhause · privat",
         "enter": "Du bist zuhause. Niemand kommt rein, wenn du es nicht willst."
       },
       "neighborhood": {
@@ -310,6 +310,21 @@
         "chip": "Saal 9 · alle",
         "chipFof": "Saal 9 · Freunde von Freunden",
         "enter": "Saal 9. Hier können dich alle sehen, und du kannst reden, wenn ihr nah beieinander seid."
+      },
+      "greenhouse": {
+        "chip": "Gewächshaus · alle",
+        "chipFof": "Gewächshaus · Freunde von Freunden",
+        "enter": "Gewächshaus. Hier können dich alle sehen, und du kannst reden, wenn ihr nah beieinander seid."
+      },
+      "station": {
+        "chip": "Hauptbahnhof Innenstadt · alle",
+        "chipFof": "Hauptbahnhof Innenstadt · Freunde von Freunden",
+        "enter": "Hauptbahnhof Innenstadt. Hier kann dich jeder sehen, und du kannst reden, wenn du nah dran bist."
+      },
+      "oldTown": {
+        "chip": "Altstadt · alle",
+        "chipFof": "Altstadt · Freunde von Freunden",
+        "enter": "Altstadt. Hier kann dich jeder sehen, und du kannst reden, wenn du nah dran bist."
       }
     },
     "doors": {
@@ -529,7 +544,7 @@
       "remove": "Entfernen",
       "done": "Fertig",
       "retry": "Erneut versuchen",
-      "hint": "Klick zum Platzieren oder klick auf ein Teil, um es zu verschieben. Rechtsklick entfernt. Tasten: R dreht, E hebt auf, Enter platziert, Entf entfernt, [ ] wechselt Teile.",
+      "hint": "Klicken zum Platzieren. Ein Teil anklicken, um es auszuwählen; ziehen, um es zu verschieben. Tasten: R dreht, E hebt auf, Enter platziert, Entf entfernt, [ ] wechselt das Teil.",
       "hintCarrying": "Klick dahin, wo es hin soll (oder drück Enter). R dreht es, Entf entfernt es, Esc stellt es zurück.",
       "full": "Mehr Teile passen nicht in einen Raum. Entferne eins, um ein anderes zu platzieren.",
       "saving": "Wird gespeichert…",
@@ -570,7 +585,37 @@
         "barrel": "Fass",
         "wildflowers": "Wildblumen",
         "wardrobe": "Kleiderschrank",
-        "screen": "Stream-Leinwand"
+        "screen": "Stream-Leinwand",
+        "kitchenCounter": "Küchenzeile",
+        "stove": "Herd",
+        "fridge": "Kühlschrank",
+        "kitchenSink": "Spüle",
+        "kitchenIsland": "Kücheninsel",
+        "diningChair": "Esszimmerstuhl",
+        "bathtub": "Badewanne",
+        "toilet": "Toilette",
+        "bathSink": "Waschbecken",
+        "shower": "Dusche",
+        "washer": "Waschmaschine",
+        "tallBookcase": "Hohes Bücherregal",
+        "readingChair": "Lesesessel",
+        "floorLamp": "Stehlampe",
+        "fireplace": "Kamin",
+        "bigPlant": "Große Pflanze",
+        "diningTable": "Esstisch",
+        "wall": "Wand",
+        "door": "Tür",
+        "floorOak": "Eichenboden",
+        "floorParquet": "Parkett",
+        "floorWalnut": "Nussbaumboden",
+        "floorCherry": "Kirschholzboden",
+        "floorBoards": "Dunkle Dielen",
+        "floorGrey": "Graue Dielen",
+        "floorChecker": "Schachbrett",
+        "floorBath": "Badfliesen",
+        "floorMosaic": "Mosaikfliesen",
+        "floorMarble": "Marmor",
+        "floorStone": "Stein"
       },
       "consent": {
         "title": "Speichere deine Designs",
@@ -601,7 +646,22 @@
         "georgian": "Georgianisch",
         "villa": "Moderne Villa",
         "cottage": "Landhaus"
-      }
+      },
+      "hintPaint": "Klicken und ziehen zum Malen · Rechtsklick (oder Entfernen) zum Wegnehmen",
+      "categories": {
+        "living": "Wohnzimmer",
+        "kitchen": "Küche & Essen",
+        "bedroom": "Schlafzimmer",
+        "bath": "Bad",
+        "plants": "Pflanzen",
+        "storage": "Regale & Stauraum",
+        "outdoor": "Draußen",
+        "floors": "Böden",
+        "structure": "Wände & Türen"
+      },
+      "search": "Teile suchen",
+      "noResults": "Nichts gefunden.",
+      "selected": "Ausgewählt: {{name}}"
     },
     "sprite": {
       "borrowed": "Gerade leihst du dir ein Standard-Sprite für deine Figur.",
@@ -713,7 +773,8 @@
       "past": "Frühere Streams",
       "untitled": "Stream ohne Titel",
       "nothing": "Noch nichts zu sehen. Streams von stream.place erscheinen hier.",
-      "credit": "Streams von stream.place"
+      "credit": "Streams von stream.place",
+      "privacy": "Streams und ihr Chat kommen direkt von stream.place, das beim Zuschauen deine IP-Adresse sieht."
     },
     "theater": {
       "room": "Saal {{n}}",
@@ -763,9 +824,29 @@
       "freeDoor": "Saal frei",
       "freeHintYours": "Du hast die Fernbedienung: wähle ein VOD für alle hier.",
       "freeHintTake": "Nimm die Fernbedienung und wähle ein VOD.",
-      "freeHintHeld": "{{name}} hat die Fernbedienung und wählt aus."
+      "freeHintHeld": "{{name}} hat die Fernbedienung und wählt aus.",
+      "failedTitle": "Dieser Stream ließ sich nicht laden",
+      "failedHint": "stream.place hat nicht geantwortet. Versuch es gleich noch mal.",
+      "retry": "Erneut versuchen"
     },
-    "loading": "Stadt wird geöffnet…"
+    "loading": "Stadt wird geöffnet…",
+    "station": {
+      "title": "Wohin?",
+      "hint": "Wähle eine Haltestelle und fahr hin.",
+      "downtown": "Innenstadt",
+      "home": "Deine Nachbarschaft",
+      "homeHint": "Direkt zu deinem Tor",
+      "close": "Schließen",
+      "riding": "Nächster Halt: {{stop}}",
+      "downtownHint": "Der Platz, die Läden und das Theater",
+      "oldTown": "Altstadt",
+      "oldTownHint": "Stadthäuser und der Park am Platz",
+      "chinatown": "Chinatown",
+      "waterfront": "Uferpromenade",
+      "park": "Der Park",
+      "here": "Du bist hier",
+      "soonTag": "Bald"
+    }
   },
   "atmochi": {
     "meet": "{{name}} kennenlernen",

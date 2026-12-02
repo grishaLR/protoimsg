@@ -59,6 +59,9 @@ export function interiorBlocks(kind: PlannedRoom): Set<string> {
  * its furniture. Frames — where live pictures go (the theater's streams)
  * — are dark panels the engine fills.
  */
+/** A standing piece's label: this, then its id in the room's plan. */
+export const PIECE_LABEL = 'piece:';
+
 export function buildSckrInterior(
   art: SckrArt,
   kind: PlannedRoom,
@@ -112,6 +115,8 @@ export function buildSckrInterior(
     const s = art.object(p.obj);
     s.position.set((p.at[0] + p.foot[0] / 2) * T, (p.at[1] + p.foot[1]) * T);
     s.zIndex = rowZ(p.at[1] + p.foot[1] - 1);
+    // Named by its plan id, so the engine can find it (the station's train cars).
+    s.label = `${PIECE_LABEL}${p.id}`;
     out.push(s);
   }
   for (const f of plan.frames) {

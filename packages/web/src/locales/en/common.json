@@ -358,7 +358,7 @@
     },
     "scenes": {
       "home": {
-        "chip": "Your home · inner circle sees you online",
+        "chip": "Your home · private",
         "enter": "You're home. Nobody comes in unless you let them."
       },
       "neighborhood": {
@@ -483,6 +483,21 @@
         "chip": "Screen 9 · everyone",
         "chipFof": "Screen 9 · friends of friends",
         "enter": "Screen 9. Anyone can see you here, and you can talk when you're close."
+      },
+      "greenhouse": {
+        "chip": "Greenhouse · everyone",
+        "chipFof": "Greenhouse · friends of friends",
+        "enter": "Greenhouse. Anyone can see you here, and you can talk when you're close."
+      },
+      "station": {
+        "chip": "Downtown Station · everyone",
+        "chipFof": "Downtown Station · friends of friends",
+        "enter": "Downtown Station. Anyone can see you here, and you can talk when you're close."
+      },
+      "oldTown": {
+        "chip": "Old Town · everyone",
+        "chipFof": "Old Town · friends of friends",
+        "enter": "Old Town. Anyone can see you here, and you can talk when you're close."
       }
     },
     "doors": {
@@ -702,7 +717,7 @@
       "remove": "Remove",
       "done": "Done",
       "retry": "Try again",
-      "hint": "Click to place, or click a piece to move it. Right-click removes. Keys: R turns, E picks up, Enter places, Delete removes, [ ] switches pieces.",
+      "hint": "Click to place. Click a piece to select it; drag it to move it. Keys: R turns, E moves, Enter places, Delete removes, [ ] switches pieces.",
       "hintCarrying": "Click where it goes (or press Enter). R turns it, Delete removes it, Escape puts it back.",
       "full": "That's as many pieces as a space can hold. Remove one to place another.",
       "saving": "Saving…",
@@ -743,7 +758,37 @@
         "barrel": "Barrel",
         "wildflowers": "Wildflowers",
         "wardrobe": "Wardrobe",
-        "screen": "Stream screen"
+        "screen": "Stream screen",
+        "kitchenCounter": "Kitchen counter",
+        "stove": "Stove",
+        "fridge": "Fridge",
+        "kitchenSink": "Kitchen sink",
+        "kitchenIsland": "Kitchen island",
+        "diningChair": "Dining chair",
+        "bathtub": "Bathtub",
+        "toilet": "Toilet",
+        "bathSink": "Bathroom sink",
+        "shower": "Shower",
+        "washer": "Washing machine",
+        "tallBookcase": "Tall bookcase",
+        "readingChair": "Reading chair",
+        "floorLamp": "Floor lamp",
+        "fireplace": "Fireplace",
+        "bigPlant": "Big plant",
+        "diningTable": "Dining table",
+        "wall": "Wall",
+        "door": "Door",
+        "floorOak": "Oak floor",
+        "floorParquet": "Parquet",
+        "floorWalnut": "Walnut floor",
+        "floorCherry": "Cherry floor",
+        "floorBoards": "Dark boards",
+        "floorGrey": "Grey boards",
+        "floorChecker": "Checkerboard",
+        "floorBath": "Bathroom tiles",
+        "floorMosaic": "Mosaic tiles",
+        "floorMarble": "Marble",
+        "floorStone": "Stone floor"
       },
       "consent": {
         "title": "Save your designs",
@@ -774,7 +819,22 @@
         "georgian": "Georgian",
         "villa": "Modern villa",
         "cottage": "Cottage"
-      }
+      },
+      "hintPaint": "Click and drag to paint · right-click (or Remove) to take away",
+      "categories": {
+        "living": "Living room",
+        "kitchen": "Kitchen & dining",
+        "bedroom": "Bedroom",
+        "bath": "Bathroom",
+        "plants": "Plants",
+        "storage": "Shelves & storage",
+        "outdoor": "Outdoors",
+        "floors": "Floors",
+        "structure": "Walls & doors"
+      },
+      "search": "Search pieces",
+      "noResults": "Nothing matches that.",
+      "selected": "Selected: {{name}}"
     },
     "sprite": {
       "borrowed": "Right now you're borrowing a default sprite for your character.",
@@ -886,7 +946,8 @@
       "past": "Past streams",
       "untitled": "Untitled stream",
       "nothing": "Nothing to show yet. Streams from stream.place appear here.",
-      "credit": "Streams from stream.place"
+      "credit": "Streams from stream.place",
+      "privacy": "Streams and their chat come straight from stream.place, which sees your IP address while you watch."
     },
     "theater": {
       "room": "Screen {{n}}",
@@ -936,9 +997,29 @@
       "freeDoor": "Free screen",
       "freeHintYours": "You have the remote: choose a VOD to play for everyone here.",
       "freeHintTake": "Take the remote and choose a VOD to play.",
-      "freeHintHeld": "{{name}} has the remote and is choosing what to play."
+      "freeHintHeld": "{{name}} has the remote and is choosing what to play.",
+      "failedTitle": "Couldn't load this stream",
+      "failedHint": "stream.place didn't answer. Try again in a moment.",
+      "retry": "Try again"
     },
-    "loading": "Opening town…"
+    "loading": "Opening town…",
+    "station": {
+      "title": "Where to?",
+      "hint": "Pick a stop and ride there.",
+      "downtown": "Downtown",
+      "home": "Your neighborhood",
+      "homeHint": "Straight to your gate",
+      "close": "Close",
+      "riding": "Next stop: {{stop}}",
+      "downtownHint": "The square, the shops and the theater",
+      "oldTown": "Old Town",
+      "oldTownHint": "Townhouses and the Green",
+      "chinatown": "Chinatown",
+      "waterfront": "Waterfront",
+      "park": "The Park",
+      "here": "You are here",
+      "soonTag": "Coming soon"
+    }
   },
   "atmochi": {
     "meet": "Meet {{name}}",

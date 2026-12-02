@@ -1,7 +1,20 @@
 import { Container, Graphics, Sprite } from 'pixi.js';
-import { TOWN_BUILDING_IDS, TOWN_SQUARE_LAYOUT, TOWN_TILE } from '@protoimsg/shared';
+import {
+  TOWN_BUILDING_IDS,
+  TOWN_SQUARE_LAYOUT,
+  TOWN_STATION_STAIRS,
+  TOWN_TILE,
+} from '@protoimsg/shared';
 import type { TownBuildingId, TownRect } from '@protoimsg/shared';
-import { GREENHOUSE, SQUARE_PROPS, type PropArt } from './city';
+import {
+  GREENHOUSE,
+  SQUARE_PROPS,
+  LOT_LAMPS,
+  STATION_FORECOURT,
+  STATION_MAP,
+  STATION_SIGN,
+  type PropArt,
+} from './city';
 import { gateSlotAt } from './map';
 import type { SckrArt, SckrKit, SckrObject, SckrKitStamp } from './sckr';
 
@@ -44,6 +57,7 @@ function onWalk(x: number, y: number): boolean {
   const bottom = S.streets[1].y;
   if (y > top && y < bottom && S.avenues.some((a) => x === a.x - 1 || x === a.x + a.w)) return true;
   if (S.paths.some((p) => inRect(p, x, y))) return true;
+  if (inRect(STATION_FORECOURT, x, y)) return true;
   if (y > S.fenceY && y <= S.fenceY + 2 && x >= GATE_FIRST && x <= GATE_LAST) return true;
   // In front of the buildings beside the plaza (the lot and garden begin below).
   const [west, east] = S.avenues;
@@ -133,10 +147,8 @@ export const SQUARE_FACADES: Record<TownBuildingId, Facade> = {
     wall: 'cream',
     ground: ['sq.unit.0.10', 'sq.unit.0.6', 'sq.civic', 'sq.unit.0.6', 'sq.unit.0.10'],
     rooftop: [
-      ['sq.tank', 1],
-      ['sq.ac', 3],
-      ['sq.ac', 6],
-      ['sq.dish', 8],
+      ['sq.ac', 1],
+      ['sq.ac', 8],
     ],
   },
   arcade: {
@@ -145,7 +157,7 @@ export const SQUARE_FACADES: Record<TownBuildingId, Facade> = {
     ground: ['sq.unit.0.10', 'sq.unit.2.6', 'sq.unit.0.10'],
     rooftop: [
       ['sq.ac2', 1],
-      ['sq.dish', 4],
+      ['sq.ac', 4],
     ],
   },
   theater: {
@@ -162,7 +174,7 @@ export const SQUARE_FACADES: Record<TownBuildingId, Facade> = {
     roofRows: 1,
     wall: 'peach',
     ground: ['sq.unit.6.8', 'sq.unit.2.8'],
-    rooftop: [['sq.ac2', 2]],
+    rooftop: [['sq.ac', 2]],
   },
   gallery: {
     roofRows: 2,
@@ -200,9 +212,14 @@ export const SQUARE_FACADES: Record<TownBuildingId, Facade> = {
   },
 };
 
-/** Rows of roof above each building's front (its name board stands on the edge). */
+/**
+ * How far down each building's rect its roof's front edge is, in rows: the
+ * roof starts a little way down its first row (it meets the walls' cornice),
+ * so the edge is that much below its last roof row. The name board stands
+ * right on it, along the top of the front.
+ */
 export const SCKR_ROOF_ROWS: Record<TownBuildingId, number> = Object.fromEntries(
-  TOWN_BUILDING_IDS.map((id) => [id, SQUARE_FACADES[id].roofRows]),
+  TOWN_BUILDING_IDS.map((id) => [id, SQUARE_FACADES[id].roofRows + WALL_TOP / 48]),
 ) as Record<TownBuildingId, number>;
 
 export function unitWidth(u: Unit): number {
@@ -247,15 +264,24 @@ function buildFacade(art: SckrArt, id: TownBuildingId): Container {
       c += unitWidth(u);
     }
   }
+  // What stands on the roof, near its front edge. Anything taller than the
+  // roof is deep (a dish on a one-row roof) would stick out past its back,
+  // so it isn't put up there.
+  const roofTop = (WALL_TOP / 48) * T;
+  const roofFront = (f.roofRows + WALL_TOP / 48) * T - 3;
   for (const [obj, c] of f.rooftop ?? []) {
+    if (art.objectHeight(obj) > roofFront - roofTop) continue;
     const s = art.object(obj);
-    s.position.set((c + 0.5) * T, f.roofRows * T - 2);
+    s.position.set((c + 0.5) * T, roofFront);
     node.addChild(s);
   }
   node.position.set(r.x * T, r.y * T);
   node.zIndex = rowZ(r.y + r.h - 1);
   return node;
 }
+
+/** What you glimpse through the greenhouse's glass: the leafy, shady inside. */
+const GREENHOUSE_INSIDE = 0x6f9a7e;
 
 /** The greenhouse: a glass gable over three bays of panes, the doors in the middle. */
 function buildGreenhouse(art: SckrArt): Container {
@@ -268,14 +294,64 @@ function buildGreenhouse(art: SckrArt): Container {
     ['sq.gh.right', 144, 96],
     ['sq.gh.door', 48, 109],
   ];
+  // Behind the glass (it's partly see-through): the inside, in its outline —
+  // the gable, then the walls down to the ground — so the panes show a
+  // glimpse of green inside, not the lawn behind, and nothing between them.
+  const k = T / 48;
+  const inside = new Graphics()
+    .poly([95 * k, 1 * k, 189 * k, 43 * k, 189 * k, 240 * k, 2 * k, 240 * k, 2 * k, 43 * k])
+    .fill(GREENHOUSE_INSIDE);
+  node.addChild(inside);
   for (const [kit, x, y] of parts) {
     const s = art.kit(kit);
-    s.position.set((x * T) / 48, (y * T) / 48);
+    s.position.set(x * k, y * k);
     node.addChild(s);
   }
   node.position.set(g.x * T, (g.y + g.h - 5) * T);
   node.zIndex = rowZ(g.y + g.h - 1);
   return node;
+}
+
+/** How far (world px) a building's shadow falls to its right, and how dark it is. */
+const SHADOW_REACH = 14;
+const SHADOW_ALPHA = 0.22;
+
+/**
+ * Each building's shadow on the ground down its right side, the light
+ * coming from the top left: it gives the flat fronts some depth.
+ */
+function buildingShadows(): Graphics {
+  const g = new Graphics();
+  // A building's roof starts a row below its tiles' top (the greenhouse's gable rises to it).
+  const rects = [
+    ...TOWN_BUILDING_IDS.map((id) => ({ ...S.buildings[id], drop: 1 })),
+    { ...GREENHOUSE, drop: 0 },
+  ];
+  for (const r of rects) {
+    const x = (r.x + r.w) * T;
+    const top = (r.y + r.drop) * T + SHADOW_REACH;
+    const bottom = (r.y + r.h) * T;
+    g.poly([x, top - SHADOW_REACH, x + SHADOW_REACH, top, x + SHADOW_REACH, bottom, x, bottom]);
+  }
+  g.fill({ color: 0x000000, alpha: SHADOW_ALPHA });
+  g.zIndex = GROUND_Z + 1;
+  return g;
+}
+
+/**
+ * Downtown Station's way in: stairs down into the ground (you walk onto
+ * the top step to go down), its sign beside them and the network map.
+ */
+function buildStationEntrance(art: SckrArt): Container[] {
+  const st = TOWN_STATION_STAIRS;
+  const stairs = art.object('sq.metroStairs');
+  stairs.anchor.set(0.5, 0);
+  stairs.position.set((st.x + st.w / 2) * T, st.y * T);
+  // In the ground: everyone walks over it (or down it).
+  stairs.zIndex = GROUND_Z + 1;
+  const sign = stand(art, 'sq.metroSign', STATION_SIGN);
+  const map = stand(art, 'sq.metroMap', STATION_MAP);
+  return [stairs, sign, map];
 }
 
 // ── Props, scenery ──────────────────────────────────────────────────────
@@ -332,8 +408,10 @@ export function buildSckrSquare(
   ground.zIndex = GROUND_Z;
   const out: Container[] = [ground, lotBays()];
 
+  out.push(buildingShadows());
   for (const id of TOWN_BUILDING_IDS) out.push(buildFacade(art, id));
   out.push(buildGreenhouse(art));
+  out.push(...buildStationEntrance(art));
   for (const p of SQUARE_PROPS) {
     const s = stand(art, PROP_SCKR[p.art], p);
     if (p.flip) s.scale.x = -s.scale.x;
@@ -342,6 +420,7 @@ export function buildSckrSquare(
   out.push(stand(art, 'sq.fountain', S.fountain));
   for (const b of S.benches) out.push(stand(art, 'sq.benchWood', b));
   for (const [x, y] of LAMPS) out.push(stand(art, 'sq.lamp', { x, y, w: 1, h: 1 }));
+  for (const r of LOT_LAMPS) out.push(stand(art, 'sq.lamp', r));
   if (hasSignpost) out.push(stand(art, 'sq.signpost', { ...S.signpost, w: 1, h: 1 }));
 
   // The fence along the top, closed gates fenced over.

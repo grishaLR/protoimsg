@@ -23,7 +23,10 @@ describe('SCKR art', () => {
   });
 
   it('puts wall faces together from their 4×4 quarters', () => {
-    expect(wallQuarter(0, 0, true, true)).toEqual([2, 2]);
+    // Along the wall, each tile repeats the block's left cell (a whole panel).
+    expect(wallQuarter(0, 0, true, true)).toEqual([0, 2]);
+    expect(wallQuarter(1, 0, true, true)).toEqual([1, 2]);
+    // The ends keep their caps.
     expect(wallQuarter(0, 0, false, false)).toEqual([0, 0]);
     expect(wallQuarter(1, 1, false, false)).toEqual([3, 3]);
   });

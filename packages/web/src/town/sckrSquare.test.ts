@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { TOWN_ARCADE_DOOR, TOWN_BUILDING_IDS, TOWN_SQUARE_LAYOUT as S } from '@protoimsg/shared';
+import {
+  TOWN_ARCADE_DOOR,
+  TOWN_BUILDING_IDS,
+  TOWN_SQUARE_LAYOUT as S,
+  TOWN_TILE,
+} from '@protoimsg/shared';
+import { SCKR_SCALE } from './sckr';
 import { SCKR_KIT, SCKR_OBJECTS } from './sckrAtlas';
 import { SQUARE_FACADES, markings, unitWidth } from './sckrSquare';
 
@@ -19,6 +25,8 @@ describe('the square in the SCKR art', () => {
     for (const [obj, col] of f.rooftop ?? []) {
       expect(SCKR_OBJECTS[obj]).toBeDefined();
       expect(col).toBeLessThan(r.w);
+      // Fits on the roof (taller ones would stick out past its back, so they're left off).
+      expect(SCKR_OBJECTS[obj][3] * SCKR_SCALE).toBeLessThanOrEqual(f.roofRows * TOWN_TILE - 3);
     }
   });
 

@@ -183,7 +183,7 @@
     },
     "scenes": {
       "home": {
-        "chip": "Nyumbani kwako · watu wa karibu wanakuona mtandaoni",
+        "chip": "Nyumbani kwako · faragha",
         "enter": "Uko nyumbani. Hakuna anayeingia usipomruhusu."
       },
       "neighborhood": {
@@ -308,6 +308,21 @@
         "chip": "Ukumbi 9 · kila mtu",
         "chipFof": "Ukumbi 9 · marafiki wa marafiki",
         "enter": "Ukumbi 9. Mtu yeyote anaweza kukuona hapa, na unaweza kuongea ukiwa karibu."
+      },
+      "greenhouse": {
+        "chip": "Kitalu nyumba · kila mtu",
+        "chipFof": "Kitalu nyumba · marafiki wa marafiki",
+        "enter": "Kitalu nyumba. Mtu yeyote anaweza kukuona hapa, na unaweza kuongea ukiwa karibu."
+      },
+      "station": {
+        "chip": "Kituo cha Mjini · kila mtu",
+        "chipFof": "Kituo cha Mjini · marafiki wa marafiki",
+        "enter": "Kituo cha Mjini. Mtu yeyote anaweza kukuona hapa, na unaweza kuongea ukiwa karibu."
+      },
+      "oldTown": {
+        "chip": "Mji wa Kale · kila mtu",
+        "chipFof": "Mji wa Kale · marafiki wa marafiki",
+        "enter": "Mji wa Kale. Mtu yeyote anaweza kukuona hapa, na unaweza kuongea ukiwa karibu."
       }
     },
     "doors": {
@@ -527,7 +542,7 @@
       "remove": "Ondoa",
       "done": "Tayari",
       "retry": "Jaribu tena",
-      "hint": "Bofya kuweka, au bofya kitu kukihamisha. Kubofya kulia kunaondoa. Vitufe: R kuzungusha, E kunyanyua, Enter kuweka, Delete kuondoa, [ ] kubadilisha vitu.",
+      "hint": "Bofya kuweka. Bofya kitu kukichagua; kiburute kukihamisha. Vitufe: R kuzungusha, E kuinua, Enter kuweka, Delete kuondoa, [ ] kubadilisha kitu.",
       "hintCarrying": "Bofya mahali kinapokwenda (au bonyeza Enter). R kukizungusha, Delete kukiondoa, Escape kukirudisha.",
       "full": "Hivyo ndivyo vitu vingi zaidi ambavyo nafasi inaweza kubeba. Ondoa kimoja ili uweke kingine.",
       "saving": "Inahifadhi…",
@@ -568,7 +583,37 @@
         "barrel": "Pipa",
         "wildflowers": "Maua ya porini",
         "wardrobe": "Kabati la nguo",
-        "screen": "Skrini ya matangazo"
+        "screen": "Skrini ya matangazo",
+        "kitchenCounter": "Kaunta ya jikoni",
+        "stove": "Jiko la kupikia",
+        "fridge": "Friji",
+        "kitchenSink": "Sinki ya jikoni",
+        "kitchenIsland": "Kisiwa cha jikoni",
+        "diningChair": "Kiti cha kulia",
+        "bathtub": "Beseni la kuogea",
+        "toilet": "Choo",
+        "bathSink": "Sinki ya bafu",
+        "shower": "Bafu la mvua",
+        "washer": "Mashine ya kufulia",
+        "tallBookcase": "Kabati refu la vitabu",
+        "readingChair": "Kiti cha kusomea",
+        "floorLamp": "Taa ya sakafuni",
+        "fireplace": "Meko",
+        "bigPlant": "Mmea mkubwa",
+        "diningTable": "Meza ya chakula",
+        "wall": "Ukuta",
+        "door": "Mlango",
+        "floorOak": "Sakafu ya mwaloni",
+        "floorParquet": "Pakee",
+        "floorWalnut": "Sakafu ya mozi",
+        "floorCherry": "Sakafu ya cheri",
+        "floorBoards": "Mbao nyeusi",
+        "floorGrey": "Mbao za kijivu",
+        "floorChecker": "Mraba ya bao",
+        "floorBath": "Vigae vya bafu",
+        "floorMosaic": "Vigae vya mozaiki",
+        "floorMarble": "Marumaru",
+        "floorStone": "Jiwe"
       },
       "consent": {
         "title": "Hifadhi mipangilio yako",
@@ -599,7 +644,22 @@
         "georgian": "Kijojia",
         "villa": "Villa ya kisasa",
         "cottage": "Kibanda cha shamba"
-      }
+      },
+      "hintPaint": "Bofya na uburute kupaka · bofya kulia (au Ondoa) kuondoa",
+      "categories": {
+        "living": "Sebule",
+        "kitchen": "Jiko na chakula",
+        "bedroom": "Chumba cha kulala",
+        "bath": "Bafu",
+        "plants": "Mimea",
+        "storage": "Rafu na hifadhi",
+        "outdoor": "Nje",
+        "floors": "Sakafu",
+        "structure": "Kuta na milango"
+      },
+      "search": "Tafuta vitu",
+      "noResults": "Hakuna kinacholingana.",
+      "selected": "Kimechaguliwa: {{name}}"
     },
     "sprite": {
       "borrowed": "Kwa sasa unaazima sprite ya kawaida kwa mhusika wako.",
@@ -711,7 +771,8 @@
       "past": "Matangazo yaliyopita",
       "untitled": "Tangazo lisilo na jina",
       "nothing": "Hakuna cha kuonyesha bado. Matangazo ya stream.place yanaonekana hapa.",
-      "credit": "Matangazo kutoka stream.place"
+      "credit": "Matangazo kutoka stream.place",
+      "privacy": "Matangazo na gumzo lake yanatoka moja kwa moja stream.place, inayoona anwani yako ya IP unapotazama."
     },
     "theater": {
       "room": "Skrini {{n}}",
@@ -761,9 +822,29 @@
       "freeDoor": "Iko wazi",
       "freeHintYours": "Una rimoti: chagua rekodi kwa kila mtu hapa.",
       "freeHintTake": "Chukua rimoti na uchague rekodi.",
-      "freeHintHeld": "{{name}} ana rimoti na anachagua cha kucheza."
+      "freeHintHeld": "{{name}} ana rimoti na anachagua cha kucheza.",
+      "failedTitle": "Imeshindwa kupakia tangazo hili",
+      "failedHint": "stream.place haikujibu. Jaribu tena baada ya muda mfupi.",
+      "retry": "Jaribu tena"
     },
-    "loading": "Inafungua mji…"
+    "loading": "Inafungua mji…",
+    "station": {
+      "title": "Unaenda wapi?",
+      "hint": "Chagua kituo na uende huko.",
+      "downtown": "Mjini",
+      "home": "Mtaa wako",
+      "homeHint": "Moja kwa moja hadi lango lako",
+      "close": "Funga",
+      "riding": "Kituo kinachofuata: {{stop}}",
+      "downtownHint": "Uwanja, maduka na ukumbi wa maonyesho",
+      "oldTown": "Mji wa Kale",
+      "oldTownHint": "Nyumba za safu na Bustani",
+      "chinatown": "Mtaa wa Kichina",
+      "waterfront": "Ufukweni",
+      "park": "Bustani ya Umma",
+      "here": "Uko hapa",
+      "soonTag": "Inakuja hivi karibuni"
+    }
   },
   "atmochi": {
     "meet": "Meet {{name}}",

@@ -185,7 +185,7 @@
     },
     "scenes": {
       "home": {
-        "chip": "내 집 · 친한 친구에게 온라인 표시",
+        "chip": "내 집 · 비공개",
         "enter": "집에 있어요. 내가 들여보내지 않으면 아무도 못 들어와요."
       },
       "neighborhood": {
@@ -310,6 +310,21 @@
         "chip": "9관 · 모두",
         "chipFof": "9관 · 친구의 친구",
         "enter": "9관. 여기서는 누구나 나를 볼 수 있고, 가까이 있으면 대화할 수 있어요."
+      },
+      "greenhouse": {
+        "chip": "온실 · 모두",
+        "chipFof": "온실 · 친구의 친구",
+        "enter": "온실. 여기서는 누구나 나를 볼 수 있고, 가까이 있으면 대화할 수 있어요."
+      },
+      "station": {
+        "chip": "다운타운역 · 모두",
+        "chipFof": "다운타운역 · 친구의 친구",
+        "enter": "다운타운역. 여기서는 누구나 나를 볼 수 있고, 가까이 있으면 대화할 수 있어요."
+      },
+      "oldTown": {
+        "chip": "올드타운 · 모두",
+        "chipFof": "올드타운 · 친구의 친구",
+        "enter": "올드타운. 여기서는 누구나 나를 볼 수 있고, 가까이 있으면 대화할 수 있어요."
       }
     },
     "doors": {
@@ -529,7 +544,7 @@
       "remove": "치우기",
       "done": "완료",
       "retry": "다시 시도",
-      "hint": "클릭해서 놓거나, 아이템을 클릭해서 옮기세요. 우클릭하면 치워요. 키: R 돌리기, E 들기, Enter 놓기, Delete 치우기, [ ] 아이템 바꾸기.",
+      "hint": "클릭해서 놓기. 아이템을 클릭해 선택하고, 끌어서 옮기기. 키: R 회전, E 들기, Enter 놓기, Delete 치우기, [ ] 아이템 바꾸기.",
       "hintCarrying": "놓을 곳을 클릭하세요(또는 Enter). R 돌리기, Delete 치우기, Esc 제자리로.",
       "full": "한 공간에 놓을 수 있는 아이템은 여기까지예요. 다른 걸 놓으려면 하나를 치워 주세요.",
       "saving": "저장하는 중…",
@@ -570,7 +585,37 @@
         "barrel": "통",
         "wildflowers": "들꽃",
         "wardrobe": "옷장",
-        "screen": "스트림 스크린"
+        "screen": "스트림 스크린",
+        "kitchenCounter": "주방 조리대",
+        "stove": "가스레인지",
+        "fridge": "냉장고",
+        "kitchenSink": "주방 싱크대",
+        "kitchenIsland": "아일랜드 식탁",
+        "diningChair": "식탁 의자",
+        "bathtub": "욕조",
+        "toilet": "변기",
+        "bathSink": "세면대",
+        "shower": "샤워부스",
+        "washer": "세탁기",
+        "tallBookcase": "높은 책장",
+        "readingChair": "독서 의자",
+        "floorLamp": "스탠드 조명",
+        "fireplace": "벽난로",
+        "bigPlant": "큰 화분",
+        "diningTable": "식탁",
+        "wall": "벽",
+        "door": "문",
+        "floorOak": "오크 바닥",
+        "floorParquet": "쪽모이 바닥",
+        "floorWalnut": "월넛 바닥",
+        "floorCherry": "체리 바닥",
+        "floorBoards": "어두운 마루",
+        "floorGrey": "회색 마루",
+        "floorChecker": "체크무늬",
+        "floorBath": "욕실 타일",
+        "floorMosaic": "모자이크 타일",
+        "floorMarble": "대리석",
+        "floorStone": "돌"
       },
       "consent": {
         "title": "디자인 저장하기",
@@ -601,7 +646,22 @@
         "georgian": "조지안",
         "villa": "모던 빌라",
         "cottage": "코티지"
-      }
+      },
+      "hintPaint": "클릭하고 끌어서 칠하기 · 오른쪽 클릭(또는 치우기)으로 치우기",
+      "categories": {
+        "living": "거실",
+        "kitchen": "주방과 식당",
+        "bedroom": "침실",
+        "bath": "욕실",
+        "plants": "식물",
+        "storage": "선반과 수납",
+        "outdoor": "야외",
+        "floors": "바닥",
+        "structure": "벽과 문"
+      },
+      "search": "아이템 검색",
+      "noResults": "일치하는 것이 없어요.",
+      "selected": "선택됨: {{name}}"
     },
     "sprite": {
       "borrowed": "지금은 캐릭터에 기본 스프라이트를 빌려 쓰고 있어요.",
@@ -713,7 +773,8 @@
       "past": "지난 스트림",
       "untitled": "제목 없는 스트림",
       "nothing": "아직 보여 줄 게 없어요. stream.place 스트림이 여기 나와요.",
-      "credit": "stream.place 스트림"
+      "credit": "stream.place 스트림",
+      "privacy": "스트림과 채팅은 stream.place에서 바로 오며, 시청하는 동안 stream.place가 IP 주소를 볼 수 있어요."
     },
     "theater": {
       "room": "{{n}}관",
@@ -763,9 +824,29 @@
       "freeDoor": "비어 있음",
       "freeHintYours": "리모컨은 내가 가지고 있어요: 여기 있는 모두를 위해 다시보기를 골라 보세요.",
       "freeHintTake": "리모컨을 가져와 다시보기를 골라 보세요.",
-      "freeHintHeld": "{{name}}님이 리모컨을 들고 무엇을 볼지 고르고 있어요."
+      "freeHintHeld": "{{name}}님이 리모컨을 들고 무엇을 볼지 고르고 있어요.",
+      "failedTitle": "이 스트림을 불러오지 못했어요",
+      "failedHint": "stream.place가 응답하지 않았어요. 잠시 후 다시 시도해 주세요.",
+      "retry": "다시 시도"
     },
-    "loading": "타운을 여는 중…"
+    "loading": "타운을 여는 중…",
+    "station": {
+      "title": "어디로 갈까요?",
+      "hint": "정류장을 골라 타고 가세요.",
+      "downtown": "다운타운",
+      "home": "내 동네",
+      "homeHint": "내 대문 앞까지 바로",
+      "close": "닫기",
+      "riding": "다음 역: {{stop}}",
+      "downtownHint": "광장, 가게, 극장",
+      "oldTown": "올드타운",
+      "oldTownHint": "타운하우스와 그린 광장",
+      "chinatown": "차이나타운",
+      "waterfront": "워터프론트",
+      "park": "공원",
+      "here": "현재 위치",
+      "soonTag": "곧 열려요"
+    }
   },
   "atmochi": {
     "meet": "{{name}} 만나기",
