@@ -10,7 +10,7 @@
   flex-direction: column;
   color: var(--color-base-content);
   background: var(--color-base-100);
-  border: var(--cm-space-0.5) solid var(--color-base-300);
+  border: var(--cm-space-0-5) solid var(--color-base-300);
   border-radius: var(--cm-radius-md);
   box-shadow: var(--cm-raised);
 }
@@ -21,7 +21,7 @@
   justify-content: space-between;
   gap: var(--cm-space-3);
   padding: var(--cm-space-3) var(--cm-space-5);
-  border-block-end: var(--cm-space-0.5) solid var(--color-base-300);
+  border-block-end: var(--cm-space-0-5) solid var(--color-base-300);
 }
 
 .title {
@@ -35,7 +35,7 @@
   font-size: var(--cm-text-xs);
   color: var(--color-base-content);
   background: var(--cm-surface-button);
-  border: var(--cm-space-0.5) solid var(--color-base-300);
+  border: var(--cm-space-0-5) solid var(--color-base-300);
   border-radius: var(--cm-radius-sm);
   box-shadow: var(--cm-raised);
   cursor: pointer;
@@ -63,7 +63,7 @@
 }
 
 .badge {
-  padding: var(--cm-space-0.5) var(--cm-space-2);
+  padding: var(--cm-space-0-5) var(--cm-space-2);
   font-size: var(--cm-text-xs);
   font-weight: 700;
   color: var(--color-error-content);
@@ -126,7 +126,7 @@
 
 .credit {
   opacity: 0.75;
-  border-block-start: var(--cm-space-0.5) solid var(--color-base-300);
+  border-block-start: var(--cm-space-0-5) solid var(--color-base-300);
 }
 
 .button:focus-visible,
@@ -137,7 +137,7 @@
 
 /* A past stream's badge: quieter than LIVE. */
 .badgePast {
-  padding: var(--cm-space-0.5) var(--cm-space-2);
+  padding: var(--cm-space-0-5) var(--cm-space-2);
   font-size: var(--cm-text-xs);
   font-weight: 700;
   color: var(--color-base-content);

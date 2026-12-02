@@ -11,7 +11,7 @@
 }
 
 .textarea {
-  padding: var(--cm-space-1.5) var(--cm-space-4);
+  padding: var(--cm-space-1-5) var(--cm-space-4);
   border: none;
   border-radius: var(--cm-radius-sm);
   font-size: max(var(--cm-text-md), 16px);

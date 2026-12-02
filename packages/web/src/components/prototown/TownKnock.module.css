@@ -3,7 +3,7 @@
 .guests {
   color: var(--color-base-content);
   background: var(--color-base-100);
-  border: var(--cm-space-0.5) solid var(--color-base-300);
+  border: var(--cm-space-0-5) solid var(--color-base-300);
   border-radius: var(--cm-radius-md);
   box-shadow: var(--cm-raised);
 }
@@ -121,7 +121,7 @@
 .secondary {
   color: var(--color-base-content);
   background: var(--cm-surface-button);
-  border: var(--cm-space-0.5) solid var(--color-base-300);
+  border: var(--cm-space-0-5) solid var(--color-base-300);
 }
 
 .primary:hover,

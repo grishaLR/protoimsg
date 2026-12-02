@@ -69,7 +69,7 @@
   padding: var(--cm-space-6);
   color: var(--color-base-content);
   background: var(--color-base-100);
-  border: var(--cm-space-0.5) solid var(--color-base-300);
+  border: var(--cm-space-0-5) solid var(--color-base-300);
   border-radius: var(--cm-radius-lg);
   box-shadow: var(--cm-raised), var(--cm-window-shadow);
 }
@@ -112,7 +112,7 @@
   font-size: var(--cm-text-sm);
   color: var(--color-primary-content);
   background: var(--color-primary);
-  border: var(--cm-space-0.5) solid var(--color-base-300);
+  border: var(--cm-space-0-5) solid var(--color-base-300);
   border-radius: var(--cm-radius-md);
   box-shadow: var(--cm-raised);
   cursor: pointer;
