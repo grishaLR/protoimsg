@@ -325,6 +325,11 @@
         "chip": "老城区 · 所有人",
         "chipFof": "老城区 · 朋友的朋友",
         "enter": "老城区。这里所有人都能看到你，靠近时可以交谈。"
+      },
+      "arcadeRestroom": {
+        "chip": "洗手间 · 所有人",
+        "chipFof": "洗手间 · 朋友的朋友",
+        "enter": "洗手间。这里所有人都能看到你，靠近时就能说话。"
       }
     },
     "doors": {
@@ -402,8 +407,8 @@
         "jukebox": "点唱机",
         "pool": "台球",
         "airHockey": "桌上冰球",
-        "pingPong": "乒乓球",
-        "foosball": "桌上足球",
+        "skeeBall": "滚球",
+        "basketball": "投篮机",
         "concessions": "小吃部",
         "prizes": "奖品柜台",
         "restrooms": "洗手间"
@@ -762,6 +767,60 @@
         "nameRejected": "这个名字不允许使用，换一个吧。",
         "openRack": "{{name}} 还没摆球，桌边的任何人都可以摆。"
       }
+    },
+    "race": {
+      "someone": "某人",
+      "you": "你",
+      "close": "关闭",
+      "free": "空位",
+      "waitlist": "候补名单",
+      "nobodyWaiting": "没有人在等。",
+      "join": "占一条球道",
+      "joinList": "加入候补名单",
+      "leave": "离开",
+      "leaveList": "退出名单",
+      "start": "开始",
+      "power": "力度（空格）",
+      "clock": "{{s}} 秒",
+      "points": "{{score}} 分",
+      "nextUp": "下一轮上场",
+      "open": "走到一条球道前就能玩。",
+      "ready": "准备好了就按开始。球道上的任何人都可以按。",
+      "readyOther": "等球道上的人按开始。",
+      "queued": "你在候补名单第 {{n}} 位。",
+      "countdown": "{{s}} 后开始…",
+      "nextRound": "本轮进行中，你下一轮上场。",
+      "watching": "本轮进行中。",
+      "won": "{{names}} 以 {{score}} 分获胜！赢家留下。",
+      "scored": "你得了 {{points}} 分（共 {{total}} 分）。",
+      "missed": "这次没得分（共 {{total}} 分）。"
+    },
+    "skeeBall": {
+      "title": "滚球",
+      "canvasLabel": "三条滚球球道",
+      "lanes": "球道",
+      "lane": "{{n}} 号球道",
+      "balls": "球：{{n}}/{{total}}",
+      "yourTurn": "滚吧！还剩 {{left}} 个球。",
+      "done": "九个球都滚完了，等其他人。",
+      "throw": "滚球（空格）",
+      "aimLeft": "向左瞄",
+      "aimRight": "向右瞄",
+      "help": "占一条球道，然后按开始（球道上的任何人都可以按）。大家同时各滚九个球，得分最高的赢。用方向键或在你的球道上移动来瞄准；空格启动力度表，再按一次空格把球滚出去——或者在你的球道上按住再松开。圆环得 10 到 50 分，角落的洞得 100 分。"
+    },
+    "basketball": {
+      "title": "投篮机",
+      "canvasLabel": "三个篮筐",
+      "lanes": "篮筐",
+      "lane": "{{n}} 号篮筐",
+      "shots": "投篮：{{n}}",
+      "yourTurn": "投吧！每球 2 分。",
+      "hot": "最后几秒！每球 3 分。",
+      "throw": "投篮（空格）",
+      "flatter": "平一点",
+      "steeper": "高一点",
+      "angle": "角度 {{n}}°",
+      "help": "占一个篮筐，然后按开始（篮筐前的任何人都可以按）。大家同时投 45 秒，得分最多的赢；最后 10 秒投进的球得 3 分。上下方向键（或在你的篮筐上上下移动）调整角度；空格启动力度表，再按一次空格投篮——或者在你的篮筐上按住再松开。"
     },
     "screen": {
       "title": "{{name}} 的屏幕",

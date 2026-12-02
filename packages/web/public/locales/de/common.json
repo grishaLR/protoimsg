@@ -325,6 +325,11 @@
         "chip": "Altstadt · alle",
         "chipFof": "Altstadt · Freunde von Freunden",
         "enter": "Altstadt. Hier kann dich jeder sehen, und du kannst reden, wenn du nah dran bist."
+      },
+      "arcadeRestroom": {
+        "chip": "Toiletten · alle",
+        "chipFof": "Toiletten · Freunde von Freunden",
+        "enter": "Toiletten. Hier können dich alle sehen, und du kannst reden, wenn ihr nah beieinander seid."
       }
     },
     "doors": {
@@ -402,8 +407,8 @@
         "jukebox": "Jukebox",
         "pool": "Billard",
         "airHockey": "Airhockey",
-        "pingPong": "Tischtennis",
-        "foosball": "Kicker",
+        "skeeBall": "Skee-Ball",
+        "basketball": "Basketball",
         "concessions": "Snackbar",
         "prizes": "Preistheke",
         "restrooms": "Toiletten"
@@ -762,6 +767,60 @@
         "nameRejected": "Dieser Name ist nicht erlaubt. Versuch einen anderen.",
         "openRack": "{{name}} hat noch nicht aufgebaut – jetzt darf jeder am Tisch."
       }
+    },
+    "race": {
+      "someone": "Jemand",
+      "you": "Du",
+      "close": "Schließen",
+      "free": "Frei",
+      "waitlist": "Warteliste",
+      "nobodyWaiting": "Niemand wartet.",
+      "join": "Bahn nehmen",
+      "joinList": "Auf die Warteliste",
+      "leave": "Weggehen",
+      "leaveList": "Von der Liste",
+      "start": "Starten",
+      "power": "Kraft (Leertaste)",
+      "clock": "{{s}} s",
+      "points": "{{score}} Pkt.",
+      "nextUp": "Spielt nächste Runde",
+      "open": "Stell dich an eine Bahn, um zu spielen.",
+      "ready": "Drück auf Starten, wenn du bereit bist. Das kann jede*r an einer Bahn.",
+      "readyOther": "Warten, bis jemand an einer Bahn auf Starten drückt.",
+      "queued": "Du bist Nummer {{n}} auf der Warteliste.",
+      "countdown": "Los geht’s in {{s}}…",
+      "nextRound": "Eine Runde läuft. Du bist in der nächsten dabei.",
+      "watching": "Eine Runde läuft.",
+      "won": "{{names}} gewinnt mit {{score}}! Wer gewinnt, bleibt.",
+      "scored": "Du hast {{points}} geholt ({{total}} insgesamt).",
+      "missed": "Diesmal keine Punkte ({{total}} insgesamt)."
+    },
+    "skeeBall": {
+      "title": "Skee-Ball",
+      "canvasLabel": "Drei Skee-Ball-Bahnen",
+      "lanes": "Bahnen",
+      "lane": "Bahn {{n}}",
+      "balls": "Kugeln: {{n}}/{{total}}",
+      "yourTurn": "Roll! Kugeln übrig: {{left}}.",
+      "done": "Alle neun gerollt. Warten auf die anderen.",
+      "throw": "Rollen (Leertaste)",
+      "aimLeft": "Nach links zielen",
+      "aimRight": "Nach rechts zielen",
+      "help": "Nimm eine Bahn und drück auf Starten (das kann jede*r an einer Bahn). Alle rollen gleichzeitig neun Kugeln, die beste Punktzahl gewinnt. Ziel mit den Pfeiltasten oder indem du über deine Bahn fährst; die Leertaste startet die Kraftanzeige, noch einmal Leertaste rollt — oder halte auf deiner Bahn gedrückt und lass los. Die Ringe zählen 10 bis 50, die Ecklöcher 100."
+    },
+    "basketball": {
+      "title": "Basketball",
+      "canvasLabel": "Drei Basketballkörbe",
+      "lanes": "Körbe",
+      "lane": "Korb {{n}}",
+      "shots": "Würfe: {{n}}",
+      "yourTurn": "Wirf! Ein Korb zählt 2.",
+      "hot": "Letzte Sekunden! Ein Korb zählt 3.",
+      "throw": "Werfen (Leertaste)",
+      "flatter": "Flacher",
+      "steeper": "Steiler",
+      "angle": "Winkel {{n}}°",
+      "help": "Nimm einen Korb und drück auf Starten (das kann jede*r an einem Korb). Alle werfen 45 Sekunden lang gleichzeitig, die meisten Punkte gewinnen; Körbe in den letzten 10 Sekunden zählen 3. Die Pfeiltasten hoch und runter (oder auf deinem Korb hoch und runter fahren) stellen den Winkel ein; die Leertaste startet die Kraftanzeige, noch einmal Leertaste wirft — oder halte auf deinem Korb gedrückt und lass los."
     },
     "screen": {
       "title": "Leinwand von {{name}}",

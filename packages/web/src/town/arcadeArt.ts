@@ -501,8 +501,8 @@ export const STATION_ART: Record<TownArcadeStationId, Painting | null> = {
   jukebox: JUKEBOX,
   pool: POOL,
   airHockey: AIR_HOCKEY,
-  pingPong: PING_PONG,
-  foosball: FOOSBALL,
+  skeeBall: PING_PONG,
+  basketball: FOOSBALL,
   concessions: COUNTER,
   prizes: PRIZES,
   // The restrooms are their doors and sign (decor), in the back wall.

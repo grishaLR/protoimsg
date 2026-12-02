@@ -498,6 +498,11 @@
         "chip": "Old Town · everyone",
         "chipFof": "Old Town · friends of friends",
         "enter": "Old Town. Anyone can see you here, and you can talk when you're close."
+      },
+      "arcadeRestroom": {
+        "chip": "Restrooms · everyone",
+        "chipFof": "Restrooms · friends of friends",
+        "enter": "Restrooms. Anyone can see you here, and you can talk when you're close."
       }
     },
     "doors": {
@@ -575,8 +580,8 @@
         "jukebox": "Jukebox",
         "pool": "Pool",
         "airHockey": "Air hockey",
-        "pingPong": "Ping pong",
-        "foosball": "Foosball",
+        "skeeBall": "Skee-ball",
+        "basketball": "Basketball",
         "concessions": "Concessions",
         "prizes": "Prize counter",
         "restrooms": "Restrooms"
@@ -935,6 +940,60 @@
         "nameRejected": "That name isn't allowed. Try another.",
         "openRack": "{{name}} hasn't racked yet, so anyone at the table can."
       }
+    },
+    "race": {
+      "someone": "Someone",
+      "you": "You",
+      "close": "Close",
+      "free": "Free",
+      "waitlist": "Waitlist",
+      "nobodyWaiting": "Nobody's waiting.",
+      "join": "Take a lane",
+      "joinList": "Join the waitlist",
+      "leave": "Step away",
+      "leaveList": "Leave the list",
+      "start": "Start",
+      "power": "Power (Space)",
+      "clock": "{{s}}s",
+      "points": "{{score}} pts",
+      "nextUp": "Plays next round",
+      "open": "Step up to a lane to play.",
+      "ready": "Press Start when you're ready. Anyone at a lane can.",
+      "readyOther": "Waiting for someone at a lane to press Start.",
+      "queued": "You're number {{n}} on the waitlist.",
+      "countdown": "Starting in {{s}}…",
+      "nextRound": "A round's under way. You're in the next one.",
+      "watching": "A round's under way.",
+      "won": "{{names}} won with {{score}}! Winner stays on.",
+      "scored": "You scored {{points}} ({{total}} in all).",
+      "missed": "No points that time ({{total}} in all)."
+    },
+    "skeeBall": {
+      "title": "Skee-ball",
+      "canvasLabel": "Three skee-ball lanes",
+      "lanes": "Lanes",
+      "lane": "Lane {{n}}",
+      "balls": "Balls: {{n}}/{{total}}",
+      "yourTurn": "Roll! Balls left: {{left}}.",
+      "done": "All nine rolled. Waiting for the others.",
+      "throw": "Roll (Space)",
+      "aimLeft": "Aim left",
+      "aimRight": "Aim right",
+      "help": "Take a lane, then press Start (anyone at a lane can). Everyone rolls nine balls at once, and the best score wins. Aim with the arrow keys or by moving over your lane; Space starts the power gauge, Space again rolls — or press and hold on your lane and let go. The rings score 10 to 50, the corner pockets 100."
+    },
+    "basketball": {
+      "title": "Basketball",
+      "canvasLabel": "Three basketball hoops",
+      "lanes": "Hoops",
+      "lane": "Hoop {{n}}",
+      "shots": "Shots: {{n}}",
+      "yourTurn": "Shoot! Baskets are worth 2.",
+      "hot": "Last seconds! Baskets are worth 3.",
+      "throw": "Shoot (Space)",
+      "flatter": "Flatter",
+      "steeper": "Steeper",
+      "angle": "Angle {{n}}°",
+      "help": "Take a hoop, then press Start (anyone at a hoop can). Everyone shoots at once for 45 seconds, and the most points wins; baskets in the last 10 seconds are worth 3. The up and down arrows (or moving up and down your hoop) set the angle; Space starts the power gauge, Space again shoots — or press and hold on your hoop and let go."
     },
     "screen": {
       "title": "{{name}}'s screen",

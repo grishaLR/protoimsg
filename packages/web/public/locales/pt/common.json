@@ -325,6 +325,11 @@
         "chip": "Cidade Velha · todos",
         "chipFof": "Cidade Velha · amigos de amigos",
         "enter": "Cidade Velha. Qualquer pessoa pode te ver aqui, e você pode conversar quando estiver perto."
+      },
+      "arcadeRestroom": {
+        "chip": "Banheiros · todos",
+        "chipFof": "Banheiros · amigos de amigos",
+        "enter": "Banheiros. Qualquer pessoa pode te ver aqui, e você pode conversar quando estiver perto."
       }
     },
     "doors": {
@@ -402,8 +407,8 @@
         "jukebox": "Jukebox",
         "pool": "Sinuca",
         "airHockey": "Air hockey",
-        "pingPong": "Pingue-pongue",
-        "foosball": "Pebolim",
+        "skeeBall": "Skee-ball",
+        "basketball": "Basquete",
         "concessions": "Lanchonete",
         "prizes": "Balcão de prêmios",
         "restrooms": "Banheiros"
@@ -762,6 +767,60 @@
         "nameRejected": "Esse nome não é permitido. Tente outro.",
         "openRack": "{{name}} ainda não arrumou as bolas, então qualquer um na mesa pode."
       }
+    },
+    "race": {
+      "someone": "Alguém",
+      "you": "Você",
+      "close": "Fechar",
+      "free": "Livre",
+      "waitlist": "Lista de espera",
+      "nobodyWaiting": "Ninguém esperando.",
+      "join": "Pegar uma pista",
+      "joinList": "Entrar na lista",
+      "leave": "Sair da pista",
+      "leaveList": "Sair da lista",
+      "start": "Começar",
+      "power": "Força (Espaço)",
+      "clock": "{{s}} s",
+      "points": "{{score}} pts",
+      "nextUp": "Joga na próxima rodada",
+      "open": "Chegue numa pista para jogar.",
+      "ready": "Aperte Começar quando estiver pronto. Qualquer pessoa numa pista pode.",
+      "readyOther": "Esperando alguém numa pista apertar Começar.",
+      "queued": "Você é o número {{n}} da lista de espera.",
+      "countdown": "Começa em {{s}}…",
+      "nextRound": "Tem uma rodada rolando. Você entra na próxima.",
+      "watching": "Tem uma rodada rolando.",
+      "won": "{{names}} venceu com {{score}}! Quem vence fica.",
+      "scored": "Você fez {{points}} ({{total}} no total).",
+      "missed": "Nenhum ponto dessa vez ({{total}} no total)."
+    },
+    "skeeBall": {
+      "title": "Skee-ball",
+      "canvasLabel": "Três pistas de skee-ball",
+      "lanes": "Pistas",
+      "lane": "Pista {{n}}",
+      "balls": "Bolas: {{n}}/{{total}}",
+      "yourTurn": "Jogue! Bolas restantes: {{left}}.",
+      "done": "As nove já foram. Esperando os outros.",
+      "throw": "Jogar (Espaço)",
+      "aimLeft": "Mirar à esquerda",
+      "aimRight": "Mirar à direita",
+      "help": "Pegue uma pista e aperte Começar (qualquer pessoa numa pista pode). Todo mundo joga nove bolas ao mesmo tempo, e a maior pontuação vence. Mire com as setas ou movendo sobre a sua pista; Espaço liga o medidor de força, Espaço de novo joga — ou segure sobre a sua pista e solte. Os anéis valem de 10 a 50, os buracos dos cantos, 100."
+    },
+    "basketball": {
+      "title": "Basquete",
+      "canvasLabel": "Três cestas de basquete",
+      "lanes": "Cestas",
+      "lane": "Cesta {{n}}",
+      "shots": "Arremessos: {{n}}",
+      "yourTurn": "Arremesse! Cada cesta vale 2.",
+      "hot": "Últimos segundos! Cada cesta vale 3.",
+      "throw": "Arremessar (Espaço)",
+      "flatter": "Mais baixo",
+      "steeper": "Mais alto",
+      "angle": "Ângulo {{n}}°",
+      "help": "Pegue uma cesta e aperte Começar (qualquer pessoa numa cesta pode). Todo mundo arremessa ao mesmo tempo por 45 segundos, e quem fizer mais pontos vence; cestas nos últimos 10 segundos valem 3. As setas para cima e para baixo (ou mover para cima e para baixo na sua cesta) ajustam o ângulo; Espaço liga o medidor de força, Espaço de novo arremessa — ou segure sobre a sua cesta e solte."
     },
     "screen": {
       "title": "Tela de {{name}}",

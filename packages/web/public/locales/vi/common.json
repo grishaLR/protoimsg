@@ -325,6 +325,11 @@
         "chip": "Phố Cổ · mọi người",
         "chipFof": "Phố Cổ · bạn của bạn bè",
         "enter": "Phố Cổ. Ai cũng có thể thấy bạn ở đây, và bạn có thể nói chuyện khi ở gần."
+      },
+      "arcadeRestroom": {
+        "chip": "Nhà vệ sinh · mọi người",
+        "chipFof": "Nhà vệ sinh · bạn của bạn bè",
+        "enter": "Nhà vệ sinh. Ai cũng có thể thấy bạn ở đây, và bạn có thể nói chuyện khi ở gần."
       }
     },
     "doors": {
@@ -402,8 +407,8 @@
         "jukebox": "Máy hát tự động",
         "pool": "Bi-a",
         "airHockey": "Khúc côn cầu bàn",
-        "pingPong": "Bóng bàn",
-        "foosball": "Bi lắc",
+        "skeeBall": "Ném bóng lăn",
+        "basketball": "Bóng rổ",
         "concessions": "Quầy ăn vặt",
         "prizes": "Quầy đổi quà",
         "restrooms": "Nhà vệ sinh"
@@ -762,6 +767,60 @@
         "nameRejected": "Tên này không được phép. Hãy thử tên khác.",
         "openRack": "{{name}} chưa xếp bi, nên ai ở bàn cũng có thể xếp."
       }
+    },
+    "race": {
+      "someone": "Ai đó",
+      "you": "Bạn",
+      "close": "Đóng",
+      "free": "Trống",
+      "waitlist": "Danh sách chờ",
+      "nobodyWaiting": "Không ai đang chờ.",
+      "join": "Vào một làn",
+      "joinList": "Vào danh sách chờ",
+      "leave": "Rời làn",
+      "leaveList": "Rời danh sách",
+      "start": "Bắt đầu",
+      "power": "Lực (Phím cách)",
+      "clock": "{{s}} giây",
+      "points": "{{score}} điểm",
+      "nextUp": "Chơi ở vòng sau",
+      "open": "Đến một làn để chơi.",
+      "ready": "Nhấn Bắt đầu khi bạn sẵn sàng. Ai ở làn cũng nhấn được.",
+      "readyOther": "Đang chờ ai đó ở làn nhấn Bắt đầu.",
+      "queued": "Bạn đứng thứ {{n}} trong danh sách chờ.",
+      "countdown": "Bắt đầu sau {{s}}…",
+      "nextRound": "Một vòng đang diễn ra. Bạn sẽ chơi vòng sau.",
+      "watching": "Một vòng đang diễn ra.",
+      "won": "{{names}} thắng với {{score}} điểm! Người thắng ở lại.",
+      "scored": "Bạn ghi được {{points}} (tổng {{total}}).",
+      "missed": "Lần này không có điểm (tổng {{total}})."
+    },
+    "skeeBall": {
+      "title": "Ném bóng lăn",
+      "canvasLabel": "Ba làn ném bóng lăn",
+      "lanes": "Làn",
+      "lane": "Làn {{n}}",
+      "balls": "Bóng: {{n}}/{{total}}",
+      "yourTurn": "Lăn đi! Còn {{left}} quả.",
+      "done": "Đã lăn hết chín quả. Đang chờ những người khác.",
+      "throw": "Lăn (Phím cách)",
+      "aimLeft": "Nhắm sang trái",
+      "aimRight": "Nhắm sang phải",
+      "help": "Vào một làn rồi nhấn Bắt đầu (ai ở làn cũng nhấn được). Mọi người cùng lăn chín quả một lúc, ai điểm cao nhất thắng. Nhắm bằng phím mũi tên hoặc di chuyển trên làn của bạn; phím cách bật thanh lực, nhấn phím cách lần nữa để lăn — hoặc nhấn giữ trên làn của bạn rồi thả. Các vòng được 10 đến 50 điểm, lỗ ở góc được 100."
+    },
+    "basketball": {
+      "title": "Bóng rổ",
+      "canvasLabel": "Ba rổ bóng rổ",
+      "lanes": "Rổ",
+      "lane": "Rổ {{n}}",
+      "shots": "Cú ném: {{n}}",
+      "yourTurn": "Ném đi! Mỗi quả vào rổ được 2 điểm.",
+      "hot": "Những giây cuối! Mỗi quả vào rổ được 3 điểm.",
+      "throw": "Ném (Phím cách)",
+      "flatter": "Thấp hơn",
+      "steeper": "Cao hơn",
+      "angle": "Góc {{n}}°",
+      "help": "Vào một rổ rồi nhấn Bắt đầu (ai ở rổ cũng nhấn được). Mọi người cùng ném trong 45 giây, ai nhiều điểm nhất thắng; quả vào rổ trong 10 giây cuối được 3 điểm. Phím mũi tên lên và xuống (hoặc di chuyển lên xuống trên rổ của bạn) chỉnh góc; phím cách bật thanh lực, nhấn phím cách lần nữa để ném — hoặc nhấn giữ trên rổ của bạn rồi thả."
     },
     "screen": {
       "title": "Màn hình của {{name}}",

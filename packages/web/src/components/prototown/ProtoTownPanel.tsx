@@ -62,6 +62,8 @@ import { TownHere } from './TownHere';
 import { TownPublicNotice } from './TownPublicNotice';
 import { TownGuide, TownGuidePrompt } from './TownGuide';
 import { PoolGame } from '../games/PoolGame';
+import { SkeeBallGame } from '../games/SkeeBallGame';
+import { BasketballGame } from '../games/BasketballGame';
 import { TownSignpost } from './TownSignpost';
 import { GuestList, KnockPrompt, RequestCards, type PendingRequest } from './TownKnock';
 import { playDoorOpen, playImNotify } from '../../lib/sounds';
@@ -79,7 +81,7 @@ import { TownTheater, type FreeScreenState } from './TownTheater';
 import styles from './ProtoTownPanel.module.css';
 
 /** Arcade stations with something to play so far (the rest are coming soon). */
-const PLAYABLE: ReadonlySet<TownArcadeStationId> = new Set(['pool']);
+const PLAYABLE: ReadonlySet<TownArcadeStationId> = new Set(['pool', 'skeeBall', 'basketball']);
 
 /** How often to look again at what's on in the theater. */
 const THEATER_POLL_MS = 60_000;
@@ -598,6 +600,8 @@ export function ProtoTownPanel() {
       }
       if (id === 'door:neighborhood') return tt('town.doors.neighborhood.label');
       if (id === 'door:square') return tt('town.doors.square.label');
+      // Out of the arcade's restrooms: back into the arcade.
+      if (id === 'door:arcade') return tt('town.buildings.names.arcade');
       // Inside the theater: the lobby's doors to its screening rooms, and the way back.
       if (id === 'door:theater') return tt('town.doors.lobby.label');
       // From the lobby it's the way on to more screens; from a room off the hallway, the way back.
@@ -1916,6 +1920,7 @@ export function ProtoTownPanel() {
     if (id === 'door:square' && scene && scene.kind !== 'neighborhood') {
       return { label, tip: t('town.doors.leaveArcade.tooltip') };
     }
+    if (id === 'door:arcade') return { label, tip: t('town.doors.arcade.tooltip') };
     if (id === 'door:theater') return { label, tip: t('town.doors.lobby.tooltip') };
     if (id === 'door:theaterHall' && scene?.kind !== 'theater') {
       return { label, tip: t('town.doors.hallway.tooltip') };
@@ -2367,6 +2372,22 @@ export function ProtoTownPanel() {
           did={did}
           nameOf={poolNameOf}
           send={send}
+          onClose={() => {
+            setPlaying(null);
+          }}
+        />
+      )}
+      {playing === 'skeeBall' && did && (
+        <SkeeBallGame
+          did={did}
+          onClose={() => {
+            setPlaying(null);
+          }}
+        />
+      )}
+      {playing === 'basketball' && did && (
+        <BasketballGame
+          did={did}
           onClose={() => {
             setPlaying(null);
           }}

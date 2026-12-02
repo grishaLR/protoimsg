@@ -325,6 +325,11 @@
         "chip": "Eski Şehir · herkes",
         "chipFof": "Eski Şehir · arkadaşların arkadaşları",
         "enter": "Eski Şehir. Burada herkes seni görebilir, yakındayken konuşabilirsin."
+      },
+      "arcadeRestroom": {
+        "chip": "Tuvaletler · herkes",
+        "chipFof": "Tuvaletler · arkadaşların arkadaşları",
+        "enter": "Tuvaletler. Burada herkes seni görebilir ve yakındayken konuşabilirsin."
       }
     },
     "doors": {
@@ -402,8 +407,8 @@
         "jukebox": "Müzik kutusu",
         "pool": "Bilardo",
         "airHockey": "Hava hokeyi",
-        "pingPong": "Masa tenisi",
-        "foosball": "Langırt",
+        "skeeBall": "Skee-ball",
+        "basketball": "Basketbol",
         "concessions": "Büfe",
         "prizes": "Ödül tezgâhı",
         "restrooms": "Tuvaletler"
@@ -762,6 +767,60 @@
         "nameRejected": "Bu ada izin verilmiyor. Başka bir tane dene.",
         "openRack": "{{name}} henüz topları dizmedi, masadaki herkes dizebilir."
       }
+    },
+    "race": {
+      "someone": "Biri",
+      "you": "Sen",
+      "close": "Kapat",
+      "free": "Boş",
+      "waitlist": "Bekleme listesi",
+      "nobodyWaiting": "Bekleyen yok.",
+      "join": "Bir şerit al",
+      "joinList": "Listeye yazıl",
+      "leave": "Ayrıl",
+      "leaveList": "Listeden çık",
+      "start": "Başlat",
+      "power": "Güç (Boşluk)",
+      "clock": "{{s}} sn",
+      "points": "{{score}} puan",
+      "nextUp": "Sonraki turda oynar",
+      "open": "Oynamak için bir şeride geç.",
+      "ready": "Hazır olunca Başlat'a bas. Şeritteki herkes basabilir.",
+      "readyOther": "Şeritteki birinin Başlat'a basması bekleniyor.",
+      "queued": "Bekleme listesinde {{n}}. sıradasın.",
+      "countdown": "{{s}} içinde başlıyor…",
+      "nextRound": "Bir tur sürüyor. Sonrakinde sen de varsın.",
+      "watching": "Bir tur sürüyor.",
+      "won": "{{names}} {{score}} ile kazandı! Kazanan kalır.",
+      "scored": "{{points}} puan aldın (toplam {{total}}).",
+      "missed": "Bu sefer puan yok (toplam {{total}})."
+    },
+    "skeeBall": {
+      "title": "Skee-ball",
+      "canvasLabel": "Üç skee-ball şeridi",
+      "lanes": "Şeritler",
+      "lane": "Şerit {{n}}",
+      "balls": "Toplar: {{n}}/{{total}}",
+      "yourTurn": "Yuvarla! Kalan top: {{left}}.",
+      "done": "Dokuzu da yuvarlandı. Diğerleri bekleniyor.",
+      "throw": "Yuvarla (Boşluk)",
+      "aimLeft": "Sola nişan al",
+      "aimRight": "Sağa nişan al",
+      "help": "Bir şerit al, sonra Başlat'a bas (şeritteki herkes basabilir). Herkes aynı anda dokuz top yuvarlar, en yüksek puan kazanır. Ok tuşlarıyla ya da şeridinin üzerinde gezinerek nişan al; Boşluk güç göstergesini başlatır, Boşluk'a tekrar basınca top yuvarlanır — ya da şeridine basılı tut ve bırak. Halkalar 10 ile 50, köşe delikleri 100 puan."
+    },
+    "basketball": {
+      "title": "Basketbol",
+      "canvasLabel": "Üç basketbol potası",
+      "lanes": "Potalar",
+      "lane": "Pota {{n}}",
+      "shots": "Atışlar: {{n}}",
+      "yourTurn": "At! Her basket 2 sayı.",
+      "hot": "Son saniyeler! Her basket 3 sayı.",
+      "throw": "At (Boşluk)",
+      "flatter": "Daha düz",
+      "steeper": "Daha dik",
+      "angle": "Açı {{n}}°",
+      "help": "Bir pota al, sonra Başlat'a bas (potadaki herkes basabilir). Herkes 45 saniye boyunca aynı anda atar, en çok sayı yapan kazanır; son 10 saniyedeki basketler 3 sayı. Yukarı ve aşağı ok tuşları (ya da potanın üzerinde yukarı aşağı gezinmek) açıyı ayarlar; Boşluk güç göstergesini başlatır, Boşluk'a tekrar basınca atış yapılır — ya da potana basılı tut ve bırak."
     },
     "screen": {
       "title": "{{name}} ekranı",

@@ -325,6 +325,11 @@
         "chip": "An Seanbhaile · gach duine",
         "chipFof": "An Seanbhaile · cairde cairde",
         "enter": "An Seanbhaile. Is féidir le duine ar bith tú a fheiceáil anseo, agus is féidir leat labhairt nuair atá tú gar."
+      },
+      "arcadeRestroom": {
+        "chip": "Leithris · gach duine",
+        "chipFof": "Leithris · cairde cairde",
+        "enter": "Leithris. Is féidir le duine ar bith tú a fheiceáil anseo, agus is féidir leat labhairt nuair atá tú gar."
       }
     },
     "doors": {
@@ -402,8 +407,8 @@
         "jukebox": "Bosca ceoil",
         "pool": "Púl",
         "airHockey": "Haca aeir",
-        "pingPong": "Leadóg bhoird",
-        "foosball": "Peil bhoird",
+        "skeeBall": "Skee-ball",
+        "basketball": "Cispheil",
         "concessions": "Sólaistí",
         "prizes": "Cuntar duaiseanna",
         "restrooms": "Leithris"
@@ -762,6 +767,60 @@
         "nameRejected": "Ní cheadaítear an t-ainm sin. Bain triail as ceann eile.",
         "openRack": "Níor chuir {{name}} na liathróidí suas fós, mar sin is féidir le duine ar bith ag an mbord."
       }
+    },
+    "race": {
+      "someone": "Duine éigin",
+      "you": "Tusa",
+      "close": "Dún",
+      "free": "Saor",
+      "waitlist": "Liosta feithimh",
+      "nobodyWaiting": "Níl aon duine ag fanacht.",
+      "join": "Tóg lána",
+      "joinList": "Téigh ar an liosta feithimh",
+      "leave": "Fág an lána",
+      "leaveList": "Fág an liosta",
+      "start": "Tosaigh",
+      "power": "Neart (Spás)",
+      "clock": "{{s}}s",
+      "points": "{{score}} pointe",
+      "nextUp": "Ag imirt sa chéad bhabhta eile",
+      "open": "Téigh chuig lána le himirt.",
+      "ready": "Brúigh Tosaigh nuair atá tú réidh. Is féidir le duine ar bith ag lána é.",
+      "readyOther": "Ag fanacht go mbrúfaidh duine ag lána Tosaigh.",
+      "queued": "Is tusa uimhir {{n}} ar an liosta feithimh.",
+      "countdown": "Ag tosú i gceann {{s}}…",
+      "nextRound": "Tá babhta ar siúl. Beidh tú sa chéad cheann eile.",
+      "watching": "Tá babhta ar siúl.",
+      "won": "Bhuaigh {{names}} le {{score}}! Fanann an buaiteoir.",
+      "scored": "Fuair tú {{points}} ({{total}} san iomlán).",
+      "missed": "Gan phointe an uair seo ({{total}} san iomlán)."
+    },
+    "skeeBall": {
+      "title": "Skee-ball",
+      "canvasLabel": "Trí lána skee-ball",
+      "lanes": "Lánaí",
+      "lane": "Lána {{n}}",
+      "balls": "Liathróidí: {{n}}/{{total}}",
+      "yourTurn": "Rolláil! Liathróidí fágtha: {{left}}.",
+      "done": "Na naoi gcinn rollta. Ag fanacht leis na daoine eile.",
+      "throw": "Rolláil (Spás)",
+      "aimLeft": "Dírigh ar chlé",
+      "aimRight": "Dírigh ar dheis",
+      "help": "Tóg lána, ansin brúigh Tosaigh (is féidir le duine ar bith ag lána é). Rollálann gach duine naoi liathróid san am céanna, agus buann an scór is fearr. Dírigh leis na saigheadeochracha nó ag bogadh thar do lána; tosaíonn Spás an tomhsaire nirt, agus rollálann Spás arís — nó coinnigh brúite ar do lána agus scaoil. Tugann na fáinní 10 go 50, na póca cúinne 100."
+    },
+    "basketball": {
+      "title": "Cispheil",
+      "canvasLabel": "Trí chiseán cispheile",
+      "lanes": "Ciseáin",
+      "lane": "Ciseán {{n}}",
+      "shots": "Urchair: {{n}}",
+      "yourTurn": "Caith! Is fiú 2 gach ciseán.",
+      "hot": "Na soicindí deireanacha! Is fiú 3 gach ciseán.",
+      "throw": "Caith (Spás)",
+      "flatter": "Níos cothroime",
+      "steeper": "Níos airde",
+      "angle": "Uillinn {{n}}°",
+      "help": "Tóg ciseán, ansin brúigh Tosaigh (is féidir le duine ar bith ag ciseán é). Caitheann gach duine san am céanna ar feadh 45 soicind, agus buann an té leis na pointí is mó; is fiú 3 ciseáin sna 10 soicind deireanacha. Socraíonn na saigheadeochracha suas agus síos (nó ag bogadh suas agus síos ar do chiseán) an uillinn; tosaíonn Spás an tomhsaire nirt, agus caitheann Spás arís — nó coinnigh brúite ar do chiseán agus scaoil."
     },
     "screen": {
       "title": "Scáileán {{name}}",
