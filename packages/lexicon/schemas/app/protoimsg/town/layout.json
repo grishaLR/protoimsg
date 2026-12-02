@@ -19,7 +19,16 @@
             "type": "array",
             "description": "Objects placed in the space.",
             "maxLength": 200,
-            "items": { "type": "ref", "ref": "#placement" }
+            "items": {
+              "type": "ref",
+              "ref": "#placement"
+            }
+          },
+          "style": {
+            "type": "string",
+            "maxLength": 32,
+            "description": "How the space looks: the house in the yard, or the rooms inside the home. Unknown or missing values show the default.",
+            "knownValues": ["suburb", "georgian", "villa", "cottage"]
           },
           "updatedAt": {
             "type": "string",
@@ -63,7 +72,8 @@
             "chest",
             "barrel",
             "wildflowers",
-            "wardrobe"
+            "wardrobe",
+            "screen"
           ]
         },
         "x": {
@@ -89,7 +99,10 @@
           "type": "array",
           "description": "Wardrobes only: the layout owner's rpg.actor items shown on this piece, in order.",
           "maxLength": 7,
-          "items": { "type": "ref", "ref": "#displayed" }
+          "items": {
+            "type": "ref",
+            "ref": "#displayed"
+          }
         }
       }
     },

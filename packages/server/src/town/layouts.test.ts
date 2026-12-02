@@ -1,9 +1,24 @@
 import { beforeEach, describe, it, expect, vi } from 'vitest';
 import { TOWN_DEFAULT_LAYOUT, type TownPlacement } from '@protoimsg/shared';
 import type { Sql } from '../db/client.js';
-import { IndexedTownLayouts, placementsFromRecord, recordTime } from './layouts.js';
+import {
+  IndexedTownLayouts,
+  placementsFromRecord,
+  recordTime,
+  styleFromRecord,
+} from './layouts.js';
 
 const A = 'did:plc:a';
+
+describe('styleFromRecord', () => {
+  it('reads a known style, and falls back to the default for anything else', () => {
+    expect(styleFromRecord({ style: 'georgian' })).toBe('georgian');
+    expect(styleFromRecord({ style: 'castle' })).toBe('suburb');
+    expect(styleFromRecord({ style: 42 })).toBe('suburb');
+    expect(styleFromRecord({})).toBe('suburb');
+    expect(styleFromRecord(null)).toBe('suburb');
+  });
+});
 
 describe('placementsFromRecord', () => {
   it('reads a valid record', () => {
@@ -35,7 +50,7 @@ vi.mock('./queries.js', () => ({
   getTownLayout: async (_sql: unknown, did: string, space: string) => {
     const row = table.get(`${did}|${space}`);
     if (readGate) await readGate;
-    return row ? row.placements : null;
+    return row ? { placements: row.placements, style: 'suburb' } : null;
   },
   upsertTownLayout: (
     _sql: unknown,

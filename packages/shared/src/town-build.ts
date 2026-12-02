@@ -17,6 +17,21 @@ export const RPG_ITEM_COLLECTION = 'equipment.rpg.item';
 /** A space you can design: your home's room, or your neighborhood yard. */
 export type TownSpace = 'home' | 'yard';
 
+/**
+ * How a home looks: its house, out in the yard, and its rooms inside. Each
+ * space (the yard, the home) keeps its own, so the inside needn't match.
+ */
+export const TOWN_HOUSE_STYLES = ['suburb', 'georgian', 'villa', 'cottage'] as const;
+export type TownHouseStyle = (typeof TOWN_HOUSE_STYLES)[number];
+export const TOWN_DEFAULT_STYLE: TownHouseStyle = 'suburb';
+
+/** A stored style if it's one we know, else the default (records are untrusted). */
+export function townHouseStyle(raw: unknown): TownHouseStyle {
+  return typeof raw === 'string' && (TOWN_HOUSE_STYLES as readonly string[]).includes(raw)
+    ? (raw as TownHouseStyle)
+    : TOWN_DEFAULT_STYLE;
+}
+
 /** Most placements a layout may hold (matches the lexicon's maxLength). */
 export const TOWN_MAX_PLACEMENTS = 200;
 
@@ -67,6 +82,8 @@ export interface TownBuiltin {
   display?: number;
   /** At most this many in one space (a home has one wardrobe). */
   max?: number;
+  /** Offered in the builder only to people who stream on stream.place: it shows their streams. */
+  streamer?: boolean;
 }
 
 /** Starter objects every space can use, until rpg.actor world objects arrive. */
@@ -96,6 +113,8 @@ export const TOWN_BUILTINS = {
   pumpkins: { w: 1, h: 1, solid: true, spaces: ['yard'], rotates: false },
   // Hand-drawn display piece: shows the rpg.actor items its owner picks.
   wardrobe: { w: 2, h: 1, solid: true, spaces: ['home'], rotates: false, display: 7, max: 1 },
+  // An outdoor screen (Cute SCKR's drive-in) showing its owner's stream.place streams.
+  screen: { w: 4, h: 1, solid: true, spaces: ['yard'], rotates: false, max: 1, streamer: true },
 } as const satisfies Record<string, TownBuiltin>;
 
 export type TownBuiltinId = keyof typeof TOWN_BUILTINS;

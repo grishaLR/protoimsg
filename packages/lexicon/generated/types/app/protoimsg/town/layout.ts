@@ -11,6 +11,8 @@ export interface Record {
   space: 'home' | 'yard' | (string & {});
   /** Objects placed in the space. */
   placements: Placement[];
+  /** How the space looks: the house in the yard, or the rooms inside the home. Unknown or missing values show the default. */
+  style?: 'suburb' | 'georgian' | 'villa' | 'cottage' | (string & {});
   updatedAt: string;
   [k: string]: unknown;
 }
@@ -54,6 +56,7 @@ export interface Placement {
     | 'barrel'
     | 'wildflowers'
     | 'wardrobe'
+    | 'screen'
     | (string & {});
   /** Tile column of the object's top-left footprint tile. */
   x: number;

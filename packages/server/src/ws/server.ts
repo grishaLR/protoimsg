@@ -1,3 +1,4 @@
+import type { TheaterService } from '../town/theater.js';
 import { randomUUID } from 'crypto';
 import { WebSocketServer, type WebSocket } from 'ws';
 import type { Server, IncomingMessage } from 'http';
@@ -138,6 +139,7 @@ export function createWsServer(
   notificationService?: NotificationService | null,
   groupCallService?: GroupCallService | null,
   townVoice?: TownVoice | null,
+  theater?: TheaterService | null,
 ): WsServer {
   const connectionTracker = new WsConnectionTracker();
 
@@ -176,6 +178,7 @@ export function createWsServer(
     townGraph,
     new CachedOwnerBlocks(),
     townLayouts,
+    theater ?? null,
   );
   const pendingCleanup = new Set<Promise<void>>();
 

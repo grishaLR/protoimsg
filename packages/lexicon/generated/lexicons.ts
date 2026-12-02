@@ -750,6 +750,13 @@ export const schemaDict = {
                 ref: 'lex:app.protoimsg.town.layout#placement',
               },
             },
+            style: {
+              type: 'string',
+              maxLength: 32,
+              description:
+                'How the space looks: the house in the yard, or the rooms inside the home. Unknown or missing values show the default.',
+              knownValues: ['suburb', 'georgian', 'villa', 'cottage'],
+            },
             updatedAt: {
               type: 'string',
               format: 'datetime',
@@ -795,6 +802,7 @@ export const schemaDict = {
               'barrel',
               'wildflowers',
               'wardrobe',
+              'screen',
             ],
           },
           x: {
