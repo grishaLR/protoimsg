@@ -387,11 +387,7 @@ const LAMPS: readonly (readonly [number, number])[] = [
  * The square: ground, buildings, props, fountain, benches, lamps, the
  * signpost (when there are more neighborhoods to list) and the gate row.
  */
-export function buildSckrSquare(
-  art: SckrArt,
-  openSlots: ReadonlySet<number>,
-  hasSignpost: boolean,
-): Container[] {
+export function buildSckrSquare(art: SckrArt): Container[] {
   const ground = art.bake(
     'square',
     S.w,
@@ -421,6 +417,20 @@ export function buildSckrSquare(
   for (const b of S.benches) out.push(stand(art, 'sq.benchWood', b));
   for (const [x, y] of LAMPS) out.push(stand(art, 'sq.lamp', { x, y, w: 1, h: 1 }));
   for (const r of LOT_LAMPS) out.push(stand(art, 'sq.lamp', r));
+  return out;
+}
+
+/**
+ * The square's parts that depend on the gate row: the signpost (when there
+ * are more neighborhoods than gates) and the fence along the top, closed
+ * gates fenced over. Redrawn on their own when the row changes.
+ */
+export function buildSckrGateRow(
+  art: SckrArt,
+  openSlots: ReadonlySet<number>,
+  hasSignpost: boolean,
+): Container[] {
+  const out: Container[] = [];
   if (hasSignpost) out.push(stand(art, 'sq.signpost', { ...S.signpost, w: 1, h: 1 }));
 
   // The fence along the top, closed gates fenced over.

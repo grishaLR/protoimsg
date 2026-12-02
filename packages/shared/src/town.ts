@@ -44,7 +44,7 @@ export type TownScreenKind =
   | 'screen9';
 
 /** Rooms inside town's buildings that are drawn from one plan each (not the arcade). */
-export type TownInteriorKind = TownShopKind | 'theaterHall' | TownScreenKind;
+export type TownInteriorKind = TownShopKind | 'theaterHall' | TownScreenKind | 'arcadeRestroom';
 
 export const TOWN_SHOP_KINDS: readonly TownShopKind[] = [
   'theater',
@@ -75,6 +75,7 @@ export const TOWN_INTERIOR_KINDS: readonly TownInteriorKind[] = [
   ...TOWN_SHOP_KINDS,
   'theaterHall',
   ...TOWN_SCREEN_KINDS,
+  'arcadeRestroom',
 ];
 
 /**
@@ -337,8 +338,8 @@ export type TownArcadeStationId =
   | 'jukebox'
   | 'pool'
   | 'airHockey'
-  | 'pingPong'
-  | 'foosball'
+  | 'skeeBall'
+  | 'basketball'
   | 'concessions'
   | 'prizes'
   | 'restrooms';
@@ -364,11 +365,14 @@ export const TOWN_ARCADE_LAYOUT = {
     concessions: { x: 18, y: 5, w: 7, h: 1 },
     pool: { x: 3, y: 8, w: 4, h: 2 },
     airHockey: { x: 10, y: 8, w: 3, h: 2 },
-    pingPong: { x: 3, y: 13, w: 3, h: 2 },
-    foosball: { x: 10, y: 13, w: 3, h: 2 },
+    skeeBall: { x: 3, y: 13, w: 3, h: 2 },
+    basketball: { x: 10, y: 13, w: 3, h: 2 },
     prizes: { x: 19, y: 14, w: 3, h: 1 },
   } satisfies Record<TownArcadeStationId, TownRect>,
 } as const;
+
+/** The restrooms' door in the arcade's back wall (the middle of their doors' art): in you go. */
+export const TOWN_ARCADE_RESTROOM_DOOR = { x: 3, y: 1, w: 1, h: 1 } as const;
 
 export const TOWN_ARCADE_STATION_IDS = Object.keys(
   TOWN_ARCADE_LAYOUT.stations,
@@ -512,6 +516,8 @@ export const TOWN_INTERIOR_LAYOUTS: Record<TownInteriorKind, TownInteriorLayout>
   mechanic: room(16, 12),
   nursery: room(18, 13),
   greenhouse: room(20, 13),
+  // Off the arcade's back wall: all-gender, a row of stalls and the sinks.
+  arcadeRestroom: room(14, 10),
   // The tracks and the platform at the back, the turnstiles, the ticket hall by the door.
   station: room(26, 16),
   ...(Object.fromEntries(TOWN_SCREEN_KINDS.map((k) => [k, SCREEN_ROOM])) as Record<
@@ -586,9 +592,18 @@ export const TOWN_LAYOUTS: Record<TownSceneKind, TownLayout> = {
   arcade: {
     w: A.w,
     h: A.h,
-    doorways: [{ ...A.door, to: 'square' }],
-    // Just inside the doors, facing in.
-    arrivals: {},
+    doorways: [
+      { ...A.door, to: 'square' },
+      { ...TOWN_ARCADE_RESTROOM_DOOR, to: 'arcadeRestroom' },
+    ],
+    // Just inside the doors, facing in; out of the restrooms, below their door.
+    arrivals: {
+      arcadeRestroom: between(
+        TOWN_ARCADE_RESTROOM_DOOR.x - 0.5,
+        TOWN_ARCADE_RESTROOM_DOOR.y + 1,
+        DIR_DOWN,
+      ),
+    },
     spawn: between(A.door.x, A.door.y - 1, DIR_UP),
   },
   ...(Object.fromEntries(
@@ -616,6 +631,7 @@ export function townInteriorOut(kind: TownInteriorKind): TownSceneKind {
   const screen = (TOWN_SCREEN_KINDS as readonly string[]).indexOf(kind);
   if (screen >= TOWN_LOBBY_SCREENS) return 'theaterHall';
   if (screen >= 0 || kind === 'theaterHall') return 'theater';
+  if (kind === 'arcadeRestroom') return 'arcade';
   return 'square';
 }
 

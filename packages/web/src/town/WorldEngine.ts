@@ -70,6 +70,7 @@ import {
   drawPlacement,
   sceneSigns,
   type SignId,
+  type SignSpec,
 } from './structures';
 import { loadDisplayArt } from './displayArt';
 import { PeerClock, PeerTrack, type PeerSample } from './peerMotion';
@@ -97,7 +98,7 @@ import { SCKR_AUTOTILES } from './sckrAtlas';
 import { TRAIN_LABEL, buildSckrOldTown } from './sckrOldTown';
 import { OLD_TOWN_CATS } from './oldTown';
 import { TownCats } from './cats';
-import { SCKR_ROOF_ROWS, buildSckrSquare } from './sckrSquare';
+import { SCKR_ROOF_ROWS, buildSckrGateRow, buildSckrSquare } from './sckrSquare';
 import { STREAMPLACE_MARK_SVG } from './streamPlaceMark';
 import {
   FRAME_LABEL,
@@ -134,6 +135,11 @@ const TOOLBAR_ROOM_PX = 56;
 const TOOLBAR_HALF_W = 110;
 /** A selected piece's outline. */
 const SELECT_COLOR = 0x5b8cff;
+
+/** A sign that belongs to the square's gate row (a neighbor's gate, the signpost). */
+function gateSign(id: SignId): boolean {
+  return id.startsWith('gate:') || id === 'signpost';
+}
 
 /** How see-through a home's door is while someone's walking through it. */
 const DOOR_OPEN_ALPHA = 0.2;
@@ -419,6 +425,11 @@ export class WorldEngine {
   private zoom = SCALE;
   /** The square's cars driving laps of its roads (only while you're in the square). */
   private traffic: Traffic | null = null;
+  /** The square's gate row as drawn (its fence and signpost art, its signs, the neighbors at them). */
+  private gateNodes: Container[] = [];
+  /** Which gate row they're for, and its drawing's generation (a late avatar for an old row is dropped). */
+  private gateKey = '';
+  private gateGen = 0;
   /** Old Town's cats, wandering. */
   private cats: TownCats | null = null;
   /** A train pulling out (you aboard) or pulling in: its cars, how far along, and what's next. */
@@ -815,13 +826,25 @@ export class WorldEngine {
 
   /** The square's gate row (and whether the signpost lists more). */
   setGates(gates: TownGate[], hasMore: boolean): void {
+    const key = `${gates.map((g) => `${String(g.slot)}:${g.owner}`).join(',')}|${String(hasMore)}`;
+    // Nothing's changed (on arrival the row can come more than once): leave it be.
+    if (key === this.gateKey) return;
+    this.gateKey = key;
     this.gates = gates;
     this.openSlots = new Set(gates.map((g) => g.slot));
     this.hasMoreGates = hasMore;
     if (!this.ready || this.destroyed || this.map.kind !== 'square') return;
-    // Redraw the square around the player — they may be mid-doorway or
-    // reading the signpost list, which a scene entry would reset.
-    this.buildScene(false);
+    if (this.sckrScene()) {
+      // Only the gate row: its fence and signpost, its signs and the
+      // neighbors standing at them. The rest (the cars) carries on.
+      this.drawGateRow();
+      this.drawGateSigns();
+    } else {
+      // The old art draws the gates into the square: redraw it around the
+      // player (they may be mid-doorway, or reading the signpost list, which
+      // a scene entry would reset).
+      this.buildScene(false);
+    }
     if (!hasMore && this.onSignpostTile) {
       this.onSignpostTile = false;
       this.onSignpost?.(false);
@@ -2348,6 +2371,11 @@ export class WorldEngine {
     run.done();
   }
 
+  /** Screen px the camera may show above the map's top edge (the square's gate row needs it). */
+  private topRoom(): number {
+    return this.map.kind === 'square' ? TILE * this.zoom : 0;
+  }
+
   /** A door is open (see-through) while anyone stands in it or right beside it. */
   private openDoors(): void {
     if (this.doorNodes.length === 0) return;
@@ -2480,42 +2508,73 @@ export class WorldEngine {
       ? (id: TownArcadeStationId) => (id === 'restrooms' ? null : stationHeight(sckr, id))
       : undefined;
     for (const pos of sceneSigns(this.map.kind, this.gates, this.hasMoreGates, heights)) {
-      const sign = pos.id;
-      const label = new Text({
-        text: this.signLabel(sign),
-        // Drawn at the zoom it's shown at (and the screen's density), not
-        // scaled up from 1×: crisp, not grainy.
-        resolution: this.zoom * (window.devicePixelRatio || 1),
-        style: {
-          align: 'center',
-          fontFamily: 'monospace',
-          fontSize: 10,
-          fontWeight: 'bold',
-          fill: 0xffffff,
-          stroke: { color: 0x1a1726, width: 3 },
-          letterSpacing: 1,
-        },
-      });
-      label.anchor.set(0.5, pos.anchorY);
-      label.position.set(pos.x, pos.y);
-      label.zIndex = SIGN_Z;
-      // Hover (desktop) or tap (touch) explains where the door goes.
-      label.eventMode = 'static';
-      label.cursor = 'help';
-      const show = (e: FederatedPointerEvent): void => {
-        this.onSignHover?.(sign, e.global.x, e.global.y);
-      };
-      label.on('pointerover', show);
-      label.on('pointertap', show);
-      label.on('pointerout', () => {
-        this.onSignHover?.(null, 0, 0);
-      });
-      this.signTexts.set(sign, label);
-      this.addSceneNode(label);
-      // Someone else's gate also shows them, standing above their name.
-      const owner = sign.startsWith('gate:') ? sign.slice(5) : null;
-      if (owner && owner !== this.selfDid) void this.addGateAvatar(owner, pos.x, pos.y - 14);
+      const label = this.addSign(pos);
+      if (gateSign(pos.id)) this.gateNodes.push(label);
     }
+  }
+
+  /** The gate row's signs again (and who stands at each), for a new row. */
+  private drawGateSigns(): void {
+    this.gateGen++;
+    for (const id of [...this.signTexts.keys()]) if (gateSign(id)) this.signTexts.delete(id);
+    for (const pos of sceneSigns(this.map.kind, this.gates, this.hasMoreGates)) {
+      if (gateSign(pos.id)) this.gateNodes.push(this.addSign(pos));
+    }
+  }
+
+  /** The gate row's art again: its fence (closed gates fenced over) and signpost. */
+  private drawGateRow(): void {
+    const sckr = this.sckrScene() ? this.sckr : null;
+    if (!sckr) return;
+    // Out with the old row (its art, signs and the neighbors at them).
+    const old = new Set(this.gateNodes);
+    this.sceneNodes = this.sceneNodes.filter((n) => !old.has(n));
+    for (const n of old) n.destroy({ children: true });
+    this.gateNodes = [];
+    for (const n of buildSckrGateRow(sckr, this.openSlots, this.hasMoreGates)) {
+      this.addSceneNode(n);
+      this.gateNodes.push(n);
+    }
+  }
+
+  /** One sign: its label, hover to explain it, and (someone else's gate) them standing above it. */
+  private addSign(pos: SignSpec): Text {
+    const sign = pos.id;
+    const label = new Text({
+      text: this.signLabel(sign),
+      // Drawn at the zoom it's shown at (and the screen's density), not
+      // scaled up from 1×: crisp, not grainy.
+      resolution: this.zoom * (window.devicePixelRatio || 1),
+      style: {
+        align: 'center',
+        fontFamily: 'monospace',
+        fontSize: 10,
+        fontWeight: 'bold',
+        fill: 0xffffff,
+        stroke: { color: 0x1a1726, width: 3 },
+        letterSpacing: 1,
+      },
+    });
+    label.anchor.set(0.5, pos.anchorY);
+    label.position.set(pos.x, pos.y);
+    label.zIndex = SIGN_Z;
+    // Hover (desktop) or tap (touch) explains where the door goes.
+    label.eventMode = 'static';
+    label.cursor = 'help';
+    const show = (e: FederatedPointerEvent): void => {
+      this.onSignHover?.(sign, e.global.x, e.global.y);
+    };
+    label.on('pointerover', show);
+    label.on('pointertap', show);
+    label.on('pointerout', () => {
+      this.onSignHover?.(null, 0, 0);
+    });
+    this.signTexts.set(sign, label);
+    this.addSceneNode(label);
+    // Someone else's gate also shows them, standing above their name.
+    const owner = sign.startsWith('gate:') ? sign.slice(5) : null;
+    if (owner && owner !== this.selfDid) void this.addGateAvatar(owner, pos.x, pos.y - 14);
+    return label;
   }
 
   /** Where the guide stands: on his tile, feet near its bottom edge. */
@@ -2691,20 +2750,23 @@ export class WorldEngine {
 
   private async addGateAvatar(owner: string, x: number, y: number): Promise<void> {
     const gen = this.sceneGen;
+    const row = this.gateGen;
     let frame = this.gateFrames.get(owner);
     if (!frame) {
       frame = this.loadGateFrame(owner);
       this.gateFrames.set(owner, frame);
     }
     const tex = await frame;
-    // The square was rebuilt (or left) while it loaded — that build has its own.
-    if (!tex || this.destroyed || gen !== this.sceneGen) return;
+    // The square (or its gate row) was redrawn, or left, while it loaded:
+    // that one has its own.
+    if (!tex || this.destroyed || gen !== this.sceneGen || row !== this.gateGen) return;
     const s = new Sprite(tex);
     s.anchor.set(0.5, 1);
     s.scale.set(0.5);
     s.position.set(x, y);
     s.zIndex = SIGN_Z;
     this.addSceneNode(s);
+    this.gateNodes.push(s);
   }
 
   /** One front-facing frame of `owner`'s sheet (the default sheet if they have none). */
@@ -2864,6 +2926,8 @@ export class WorldEngine {
     for (const node of this.sceneNodes) node.destroy({ children: true, context: true });
     this.sceneNodes = [];
     this.homeRoom = null; // it was a scene node
+    this.gateNodes = []; // so was the gate row
+    this.gateGen++;
     this.homeRoomKey = '';
     this.frames.clear(); // they were scene nodes
     this.traffic = null; // its sprites were scene nodes
@@ -2900,10 +2964,7 @@ export class WorldEngine {
                 ? [...buildSckrInterior(sckr, 'arcade'), ...(art ? buildArcadeKept(art) : [])]
                 : map.kind === 'oldTown'
                   ? buildSckrOldTown(sckr)
-                  : [
-                      ...buildSckrSquare(sckr, this.openSlots, this.hasMoreGates),
-                      ...(this.cars ? buildParkedCars(this.cars) : []),
-                    ];
+                  : [...buildSckrSquare(sckr), ...(this.cars ? buildParkedCars(this.cars) : [])];
       for (const part of parts) {
         this.addSceneNode(part);
         // Pixi leaves `label` null on unlabelled nodes, whatever its type says.
@@ -2913,6 +2974,7 @@ export class WorldEngine {
         }
       }
       this.fillFrames();
+      if (map.kind === 'square') this.drawGateRow();
     } else if (art && map.outdoors) {
       const ground = art.tiled('grass', 0, 0, map.w, map.h);
       ground.zIndex = -10000;
@@ -3394,11 +3456,13 @@ export class WorldEngine {
         this.map.w * TILE * this.zoom,
         this.px * this.zoom,
       ),
+      // The square shows a row above its top edge: the neighbors standing at
+      // their gates (above their names, on the top row) would be cut off.
       cameraOffset(
         this.app.screen.height - this.inset.bottom,
-        this.map.h * TILE * this.zoom,
-        this.py * this.zoom,
-      ),
+        this.map.h * TILE * this.zoom + this.topRoom(),
+        this.py * this.zoom + this.topRoom(),
+      ) + this.topRoom(),
     );
   };
 

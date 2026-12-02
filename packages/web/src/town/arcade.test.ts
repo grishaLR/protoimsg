@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest';
 import {
   TOWN_ARCADE_DOOR,
   TOWN_ARCADE_LAYOUT,
+  TOWN_ARCADE_RESTROOM_DOOR,
   TOWN_ARCADE_STATION_IDS,
+  TOWN_TILE,
   parseTownSceneId,
   townArrival,
   townDoorwayAtTile,
@@ -93,5 +95,19 @@ describe('the arcade', () => {
         id,
       ).toBe(true);
     }
+  });
+});
+
+describe('the restrooms', () => {
+  it('open off the arcade’s back wall: walk up to their door and in you go', () => {
+    const d = TOWN_ARCADE_RESTROOM_DOOR;
+    const arcade = SCENE_MAPS.arcade;
+    expect(arcade.isBlockedTile(d.x, d.y)).toBe(false);
+    expect(arcade.isBlockedTile(d.x, d.y + 1)).toBe(false);
+    expect(townDoorwayAtTile('arcade', d.x, d.y)?.to).toBe('arcadeRestroom');
+    // Back out: just below their door, facing the arcade.
+    const back = townArrival('arcade', 'arcadeRestroom');
+    expect(Math.floor(back.x / TOWN_TILE)).toBe(d.x);
+    expect(Math.floor(back.y / TOWN_TILE)).toBe(d.y + 1);
   });
 });

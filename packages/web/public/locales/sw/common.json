@@ -323,6 +323,11 @@
         "chip": "Mji wa Kale · kila mtu",
         "chipFof": "Mji wa Kale · marafiki wa marafiki",
         "enter": "Mji wa Kale. Mtu yeyote anaweza kukuona hapa, na unaweza kuongea ukiwa karibu."
+      },
+      "arcadeRestroom": {
+        "chip": "Vyoo · kila mtu",
+        "chipFof": "Vyoo · marafiki wa marafiki",
+        "enter": "Vyoo. Mtu yeyote anaweza kukuona hapa, na unaweza kuongea ukiwa karibu."
       }
     },
     "doors": {
@@ -400,8 +405,8 @@
         "jukebox": "Sanduku la muziki",
         "pool": "Pool",
         "airHockey": "Hoki ya hewa",
-        "pingPong": "Mpira wa meza",
-        "foosball": "Soka ya meza",
+        "skeeBall": "Skee-ball",
+        "basketball": "Mpira wa kikapu",
         "concessions": "Vitafunio",
         "prizes": "Kaunta ya zawadi",
         "restrooms": "Vyoo"
@@ -760,6 +765,60 @@
         "nameRejected": "Jina hilo haliruhusiwi. Jaribu jingine.",
         "openRack": "{{name}} bado hajapanga mipira, kwa hiyo yeyote mezani anaweza."
       }
+    },
+    "race": {
+      "someone": "Mtu fulani",
+      "you": "Wewe",
+      "close": "Funga",
+      "free": "Wazi",
+      "waitlist": "Orodha ya kusubiri",
+      "nobodyWaiting": "Hakuna anayesubiri.",
+      "join": "Chukua njia",
+      "joinList": "Jiunge na orodha ya kusubiri",
+      "leave": "Ondoka njiani",
+      "leaveList": "Toka kwenye orodha",
+      "start": "Anza",
+      "power": "Nguvu (Nafasi)",
+      "clock": "{{s}}s",
+      "points": "pointi {{score}}",
+      "nextUp": "Atacheza raundi ijayo",
+      "open": "Nenda kwenye njia ili ucheze.",
+      "ready": "Bonyeza Anza ukiwa tayari. Yeyote aliye kwenye njia anaweza.",
+      "readyOther": "Tunasubiri mtu aliye kwenye njia abonyeze Anza.",
+      "queued": "Wewe ni namba {{n}} kwenye orodha ya kusubiri.",
+      "countdown": "Inaanza baada ya {{s}}…",
+      "nextRound": "Raundi inaendelea. Utacheza inayofuata.",
+      "watching": "Raundi inaendelea.",
+      "won": "{{names}} ameshinda kwa {{score}}! Mshindi anabaki.",
+      "scored": "Umepata {{points}} (jumla {{total}}).",
+      "missed": "Hakuna pointi safari hii (jumla {{total}})."
+    },
+    "skeeBall": {
+      "title": "Skee-ball",
+      "canvasLabel": "Njia tatu za skee-ball",
+      "lanes": "Njia",
+      "lane": "Njia {{n}}",
+      "balls": "Mipira: {{n}}/{{total}}",
+      "yourTurn": "Viringisha! Mipira iliyobaki: {{left}}.",
+      "done": "Mipira yote tisa imeviringishwa. Tunasubiri wengine.",
+      "throw": "Viringisha (Nafasi)",
+      "aimLeft": "Lenga kushoto",
+      "aimRight": "Lenga kulia",
+      "help": "Chukua njia, kisha bonyeza Anza (yeyote aliye kwenye njia anaweza). Kila mtu anaviringisha mipira tisa kwa wakati mmoja, na alama bora inashinda. Lenga kwa vitufe vya mishale au kwa kusogea juu ya njia yako; Nafasi inaanzisha kipimo cha nguvu, Nafasi tena inaviringisha — au bonyeza na ushikilie kwenye njia yako kisha uachilie. Pete zinatoa 10 hadi 50, mifuko ya pembeni 100."
+    },
+    "basketball": {
+      "title": "Mpira wa kikapu",
+      "canvasLabel": "Vikapu vitatu vya mpira wa kikapu",
+      "lanes": "Vikapu",
+      "lane": "Kikapu {{n}}",
+      "shots": "Mitupo: {{n}}",
+      "yourTurn": "Tupa! Kila kikapu ni pointi 2.",
+      "hot": "Sekunde za mwisho! Kila kikapu ni pointi 3.",
+      "throw": "Tupa (Nafasi)",
+      "flatter": "Chini zaidi",
+      "steeper": "Juu zaidi",
+      "angle": "Pembe {{n}}°",
+      "help": "Chukua kikapu, kisha bonyeza Anza (yeyote aliye kwenye kikapu anaweza). Kila mtu anatupa kwa wakati mmoja kwa sekunde 45, na mwenye pointi nyingi anashinda; vikapu vya sekunde 10 za mwisho ni pointi 3. Vitufe vya mishale vya juu na chini (au kusogea juu na chini kwenye kikapu chako) vinaweka pembe; Nafasi inaanzisha kipimo cha nguvu, Nafasi tena inatupa — au bonyeza na ushikilie kwenye kikapu chako kisha uachilie."
     },
     "screen": {
       "title": "Skrini ya {{name}}",

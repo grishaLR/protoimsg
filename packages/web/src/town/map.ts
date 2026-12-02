@@ -178,7 +178,9 @@ function buildSceneMap(
   if (kind === 'arcade') {
     // Cabinets, game tables, the counters and the furniture.
     for (const k of arcadeBlocks(interiorPlan('arcade') ? interiorBlocks('arcade') : null)) {
-      blocked.add(k);
+      const [x, y] = k.split(',').map(Number);
+      // Never a doorway (the restrooms' door, in their station's art).
+      if (!townDoorwayAtTile(kind, x ?? -1, y ?? -1)) blocked.add(k);
     }
   }
   if (townSceneInterior(kind)) {

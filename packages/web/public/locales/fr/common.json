@@ -325,6 +325,11 @@
         "chip": "Vieille Ville · tout le monde",
         "chipFof": "Vieille Ville · amis d’amis",
         "enter": "Vieille Ville. Tout le monde peut te voir ici, et tu peux parler quand tu es proche."
+      },
+      "arcadeRestroom": {
+        "chip": "Toilettes · tout le monde",
+        "chipFof": "Toilettes · amis d’amis",
+        "enter": "Toilettes. Tout le monde peut te voir ici, et tu peux parler quand tu es proche."
       }
     },
     "doors": {
@@ -402,8 +407,8 @@
         "jukebox": "Juke-box",
         "pool": "Billard",
         "airHockey": "Air hockey",
-        "pingPong": "Ping-pong",
-        "foosball": "Baby-foot",
+        "skeeBall": "Skee-ball",
+        "basketball": "Basket",
         "concessions": "Snack",
         "prizes": "Comptoir des lots",
         "restrooms": "Toilettes"
@@ -762,6 +767,60 @@
         "nameRejected": "Ce nom n’est pas autorisé. Essaie-en un autre.",
         "openRack": "{{name}} n’a pas encore placé les billes : n’importe qui à la table peut le faire."
       }
+    },
+    "race": {
+      "someone": "Quelqu’un",
+      "you": "Toi",
+      "close": "Fermer",
+      "free": "Libre",
+      "waitlist": "Liste d’attente",
+      "nobodyWaiting": "Personne n’attend.",
+      "join": "Prendre une piste",
+      "joinList": "S’inscrire sur la liste",
+      "leave": "Quitter la piste",
+      "leaveList": "Quitter la liste",
+      "start": "Lancer la partie",
+      "power": "Puissance (Espace)",
+      "clock": "{{s}} s",
+      "points": "{{score}} pts",
+      "nextUp": "Joue la prochaine manche",
+      "open": "Approche-toi d’une piste pour jouer.",
+      "ready": "Appuie sur Lancer la partie quand tu es prêt·e. N’importe qui sur une piste peut le faire.",
+      "readyOther": "On attend que quelqu’un sur une piste lance la partie.",
+      "queued": "Tu es numéro {{n}} sur la liste d’attente.",
+      "countdown": "Début dans {{s}}…",
+      "nextRound": "Une manche est en cours. Tu joues à la suivante.",
+      "watching": "Une manche est en cours.",
+      "won": "{{names}} gagne avec {{score}} ! Qui gagne reste.",
+      "scored": "Tu marques {{points}} ({{total}} au total).",
+      "missed": "Aucun point cette fois ({{total}} au total)."
+    },
+    "skeeBall": {
+      "title": "Skee-ball",
+      "canvasLabel": "Trois pistes de skee-ball",
+      "lanes": "Pistes",
+      "lane": "Piste {{n}}",
+      "balls": "Boules : {{n}}/{{total}}",
+      "yourTurn": "Lance ! Boules restantes : {{left}}.",
+      "done": "Les neuf sont lancées. On attend les autres.",
+      "throw": "Lancer (Espace)",
+      "aimLeft": "Viser à gauche",
+      "aimRight": "Viser à droite",
+      "help": "Prends une piste, puis appuie sur Lancer la partie (n’importe qui sur une piste peut le faire). Tout le monde lance neuf boules en même temps, et le meilleur score gagne. Vise avec les flèches ou en bougeant au-dessus de ta piste ; Espace lance la jauge de puissance, Espace encore lance la boule — ou garde le doigt appuyé sur ta piste et relâche. Les anneaux rapportent de 10 à 50, les trous des coins 100."
+    },
+    "basketball": {
+      "title": "Basket",
+      "canvasLabel": "Trois paniers de basket",
+      "lanes": "Paniers",
+      "lane": "Panier {{n}}",
+      "shots": "Tirs : {{n}}",
+      "yourTurn": "Tire ! Un panier vaut 2.",
+      "hot": "Dernières secondes ! Un panier vaut 3.",
+      "throw": "Tirer (Espace)",
+      "flatter": "Plus tendu",
+      "steeper": "Plus en cloche",
+      "angle": "Angle {{n}}°",
+      "help": "Prends un panier, puis appuie sur Lancer la partie (n’importe qui à un panier peut le faire). Tout le monde tire en même temps pendant 45 secondes, et le plus de points gagne ; les paniers des 10 dernières secondes valent 3. Les flèches haut et bas (ou bouger de haut en bas sur ton panier) règlent l’angle ; Espace lance la jauge de puissance, Espace encore tire — ou garde le doigt appuyé sur ton panier et relâche."
     },
     "screen": {
       "title": "Écran de {{name}}",

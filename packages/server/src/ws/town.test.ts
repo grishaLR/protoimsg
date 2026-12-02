@@ -1014,6 +1014,31 @@ describe('TownRoom with relationships (visiting, mutuals, gates, friends of frie
     expect(poolViews(b).at(-1)?.seats).toEqual([]);
   });
 
+  it('shows the race machines to people in the arcade, and only takes requests from there', async () => {
+    const b = fakeWs();
+    const c = fakeWs();
+    await enter(b, B, 'arcade', 300, 300);
+    await enter(c, C, 'square', 300, 300);
+    const lanes = (s: FakeWs, type: 'skee_ball_state' | 'basketball_state') =>
+      sent(s, type).map((m) => (m.data as { lanes: ({ did: string | null } | null)[] }).lanes);
+    // Walking in: both machines' state.
+    expect(lanes(b, 'skee_ball_state')).toHaveLength(1);
+    expect(lanes(b, 'basketball_state')).toHaveLength(1);
+    // From the square, a request does nothing.
+    town.skeeBall(c.ws, { type: 'skee_ball', action: 'join' });
+    town.basketball(c.ws, { type: 'basketball', action: 'join' });
+    expect(lanes(b, 'skee_ball_state').at(-1)).toEqual([null, null, null]);
+    // From the arcade, it gives you a lane — and leaving the arcade takes you off again.
+    town.skeeBall(b.ws, { type: 'skee_ball', action: 'join' });
+    town.basketball(b.ws, { type: 'basketball', action: 'join' });
+    expect(lanes(b, 'skee_ball_state').at(-1)?.[0]?.did).toBe(B);
+    expect(lanes(b, 'basketball_state').at(-1)?.[0]?.did).toBe(B);
+    await enter(b, B, 'square', 0, 0);
+    await enter(b, B, 'arcade', 0, 0);
+    expect(lanes(b, 'skee_ball_state').at(-1)).toEqual([null, null, null]);
+    expect(lanes(b, 'basketball_state').at(-1)).toEqual([null, null, null]);
+  });
+
   it('friends-of-friends mode narrows the arcade like the square', async () => {
     const b = fakeWs();
     const c = fakeWs();

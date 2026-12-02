@@ -323,6 +323,11 @@
         "chip": "Tsohon Gari · kowa",
         "chipFof": "Tsohon Gari · abokan abokai",
         "enter": "Tsohon Gari. Kowa zai iya ganinka a nan, kuma za ka iya magana idan kana kusa."
+      },
+      "arcadeRestroom": {
+        "chip": "Banɗakuna · kowa",
+        "chipFof": "Banɗakuna · abokan abokai",
+        "enter": "Banɗakuna. Kowa zai iya ganin ka a nan, kuma za ka iya magana idan kuna kusa."
       }
     },
     "doors": {
@@ -400,8 +405,8 @@
         "jukebox": "Akwatin kiɗa",
         "pool": "Pool",
         "airHockey": "Hockey na iska",
-        "pingPong": "Kwallon tebur",
-        "foosball": "Kwallon kafa ta tebur",
+        "skeeBall": "Skee-ball",
+        "basketball": "Kwallon kwando",
         "concessions": "Kayan ciye-ciye",
         "prizes": "Teburin kyaututtuka",
         "restrooms": "Bandakuna"
@@ -760,6 +765,60 @@
         "nameRejected": "Ba a yarda da wannan sunan ba. Gwada wani.",
         "openRack": "{{name}} bai jera ƙwallaye ba tukuna, don haka kowa a teburin zai iya."
       }
+    },
+    "race": {
+      "someone": "Wani",
+      "you": "Kai",
+      "close": "Rufe",
+      "free": "A buɗe",
+      "waitlist": "Jerin jira",
+      "nobodyWaiting": "Babu mai jira.",
+      "join": "Ɗauki layi",
+      "joinList": "Shiga jerin jira",
+      "leave": "Bar layin",
+      "leaveList": "Fita daga jerin",
+      "start": "Fara",
+      "power": "Ƙarfi (Sarari)",
+      "clock": "{{s}}s",
+      "points": "maki {{score}}",
+      "nextUp": "Zai yi wasa a zagaye na gaba",
+      "open": "Je wani layi don yin wasa.",
+      "ready": "Danna Fara idan ka shirya. Duk wanda ke kan layi zai iya.",
+      "readyOther": "Ana jiran wani a kan layi ya danna Fara.",
+      "queued": "Kai ne na {{n}} a jerin jira.",
+      "countdown": "Za a fara cikin {{s}}…",
+      "nextRound": "Ana cikin wani zagaye. Kana cikin na gaba.",
+      "watching": "Ana cikin wani zagaye.",
+      "won": "{{names}} ya ci da maki {{score}}! Wanda ya ci yana tsayawa.",
+      "scored": "Ka samu maki {{points}} (jimilla {{total}}).",
+      "missed": "Babu maki wannan karon (jimilla {{total}})."
+    },
+    "skeeBall": {
+      "title": "Skee-ball",
+      "canvasLabel": "Layukan skee-ball guda uku",
+      "lanes": "Layuka",
+      "lane": "Layi {{n}}",
+      "balls": "Ƙwallaye: {{n}}/{{total}}",
+      "yourTurn": "Mirgina! Ƙwallaye da suka rage: {{left}}.",
+      "done": "An mirgina duka tara. Ana jiran sauran.",
+      "throw": "Mirgina (Sarari)",
+      "aimLeft": "Nufi hagu",
+      "aimRight": "Nufi dama",
+      "help": "Ɗauki layi, sannan ka danna Fara (duk wanda ke kan layi zai iya). Kowa yana mirgina ƙwallaye tara a lokaci ɗaya, kuma mafi yawan maki ya ci. Ka nufa da maɓallan kibiya ko ta motsawa a kan layinka; Sarari yana fara ma'aunin ƙarfi, Sarari kuma yana mirginawa — ko ka danna ka riƙe a kan layinka sannan ka saki. Zobba suna ba da maki 10 zuwa 50, ramukan kusurwa 100."
+    },
+    "basketball": {
+      "title": "Kwallon kwando",
+      "canvasLabel": "Kwanduna uku na kwallon kwando",
+      "lanes": "Kwanduna",
+      "lane": "Kwando {{n}}",
+      "shots": "Jefe-jefe: {{n}}",
+      "yourTurn": "Jefa! Kowane kwando maki 2 ne.",
+      "hot": "Daƙiƙun ƙarshe! Kowane kwando maki 3 ne.",
+      "throw": "Jefa (Sarari)",
+      "flatter": "Ƙasa-ƙasa",
+      "steeper": "Sama-sama",
+      "angle": "Kusurwa {{n}}°",
+      "help": "Ɗauki kwando, sannan ka danna Fara (duk wanda ke kan kwando zai iya). Kowa yana jefawa a lokaci ɗaya na daƙiƙa 45, kuma mafi yawan maki ya ci; kwandunan daƙiƙa 10 na ƙarshe maki 3 ne. Maɓallan kibiya na sama da ƙasa (ko motsawa sama da ƙasa a kan kwandonka) suna saita kusurwa; Sarari yana fara ma'aunin ƙarfi, Sarari kuma yana jefawa — ko ka danna ka riƙe a kan kwandonka sannan ka saki."
     },
     "screen": {
       "title": "Allon {{name}}",

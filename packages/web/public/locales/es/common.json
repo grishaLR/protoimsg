@@ -325,6 +325,11 @@
         "chip": "Casco Antiguo · todos",
         "chipFof": "Casco Antiguo · amigos de amigos",
         "enter": "Casco Antiguo. Aquí te puede ver cualquiera, y puedes hablar cuando estás cerca."
+      },
+      "arcadeRestroom": {
+        "chip": "Baños · todos",
+        "chipFof": "Baños · amigos de amigos",
+        "enter": "Baños. Cualquiera puede verte aquí y puedes hablar cuando estás cerca."
       }
     },
     "doors": {
@@ -402,8 +407,8 @@
         "jukebox": "Rocola",
         "pool": "Billar",
         "airHockey": "Hockey de aire",
-        "pingPong": "Ping pong",
-        "foosball": "Futbolito",
+        "skeeBall": "Skee-ball",
+        "basketball": "Baloncesto",
         "concessions": "Snacks",
         "prizes": "Mostrador de premios",
         "restrooms": "Baños"
@@ -762,6 +767,60 @@
         "nameRejected": "Ese nombre no está permitido. Prueba otro.",
         "openRack": "{{name}} aún no ha armado la mesa, así que cualquiera en la mesa puede hacerlo."
       }
+    },
+    "race": {
+      "someone": "Alguien",
+      "you": "Tú",
+      "close": "Cerrar",
+      "free": "Libre",
+      "waitlist": "Lista de espera",
+      "nobodyWaiting": "No hay nadie esperando.",
+      "join": "Ocupar un carril",
+      "joinList": "Apuntarse a la lista",
+      "leave": "Retirarse",
+      "leaveList": "Salir de la lista",
+      "start": "Empezar",
+      "power": "Fuerza (Espacio)",
+      "clock": "{{s}} s",
+      "points": "{{score}} pts",
+      "nextUp": "Juega la próxima ronda",
+      "open": "Acércate a un carril para jugar.",
+      "ready": "Pulsa Empezar cuando estés listo. Cualquiera en un carril puede hacerlo.",
+      "readyOther": "Esperando a que alguien en un carril pulse Empezar.",
+      "queued": "Eres el número {{n}} de la lista de espera.",
+      "countdown": "Empieza en {{s}}…",
+      "nextRound": "Hay una ronda en juego. Entras en la siguiente.",
+      "watching": "Hay una ronda en juego.",
+      "won": "¡{{names}} ganó con {{score}}! Quien gana, sigue.",
+      "scored": "Has hecho {{points}} ({{total}} en total).",
+      "missed": "Esta vez, ningún punto ({{total}} en total)."
+    },
+    "skeeBall": {
+      "title": "Skee-ball",
+      "canvasLabel": "Tres carriles de skee-ball",
+      "lanes": "Carriles",
+      "lane": "Carril {{n}}",
+      "balls": "Bolas: {{n}}/{{total}}",
+      "yourTurn": "¡Lanza! Bolas restantes: {{left}}.",
+      "done": "Has lanzado las nueve. Esperando a los demás.",
+      "throw": "Lanzar (Espacio)",
+      "aimLeft": "Apuntar a la izquierda",
+      "aimRight": "Apuntar a la derecha",
+      "help": "Ocupa un carril y pulsa Empezar (cualquiera en un carril puede). Todos lanzan nueve bolas a la vez y gana la mejor puntuación. Apunta con las flechas o moviéndote sobre tu carril; Espacio pone en marcha el medidor de fuerza y Espacio otra vez lanza — o mantén pulsado sobre tu carril y suelta. Los anillos dan de 10 a 50 y los agujeros de las esquinas, 100."
+    },
+    "basketball": {
+      "title": "Baloncesto",
+      "canvasLabel": "Tres canastas de baloncesto",
+      "lanes": "Canastas",
+      "lane": "Canasta {{n}}",
+      "shots": "Tiros: {{n}}",
+      "yourTurn": "¡Tira! Cada canasta vale 2.",
+      "hot": "¡Últimos segundos! Cada canasta vale 3.",
+      "throw": "Tirar (Espacio)",
+      "flatter": "Más plano",
+      "steeper": "Más alto",
+      "angle": "Ángulo {{n}}°",
+      "help": "Ocupa una canasta y pulsa Empezar (cualquiera en una canasta puede). Todos tiran a la vez durante 45 segundos y gana quien más puntos tenga; las canastas de los últimos 10 segundos valen 3. Las flechas arriba y abajo (o moverte arriba y abajo en tu canasta) fijan el ángulo; Espacio pone en marcha el medidor de fuerza y Espacio otra vez tira — o mantén pulsado sobre tu canasta y suelta."
     },
     "screen": {
       "title": "Pantalla de {{name}}",

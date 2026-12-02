@@ -847,6 +847,8 @@ export function sceneSigns(
       },
     ];
   }
+  // Everything below is the square's: a district (Old Town) has none of it.
+  if (kind !== 'square') return [];
   const signs: SignSpec[] = gates.map((g) => ({
     id: `gate:${g.owner}`,
     x: ((SL.gateSlots[g.slot] ?? 0) + 1) * TOWN_TILE,
