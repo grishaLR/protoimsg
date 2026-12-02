@@ -1,9 +1,30 @@
 import { beforeEach, describe, it, expect, vi } from 'vitest';
-import { TOWN_DEFAULT_LAYOUT, type TownPlacement } from '@protoimsg/shared';
+import {
+  TOWN_DEFAULT_LAYOUT,
+  TOWN_HOME_ROOMS_STARTER,
+  TOWN_HOME_STRUCTURE,
+  TOWN_LAYOUT_VERSION,
+  type TownPlacement,
+} from '@protoimsg/shared';
 import type { Sql } from '../db/client.js';
-import { IndexedTownLayouts, placementsFromRecord, recordTime } from './layouts.js';
+import {
+  IndexedTownLayouts,
+  placementsFromRecord,
+  recordTime,
+  styleFromRecord,
+} from './layouts.js';
 
 const A = 'did:plc:a';
+
+describe('styleFromRecord', () => {
+  it('reads a known style, and falls back to the default for anything else', () => {
+    expect(styleFromRecord({ style: 'georgian' })).toBe('georgian');
+    expect(styleFromRecord({ style: 'castle' })).toBe('suburb');
+    expect(styleFromRecord({ style: 42 })).toBe('suburb');
+    expect(styleFromRecord({})).toBe('suburb');
+    expect(styleFromRecord(null)).toBe('suburb');
+  });
+});
 
 describe('placementsFromRecord', () => {
   it('reads a valid record', () => {
@@ -12,9 +33,29 @@ describe('placementsFromRecord', () => {
         $type: 'app.protoimsg.town.layout',
         space: 'home',
         placements: [{ builtin: 'armchair', x: 3, y: 4 }],
+        version: TOWN_LAYOUT_VERSION,
         updatedAt: '2026-10-24T00:00:00Z',
       }),
     ).toEqual([{ builtin: 'armchair', x: 3, y: 4 }]);
+  });
+
+  it('gives a home saved before open plan the new rooms’ starter furniture, once', () => {
+    const old = placementsFromRecord(A, 'home', {
+      space: 'home',
+      placements: [{ builtin: 'armchair', x: 3, y: 4 }],
+      updatedAt: '2026-10-24T00:00:00Z',
+    });
+    // The walls, doors and floors between rooms, the owner's own piece, then
+    // every starter piece (they all fit).
+    expect(old[TOWN_HOME_STRUCTURE.length]).toEqual({ builtin: 'armchair', x: 3, y: 4 });
+    expect(old).toHaveLength(TOWN_HOME_STRUCTURE.length + 1 + TOWN_HOME_ROOMS_STARTER.length);
+    // A yard, or a current home, is left as it is.
+    expect(
+      placementsFromRecord(A, 'yard', {
+        space: 'yard',
+        placements: [{ builtin: 'pine', x: 4, y: 4 }],
+      }),
+    ).toEqual([{ builtin: 'pine', x: 4, y: 4 }]);
   });
 
   it("ignores a record for another space or one that isn't a layout", () => {
@@ -35,7 +76,7 @@ vi.mock('./queries.js', () => ({
   getTownLayout: async (_sql: unknown, did: string, space: string) => {
     const row = table.get(`${did}|${space}`);
     if (readGate) await readGate;
-    return row ? row.placements : null;
+    return row ? { placements: row.placements, style: 'suburb', version: 3 } : null;
   },
   upsertTownLayout: (
     _sql: unknown,
@@ -58,6 +99,7 @@ const chair = (x: number): TownPlacement => ({ builtin: 'armchair', x, y: 4 });
 const record = (x: number, updatedAt: string) => ({
   space: 'home',
   placements: [chair(x)],
+  version: TOWN_LAYOUT_VERSION,
   updatedAt,
 });
 

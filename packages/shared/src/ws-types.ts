@@ -1,7 +1,7 @@
 /** WebSocket message types — shared contract between server and client */
 import type { PoolCloth, PoolShotWire, PoolTableView } from './pool.js';
-import type { TownGate } from './town.js';
-import type { TownPlacement, TownSpace } from './town-build.js';
+import type { TownGate, TownTheaterScreenView } from './town.js';
+import type { TownHouseStyle, TownPlacement, TownSpace } from './town-build.js';
 
 /** Portable ICE candidate — mirrors browser RTCIceCandidateInit without DOM dep */
 export interface IceCandidateInit {
@@ -181,6 +181,24 @@ export type PoolMessage = WsMessageBase & { type: 'pool' } & (
     | { action: 'shot'; seq: number; shot: PoolShotWire }
   );
 
+/**
+ * A free screen's remote, from someone in that screening room. `pick` plays a
+ * past stream (its at-uri; the server checks it's one the picker offers),
+ * `play` / `pause` / `seek` (to `position` seconds) drive it, `offer` hands
+ * the remote to someone in the room (`to`, a DID), `answer` takes or turns
+ * down what you were offered, and `take` grabs a remote nobody has. All but
+ * `answer` and `take` are the holder's alone.
+ */
+export type TheaterMessage = WsMessageBase & { type: 'theater' } & (
+    | { action: 'pick'; uri: string }
+    | { action: 'play' }
+    | { action: 'pause' }
+    | { action: 'seek'; position: number }
+    | { action: 'offer'; to: string }
+    | { action: 'answer'; accept: boolean }
+    | { action: 'take' }
+  );
+
 // Town (spatial world) Client → Server messages
 
 /**
@@ -357,7 +375,8 @@ export type ClientMessage =
   | TownJoinAskMessage
   | TownJoinAnswerMessage
   | TownLayoutSavedMessage
-  | PoolMessage;
+  | PoolMessage
+  | TheaterMessage;
 
 // Server → Client messages
 
@@ -555,6 +574,8 @@ export interface TownStateEvent extends WsMessageBase {
     canKnock?: boolean;
     /** A home or neighborhood: its owner's design (validated), or the default. */
     layout?: TownPlacement[];
+    /** A home or neighborhood: how it looks (its owner's chosen style, or the default). */
+    style?: TownHouseStyle;
     /** Your own home: whether your door takes knocks (shared by all your tabs). */
     knockingOpen?: boolean;
     /**
@@ -624,7 +645,7 @@ export interface TownJoinResultEvent extends WsMessageBase {
 /** The space you're in was redesigned by its owner. */
 export interface TownLayoutEvent extends WsMessageBase {
   type: 'town_layout';
-  data: { space: TownSpace; placements: TownPlacement[] };
+  data: { space: TownSpace; placements: TownPlacement[]; style: TownHouseStyle };
 }
 
 /** Whether you may knock here changed (the owner edited their inner circle). */
@@ -655,6 +676,12 @@ export interface TownGuestsEvent extends WsMessageBase {
 export interface PoolStateEvent extends WsMessageBase {
   type: 'pool_state';
   data: PoolTableView;
+}
+
+/** A free screen's state — sent to everyone in that screening room when it changes. */
+export interface TheaterScreenEvent extends WsMessageBase {
+  type: 'theater_screen';
+  data: TownTheaterScreenView;
 }
 
 /** Your gate row changed (someone added or removed you from their community). */
@@ -792,6 +819,7 @@ export type ServerMessage =
   | TownDeniedEvent
   | TownGatesEvent
   | PoolStateEvent
+  | TheaterScreenEvent
   | TownKnockRequestEvent
   | TownKnockEndEvent
   | TownKnockResultEvent

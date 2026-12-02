@@ -31,6 +31,7 @@ import { getMetricsText, getMetricsContentType, observeHttpRequestDuration } fro
 import { checkHealth } from './health.js';
 import { audioProxyRouter } from './audio-proxy.js';
 import { gamesRouter } from './games/router.js';
+import { TheaterService, theaterRouter } from './town/theater.js';
 import type { GameService } from './games/service.js';
 import type { RunStore } from './games/run-store.js';
 
@@ -57,6 +58,7 @@ export function createApp(
   groupCallService?: GroupCallService | null,
   gameService?: GameService,
   runStore?: RunStore | null,
+  theater?: TheaterService,
 ): Express {
   const app = express();
   // Trust one proxy hop (Fly.io) so req.ip reflects the real client IP
@@ -191,6 +193,16 @@ export function createApp(
       gamesRouter(gameService, runStore, requireAuth, createRateLimitMiddleware(rateLimiter)),
     );
   }
+
+  // Town theater — what's showing in the square's screening rooms (stream.place)
+  app.use(
+    '/api/town/theater',
+    requireAuth,
+    theaterRouter(
+      theater ?? new TheaterService(globalBans),
+      createRateLimitMiddleware(rateLimiter),
+    ),
+  );
 
   // GIF proxy (optional — mounted when either GIPHY_API_KEY or KLIPY_API_KEY is set)
   if ((giphyApiKey || klipyApiKey) && gifRateLimiter) {

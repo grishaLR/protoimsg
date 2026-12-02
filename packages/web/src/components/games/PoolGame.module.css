@@ -34,7 +34,7 @@
   cursor: grab;
   touch-action: none;
   user-select: none;
-  border-block-end: var(--cm-space-0.5) solid var(--color-base-300);
+  border-block-end: var(--cm-space-0-5) solid var(--color-base-300);
 }
 
 .titleBar:active {
@@ -59,7 +59,7 @@
   font-size: var(--cm-text-xs);
   color: var(--color-base-content);
   background: none;
-  border: var(--cm-space-0.5) solid var(--color-base-300);
+  border: var(--cm-space-0-5) solid var(--color-base-300);
   border-radius: var(--cm-radius-sm);
   cursor: pointer;
 }
@@ -89,14 +89,14 @@
   background: var(--color-base-100);
   border-color: var(--color-base-content);
   /* A thicker frame drawn inside, so choosing doesn't shift the row. */
-  box-shadow: inset 0 0 0 var(--cm-space-0.5) var(--color-base-content);
+  box-shadow: inset 0 0 0 var(--cm-space-0-5) var(--color-base-content);
   font-weight: 700;
 }
 
 .swatch {
   inline-size: var(--cm-space-4);
   block-size: var(--cm-space-4);
-  border: var(--cm-space-0.5) solid var(--color-base-content);
+  border: var(--cm-space-0-5) solid var(--color-base-content);
   border-radius: var(--cm-radius-sm);
 }
 
@@ -128,7 +128,7 @@
   font-size: var(--cm-text-xs);
   color: var(--color-base-content);
   background: var(--cm-surface-button);
-  border: var(--cm-space-0.5) solid var(--color-base-300);
+  border: var(--cm-space-0-5) solid var(--color-base-300);
   border-radius: var(--cm-radius-sm);
   cursor: pointer;
 }
@@ -181,7 +181,7 @@
   align-items: center;
   gap: var(--cm-space-2);
   padding: var(--cm-space-1);
-  border: var(--cm-space-0.5) solid transparent;
+  border: var(--cm-space-0-5) solid transparent;
   border-radius: var(--cm-radius-sm);
 }
 
@@ -236,7 +236,7 @@
   font-size: var(--cm-text-xs);
   color: var(--color-base-content);
   background: var(--color-base-100);
-  border: var(--cm-space-0.5) solid var(--color-base-300);
+  border: var(--cm-space-0-5) solid var(--color-base-300);
   border-radius: var(--cm-radius-sm);
 }
 
@@ -279,7 +279,7 @@
   margin: var(--cm-space-0) var(--cm-space-0) var(--cm-space-1);
   font-size: var(--cm-text-xs);
   font-weight: 700;
-  letter-spacing: var(--cm-space-0.5);
+  letter-spacing: var(--cm-space-0-5);
   text-transform: uppercase;
 }
 
@@ -355,7 +355,7 @@
   font-size: var(--cm-text-xs);
   color: var(--color-base-content);
   background: var(--cm-surface-button);
-  border: var(--cm-space-0.5) solid var(--color-base-300);
+  border: var(--cm-space-0-5) solid var(--color-base-300);
   border-radius: var(--cm-radius-sm);
   box-shadow: var(--cm-raised);
   cursor: pointer;

@@ -35,3 +35,11 @@
     padding-bottom: var(--cm-tab-bar-h);
   }
 }
+
+/* While the town's code loads. */
+.townLoading {
+  margin: auto;
+  padding: var(--cm-space-8);
+  font-size: var(--cm-text-sm);
+  opacity: 0.75;
+}

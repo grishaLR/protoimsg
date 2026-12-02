@@ -8,6 +8,7 @@ import {
   TOWN_JOIN_ASK_MS,
   TOWN_KNOCK_MS,
   TOWN_SQUARE_LAYOUT,
+  TOWN_SCREEN_KINDS,
   townArrival,
   townClamp,
   townGateArrival,
@@ -16,6 +17,8 @@ import {
 } from '@protoimsg/shared';
 import type {
   PoolMessage,
+  TheaterMessage,
+  TownScreenKind,
   PresenceVisibility,
   ServerMessage,
   TownPeer,
@@ -41,6 +44,8 @@ const UNKNOWN_OWNER_BLOCKS: OwnerBlocks = {
 };
 import { assignRooms, buildClusters, type ClusterRules, type ProxNode } from './town-proximity.js';
 import { PoolTable } from './pool-table.js';
+import { TheaterScreens } from './theater-screens.js';
+import type { TheaterService } from '../town/theater.js';
 
 const log = createLogger('town');
 
@@ -254,6 +259,10 @@ function spaceOf(kind: 'home' | 'neighborhood'): TownSpace {
   return kind === 'home' ? 'home' : 'yard';
 }
 
+function isScreenKind(kind: string): kind is TownScreenKind {
+  return (TOWN_SCREEN_KINDS as readonly string[]).includes(kind);
+}
+
 function didPair(a: string, b: string): string {
   return a < b ? `${a}|${b}` : `${b}|${a}`;
 }
@@ -354,13 +363,49 @@ export class TownRoom {
     },
   });
 
+  /** The theater's free screens: the remote, and what's playing, in each screening room with nothing live. */
+  private theaterScreens: TheaterScreens | null = null;
+
   constructor(
     private blockService: BlockService,
     private voice: TownVoice | null = null,
     private graph: TownGraph = { ...EMPTY_TOWN_GRAPH },
     private ownerBlockLists: OwnerBlocks = { ...UNKNOWN_OWNER_BLOCKS },
     private layouts: TownLayouts = defaultTownLayouts(),
+    theater: TheaterService | null = null,
   ) {
+    if (theater) {
+      const screens = new TheaterScreens({
+        watchers: (kind) =>
+          [...this.members.values()]
+            .filter((m) => m.scene === kind)
+            .map((m) => ({ ws: m.ws, did: m.did })),
+        isLive: (kind) => theater.isLive(kind),
+        video: (uri) => theater.video(uri),
+        blocked: (a, b) => this.blockService.isBlocked(a, b),
+        canSee: (viewer, did) => {
+          const v = this.members.get(viewer);
+          if (!v) return false;
+          for (const o of this.members.values()) {
+            if (o.did === did && o.scene === v.scene) return this.canSee(v, o);
+          }
+          return false;
+        },
+        seeEachOther: (kind, a, b) => {
+          const here = [...this.members.values()].filter((m) => m.scene === kind);
+          return here.some(
+            (ma) =>
+              ma.did === a &&
+              here.some((mb) => mb.did === b && this.canSee(ma, mb) && this.canSee(mb, ma)),
+          );
+        },
+        send: (ws, msg) => {
+          this.sendTo(ws, msg);
+        },
+      });
+      theater.setFreeScreens(screens);
+      this.theaterScreens = screens;
+    }
     layouts.onChange = (owner, space) => {
       this.layoutChanged(owner, space);
     };
@@ -505,6 +550,13 @@ export class TownRoom {
     const m = this.members.get(ws);
     if (!m || m.kind !== 'arcade') return;
     this.poolTable.command(ws, m.did, msg);
+  }
+
+  /** Something asked of a free screen's remote — only from inside that screening room. */
+  theater(ws: WebSocket, msg: TheaterMessage): void {
+    const m = this.members.get(ws);
+    if (!m || !isScreenKind(m.kind)) return;
+    this.theaterScreens?.command(m.did, m.kind, msg);
   }
 
   /** Friends-of-friends mode on/off for this socket (applies in the square). */
@@ -745,13 +797,21 @@ export class TownRoom {
         ...(row ? { gates: row.gates, moreGates: row.more } : {}),
         ...(canKnock !== undefined ? { canKnock } : {}),
         ...(knockingOpen !== undefined ? { knockingOpen } : {}),
-        ...('owner' in scene ? { layout: this.layouts.get(scene.owner, spaceOf(scene.kind)) } : {}),
+        ...('owner' in scene
+          ? {
+              layout: this.layouts.get(scene.owner, spaceOf(scene.kind)),
+              style: this.layouts.styleOf(scene.owner, spaceOf(scene.kind)),
+            }
+          : {}),
         ...(scene.kind === 'neighborhood' && scene.owner !== did ? { windowLit } : {}),
         ...(reason ? { reason } : {}),
       },
     });
     if (prev && prev.scene !== id) this.leftScene(prev);
     if (scene.kind === 'arcade' && prev?.scene !== id) this.poolTable.greet(ws, did);
+    if (isScreenKind(scene.kind) && prev?.scene !== id) {
+      this.theaterScreens?.greet(ws, did, scene.kind);
+    }
     if (scene.kind === 'home' && scene.owner === did) this.sendGuests(did);
     // The owner came home or went out: their window changes for visitors.
     const homeOwner = scene.kind === 'home' ? scene.owner : null;
@@ -1092,18 +1152,22 @@ export class TownRoom {
   // ── The lit window ────────────────────────────────────────────────────
 
   /**
-   * Narrow `visibleTo` by where `did` stands in town: home → inner circle,
-   * a neighborhood → community, the square or the arcade with
-   * friends-of-friends on → community. Across all their sockets the most private wins — so another
-   * tab (or a reconnect) re-sending a wider setting can't undo it.
+   * Narrow `visibleTo` by where `did` stands in town: a neighborhood →
+   * community; a public scene with friends-of-friends on → community; a
+   * home (yours or one you're visiting) doesn't narrow it — the town opens
+   * there. Across all their sockets the most private wins — so another tab
+   * (or a reconnect) re-sending a wider setting can't undo it.
    */
   capVisibility(did: string, visibleTo: PresenceVisibility): PresenceVisibility {
     let v = visibleTo;
     for (const m of this.members.values()) {
       if (m.did !== did) continue;
+      // Your own home doesn't narrow it: the town opens there, so it would
+      // hide everyone who's just signed in. Outside, your yard shows you to
+      // your community; friends-of-friends mode narrows the public scenes.
       const cap: PresenceVisibility =
         m.kind === 'home'
-          ? 'inner-circle'
+          ? 'everyone'
           : m.kind === 'neighborhood' || this.fofDids.has(did)
             ? 'community'
             : 'everyone';
@@ -1167,8 +1231,11 @@ export class TownRoom {
   private layoutChanged(owner: string, space: TownSpace): void {
     const id = townSceneId({ kind: space === 'home' ? 'home' : 'neighborhood', owner });
     const placements = this.layouts.get(owner, space);
+    const style = this.layouts.styleOf(owner, space);
     for (const m of this.members.values()) {
-      if (m.scene === id) this.sendTo(m.ws, { type: 'town_layout', data: { space, placements } });
+      if (m.scene === id) {
+        this.sendTo(m.ws, { type: 'town_layout', data: { space, placements, style } });
+      }
     }
   }
 
@@ -1226,6 +1293,13 @@ export class TownRoom {
 
   /** `m` (its previous state) just left its scene — or town. */
   private leftScene(m: TownMember): void {
+    // Out of a screening room (their last socket there): the remote moves on.
+    if (
+      isScreenKind(m.kind) &&
+      ![...this.members.values()].some((o) => o.did === m.did && o.scene === m.scene)
+    ) {
+      this.theaterScreens?.left(m.did, m.kind);
+    }
     // Out of the arcade (their last socket there): off the pool table and its list.
     if (
       m.kind === 'arcade' &&
@@ -1269,6 +1343,7 @@ export class TownRoom {
   private recheckAll(): void {
     if (this.disposed) return;
     this.poolTable.recheck();
+    this.theaterScreens?.recheck();
     const removed: TownMember[] = [];
     for (const m of this.members.values()) {
       if (m.kind === 'square') {
@@ -1552,6 +1627,7 @@ export class TownRoom {
   dispose(): void {
     this.disposed = true;
     this.poolTable.dispose();
+    this.theaterScreens?.dispose();
     if (this.proximityTimer) clearTimeout(this.proximityTimer);
     if (this.viewTimer) clearTimeout(this.viewTimer);
     if (this.hereTimer) clearTimeout(this.hereTimer);

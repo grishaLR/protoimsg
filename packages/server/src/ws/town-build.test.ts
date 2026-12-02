@@ -1,5 +1,11 @@
 import { describe, it, expect } from 'vitest';
-import { TOWN_DEFAULT_LAYOUT, townFootprint, validateTownLayout } from '@protoimsg/shared';
+import {
+  TOWN_DEFAULT_LAYOUT,
+  TOWN_MAX_FLOORS,
+  townFootprint,
+  upgradeTownLayout,
+  validateTownLayout,
+} from '@protoimsg/shared';
 
 describe('validateTownLayout', () => {
   it('keeps the default home and yard exactly as they are', () => {
@@ -30,14 +36,18 @@ describe('validateTownLayout', () => {
   });
 
   it('keeps everything on buildable tiles, off the door strip and the yard path', () => {
-    // Off the floor (back wall), past the right wall, in front of the door.
+    // Off the floor (back wall), past the right wall, in front of the door,
+    // out in the corner below the living room (and on its wall).
     expect(
       validateTownLayout(
         'home',
         [
           { builtin: 'plant', x: 3, y: 1 },
-          { builtin: 'couch', x: 12, y: 5 },
+          { builtin: 'couch', x: 30, y: 5 },
           { builtin: 'plant', x: 6, y: 8 },
+          { builtin: 'rug', x: 5, y: 11 },
+          { builtin: 'plant', x: 13, y: 12 },
+          { builtin: 'plant', x: 9, y: 9 },
         ],
         null,
       ),
@@ -112,10 +122,14 @@ describe('validateTownLayout', () => {
     ).toEqual([{ builtin: 'couch', x: 6, y: 3, rotation: 1 }]);
     expect(townFootprint({ builtin: 'couch', rotation: 3 })).toEqual({ w: 1, h: 2 });
     expect(townFootprint({ builtin: 'couch', rotation: 2 })).toEqual({ w: 2, h: 1 });
-    // A plant looks the same every way: its turn is dropped.
+    // A wardrobe doesn't turn (what it shows hangs on its front): its turn is dropped.
     expect(
-      validateTownLayout('home', [{ builtin: 'plant', x: 6, y: 3, rotation: 2 }], null),
-    ).toEqual([{ builtin: 'plant', x: 6, y: 3 }]);
+      validateTownLayout('home', [{ builtin: 'wardrobe', x: 6, y: 3, rotation: 2 }], null),
+    ).toEqual([{ builtin: 'wardrobe', x: 6, y: 3 }]);
+    // Everything you furnish with turns, the toilet included.
+    expect(
+      validateTownLayout('home', [{ builtin: 'toilet', x: 6, y: 3, rotation: 1 }], null),
+    ).toEqual([{ builtin: 'toilet', x: 6, y: 3, rotation: 1 }]);
   });
 
   it('lets you plant right along the path, never on it', () => {
@@ -216,5 +230,77 @@ describe('wardrobe display lists', () => {
 
   it('is indoors only', () => {
     expect(validateTownLayout('yard', [{ builtin: 'wardrobe', x: 5, y: 5 }], OWNER)).toEqual([]);
+  });
+});
+
+describe('walls, doors and floors', () => {
+  it('stands a door only in a straight wall', () => {
+    const wall = (x: number, y: number) => ({ builtin: 'wall', x, y });
+    // Walls either side: kept. Alone, or with a wall on one side only: dropped.
+    expect(
+      validateTownLayout('home', [wall(4, 5), { builtin: 'door', x: 5, y: 5 }, wall(6, 5)], null),
+    ).toHaveLength(3);
+    expect(validateTownLayout('home', [{ builtin: 'door', x: 5, y: 5 }], null)).toEqual([]);
+    expect(
+      validateTownLayout('home', [wall(4, 5), { builtin: 'door', x: 5, y: 5 }], null),
+    ).toHaveLength(1);
+    // Against the house's own wall counts too.
+    expect(
+      validateTownLayout('home', [{ builtin: 'door', x: 1, y: 5 }, wall(2, 5)], null),
+    ).toHaveLength(2);
+  });
+
+  it('never lets walls shut part of the home off (a door is the way through)', () => {
+    // A wall right across the kitchen (x 14, top to bottom) would cut the back off.
+    const across = Array.from({ length: 15 }, (_, i) => ({ builtin: 'wall', x: 14, y: 2 + i }));
+    const kept = validateTownLayout('home', across, null);
+    expect(kept.length).toBeLessThan(across.length);
+  });
+
+  it('paints one floor a tile, up to the cap', () => {
+    expect(
+      validateTownLayout(
+        'home',
+        [
+          { builtin: 'floorOak', x: 3, y: 3 },
+          { builtin: 'floorMarble', x: 3, y: 3 },
+          { builtin: 'rug', x: 3, y: 3 },
+        ],
+        null,
+      ),
+    ).toEqual([
+      { builtin: 'floorOak', x: 3, y: 3 },
+      { builtin: 'rug', x: 3, y: 3 },
+    ]);
+    const all = [];
+    for (let y = 2; y < 17; y++)
+      for (let x = 1; x < 31; x++) all.push({ builtin: 'floorStone', x, y });
+    expect(validateTownLayout('home', all, null).length).toBeLessThanOrEqual(TOWN_MAX_FLOORS);
+  });
+
+  it('upgrades a hostile old record quickly (it comes from anyone on the network)', () => {
+    // Thousands of beds piled in the living room, no version: at most one moves.
+    const beds = Array.from({ length: 2000 }, () => ({ builtin: 'bed', x: 1, y: 2 }));
+    const start = performance.now();
+    const kept = validateTownLayout('home', upgradeTownLayout('home', beds, 1), null);
+    expect(performance.now() - start).toBeLessThan(1500);
+    expect(kept.filter((p) => p.builtin === 'bed').length).toBeLessThanOrEqual(2);
+  });
+
+  it('moves a bed out of the living room into the bedroom, once', () => {
+    const before = [
+      { builtin: 'bed', x: 9, y: 4 },
+      { builtin: 'nightstand', x: 11, y: 4 },
+    ];
+    const after = validateTownLayout('home', upgradeTownLayout('home', before, 2), null);
+    expect(after.find((p) => p.builtin === 'bed')).toMatchObject({ x: 14, y: 10 });
+    expect(after.filter((p) => p.builtin === 'bed')).toHaveLength(1);
+    // A current home is left as it is.
+    expect(upgradeTownLayout('home', before, 3)).toBe(before);
+    // No version, but saved since the release: written by something that
+    // doesn't know about versions. As written (nothing put back).
+    expect(upgradeTownLayout('home', before, 1, '2027-01-05T00:00:00Z')).toBe(before);
+    // Saved before the release: brought up to date.
+    expect(upgradeTownLayout('home', before, 1, '2026-11-01T00:00:00Z')).not.toBe(before);
   });
 });

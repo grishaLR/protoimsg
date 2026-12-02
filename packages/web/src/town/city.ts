@@ -3,7 +3,7 @@
 // which sheet tile goes where — so the engine draws it and tests can check
 // it against the layout in @protoimsg/shared.
 
-import { TOWN_SQUARE_LAYOUT } from '@protoimsg/shared';
+import { TOWN_SQUARE_LAYOUT, TOWN_STATION_STAIRS } from '@protoimsg/shared';
 import type { TownBuildingId, TownRect } from '@protoimsg/shared';
 import { carRect, type CarArt, type ParkedCar } from './cars';
 import type { TrafficLoop } from './traffic';
@@ -95,6 +95,7 @@ function groundAt(x: number, y: number): Cell | null {
   }
   if (sidewalkRows().includes(y)) return WALK_CURB;
   if (S.paths.some((p) => inRect(p, x, y))) return WALK;
+  if (inRect(STATION_FORECOURT, x, y)) return WALK;
   const top = S.streets[0].y + S.streets[0].h;
   const bottom = S.streets[1].y - 1;
   if (y > top && y < bottom && sidewalkCols().includes(x)) return WALK;
@@ -326,11 +327,10 @@ export const SQUARE_PROPS: readonly Prop[] = [
       h: 1,
     }),
   ),
-  { art: 'bigTree', x: 11, y: 8, w: 3, h: 2 },
   { art: 'tree', x: 4, y: 34, w: 2, h: 1 },
   { art: 'bigTree', x: 13, y: 34, w: 3, h: 2 },
-  { art: 'tree', x: 24, y: 35, w: 2, h: 1 },
-  { art: 'bush', x: 30, y: 34, w: 1, h: 1 },
+  { art: 'tree', x: 20, y: 35, w: 2, h: 1 },
+  { art: 'bush', x: 34, y: 35, w: 1, h: 1 },
   { art: 'bigTree', x: 38, y: 34, w: 3, h: 2 },
   { art: 'tree', x: 48, y: 35, w: 2, h: 1 },
 ];
@@ -420,6 +420,48 @@ export const SQUARE_TRAFFIC: readonly TrafficLoop[] = [
   },
 ];
 
+/**
+ * The nursery's greenhouse, right beside it (scenery: its glass roof rises
+ * a row above these tiles, which it stands on).
+ */
+export const GREENHOUSE: TownRect = {
+  x: S.buildings.nursery.x + S.buildings.nursery.w + 1,
+  y: S.buildings.nursery.y,
+  w: 4,
+  h: 4,
+};
+
+/** Paving around the top of Downtown Station's stairs, off Second Street's sidewalk. */
+export const STATION_FORECOURT: TownRect = { x: 24, y: 33, w: 8, h: 3 };
+
+/**
+ * Streetlamps round the dealer's lot: its corners, and halfway down its far
+ * side (the near side, by the avenue, is the way in).
+ */
+export const LOT_LAMPS: readonly TownRect[] = [
+  { x: L.x, y: L.y, w: 1, h: 1 },
+  { x: L.x + L.w - 1, y: L.y, w: 1, h: 1 },
+  { x: L.x, y: L.y + Math.floor(L.h / 2), w: 1, h: 1 },
+  { x: L.x, y: L.y + L.h - 1, w: 1, h: 1 },
+  { x: L.x + L.w - 1, y: L.y + L.h - 1, w: 1, h: 1 },
+];
+
+/** Downtown Station's network map, beside its stairs on the other side. */
+export const STATION_MAP: TownRect = {
+  x: TOWN_STATION_STAIRS.x + TOWN_STATION_STAIRS.w,
+  y: TOWN_STATION_STAIRS.y,
+  w: 2,
+  h: 1,
+};
+
+/** Downtown Station's sign, beside the top of its stairs. */
+export const STATION_SIGN: TownRect = {
+  x: TOWN_STATION_STAIRS.x - 1,
+  y: TOWN_STATION_STAIRS.y,
+  w: 1,
+  h: 1,
+};
+
 /** Tiles the square's buildings and props stand on (not walkable). */
 export function cityBlocks(): Set<string> {
   const out = new Set<string>();
@@ -429,6 +471,11 @@ export function cityBlocks(): Set<string> {
     }
   };
   for (const r of Object.values(S.buildings)) block(r);
+  block(GREENHOUSE);
+  block(TOWN_STATION_STAIRS);
+  block(STATION_SIGN);
+  block(STATION_MAP);
+  for (const r of LOT_LAMPS) block(r);
   for (const p of SQUARE_PROPS) block(p);
   for (const c of SQUARE_CARS) block(carRect(c));
   return out;

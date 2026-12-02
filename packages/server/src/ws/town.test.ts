@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import type { WebSocket } from 'ws';
 import {
   TOWN_DEFAULT_LAYOUT,
+  TOWN_DEFAULT_STYLE,
   TOWN_PROXIMITY,
   TOWN_SQUARE_LAYOUT,
   TOWN_TILE,
@@ -703,8 +704,8 @@ describe('TownRoom views (scene privacy, area of interest, batching)', () => {
   it("clamps positions to the scene's bounds", () => {
     const a = fakeWs();
     town.join(a.ws, A, homeOf(A), 5000, 5000, 0);
-    // Home is 14×10 tiles; you stay one tile in from the edge.
-    expect(lastState(a)?.self).toMatchObject({ x: 13 * TOWN_TILE, y: 9 * TOWN_TILE });
+    // Home is 32×18 tiles; you stay one tile in from the edge.
+    expect(lastState(a)?.self).toMatchObject({ x: 31 * TOWN_TILE, y: 17 * TOWN_TILE });
   });
 
   it('only sends avatars within your view, and removes them when they walk out', () => {
@@ -1702,8 +1703,12 @@ describe('TownRoom with relationships (visiting, mutuals, gates, friends of frie
       await enter(a1, A, 'square');
       expect(town.capVisibility(A, 'everyone')).toBe('everyone');
       await enter(a2, A, `home:${A}`);
-      // Any tab re-sending "everyone" is still held to the home tab's cap.
-      expect(town.capVisibility(A, 'everyone')).toBe('inner-circle');
+      // Home doesn't narrow it (the town opens there): your own setting holds.
+      expect(town.capVisibility(A, 'everyone')).toBe('everyone');
+      town.leave(a2.ws);
+      await enter(a2, A, `neighborhood:${A}`);
+      // Any tab re-sending "everyone" is still held to the yard tab's cap.
+      expect(town.capVisibility(A, 'everyone')).toBe('community');
       expect(town.capVisibility(A, 'no-one')).toBe('no-one'); // never widens
       town.leave(a2.ws);
       town.setFof(a1.ws, true);
@@ -1746,6 +1751,7 @@ describe('TownRoom with relationships (visiting, mutuals, gates, friends of frie
       const layouts = {
         get: (owner: string, space: 'home' | 'yard') =>
           store.get(`${owner}|${space}`) ?? TOWN_DEFAULT_LAYOUT[space],
+        styleOf: () => TOWN_DEFAULT_STYLE,
         load: vi.fn(() => Promise.resolve()),
         apply: () => Promise.resolve(),
         refresh: vi.fn((owner: string, space: 'home' | 'yard') => {
@@ -1782,7 +1788,11 @@ describe('TownRoom with relationships (visiting, mutuals, gates, friends of frie
       await enter(c, C, 'square');
       town.layoutSaved(a.ws, 'home');
       expect(layouts.refresh).toHaveBeenCalledWith(A, 'home');
-      expect(sent(a, 'town_layout').at(-1)?.data).toEqual({ space: 'home', placements: designed });
+      expect(sent(a, 'town_layout').at(-1)?.data).toEqual({
+        space: 'home',
+        placements: designed,
+        style: TOWN_DEFAULT_STYLE,
+      });
       expect(sent(b, 'town_layout')).toHaveLength(0);
       expect(sent(c, 'town_layout')).toHaveLength(0);
     });

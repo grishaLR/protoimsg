@@ -55,7 +55,7 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  margin-top: var(--cm-space-0.5);
+  margin-top: var(--cm-space-0-5);
 }
 
 .closeBtn {

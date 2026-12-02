@@ -185,7 +185,7 @@
     },
     "scenes": {
       "home": {
-        "chip": "Tu casa · tu círculo íntimo te ve en línea",
+        "chip": "Tu casa · privada",
         "enter": "Estás en casa. Nadie entra a menos que lo dejes pasar."
       },
       "neighborhood": {
@@ -220,6 +220,111 @@
         "chip": "Arcade · todo el mundo",
         "enter": "El arcade. Cualquiera puede verte aquí y puedes hablar cuando estás cerca.",
         "chipFof": "Arcade · amigos de amigos"
+      },
+      "theater": {
+        "chip": "Teatro · todos",
+        "chipFof": "Teatro · amigos de amigos",
+        "enter": "Teatro. Cualquiera puede verte aquí y puedes hablar cuando estás cerca."
+      },
+      "homeGoods": {
+        "chip": "Artículos para el hogar · todos",
+        "chipFof": "Artículos para el hogar · amigos de amigos",
+        "enter": "Artículos para el hogar. Cualquiera puede verte aquí y puedes hablar cuando estás cerca."
+      },
+      "gallery": {
+        "chip": "Galería de arte · todos",
+        "chipFof": "Galería de arte · amigos de amigos",
+        "enter": "Galería de arte. Cualquiera puede verte aquí y puedes hablar cuando estás cerca."
+      },
+      "grocery": {
+        "chip": "Supermercado · todos",
+        "chipFof": "Supermercado · amigos de amigos",
+        "enter": "Supermercado. Cualquiera puede verte aquí y puedes hablar cuando estás cerca."
+      },
+      "petStore": {
+        "chip": "Tienda de mascotas · todos",
+        "chipFof": "Tienda de mascotas · amigos de amigos",
+        "enter": "Tienda de mascotas. Cualquiera puede verte aquí y puedes hablar cuando estás cerca."
+      },
+      "carDealer": {
+        "chip": "Concesionario · todos",
+        "chipFof": "Concesionario · amigos de amigos",
+        "enter": "Concesionario. Cualquiera puede verte aquí y puedes hablar cuando estás cerca."
+      },
+      "mechanic": {
+        "chip": "Mecánico · todos",
+        "chipFof": "Mecánico · amigos de amigos",
+        "enter": "Mecánico. Cualquiera puede verte aquí y puedes hablar cuando estás cerca."
+      },
+      "nursery": {
+        "chip": "Jardinería y vivero · todos",
+        "chipFof": "Jardinería y vivero · amigos de amigos",
+        "enter": "Jardinería y vivero. Cualquiera puede verte aquí y puedes hablar cuando estás cerca."
+      },
+      "screen1": {
+        "chip": "Sala 1 · todos",
+        "chipFof": "Sala 1 · amigos de amigos",
+        "enter": "Sala 1. Cualquiera puede verte aquí y puedes hablar cuando estás cerca."
+      },
+      "screen2": {
+        "chip": "Sala 2 · todos",
+        "chipFof": "Sala 2 · amigos de amigos",
+        "enter": "Sala 2. Cualquiera puede verte aquí y puedes hablar cuando estás cerca."
+      },
+      "screen3": {
+        "chip": "Sala 3 · todos",
+        "chipFof": "Sala 3 · amigos de amigos",
+        "enter": "Sala 3. Cualquiera puede verte aquí y puedes hablar cuando estás cerca."
+      },
+      "theaterHall": {
+        "chip": "Pasillo del teatro · todos",
+        "chipFof": "Pasillo del teatro · amigos de amigos",
+        "enter": "Pasillo del teatro. Cualquiera puede verte aquí y puedes hablar cuando estás cerca."
+      },
+      "screen4": {
+        "chip": "Sala 4 · todos",
+        "chipFof": "Sala 4 · amigos de amigos",
+        "enter": "Sala 4. Cualquiera puede verte aquí y puedes hablar cuando estás cerca."
+      },
+      "screen5": {
+        "chip": "Sala 5 · todos",
+        "chipFof": "Sala 5 · amigos de amigos",
+        "enter": "Sala 5. Cualquiera puede verte aquí y puedes hablar cuando estás cerca."
+      },
+      "screen6": {
+        "chip": "Sala 6 · todos",
+        "chipFof": "Sala 6 · amigos de amigos",
+        "enter": "Sala 6. Cualquiera puede verte aquí y puedes hablar cuando estás cerca."
+      },
+      "screen7": {
+        "chip": "Sala 7 · todos",
+        "chipFof": "Sala 7 · amigos de amigos",
+        "enter": "Sala 7. Cualquiera puede verte aquí y puedes hablar cuando estás cerca."
+      },
+      "screen8": {
+        "chip": "Sala 8 · todos",
+        "chipFof": "Sala 8 · amigos de amigos",
+        "enter": "Sala 8. Cualquiera puede verte aquí y puedes hablar cuando estás cerca."
+      },
+      "screen9": {
+        "chip": "Sala 9 · todos",
+        "chipFof": "Sala 9 · amigos de amigos",
+        "enter": "Sala 9. Cualquiera puede verte aquí y puedes hablar cuando estás cerca."
+      },
+      "greenhouse": {
+        "chip": "Invernadero · todos",
+        "chipFof": "Invernadero · amigos de amigos",
+        "enter": "Invernadero. Cualquiera puede verte aquí y puedes hablar cuando estás cerca."
+      },
+      "station": {
+        "chip": "Estación Centro · todos",
+        "chipFof": "Estación Centro · amigos de amigos",
+        "enter": "Estación Centro. Aquí te puede ver cualquiera, y puedes hablar cuando estás cerca."
+      },
+      "oldTown": {
+        "chip": "Casco Antiguo · todos",
+        "chipFof": "Casco Antiguo · amigos de amigos",
+        "enter": "Casco Antiguo. Aquí te puede ver cualquiera, y puedes hablar cuando estás cerca."
       }
     },
     "doors": {
@@ -251,6 +356,25 @@
       },
       "leaveArcade": {
         "tooltip": "Volver a la plaza del pueblo."
+      },
+      "lobby": {
+        "label": "Vestíbulo",
+        "tooltip": "Volver al vestíbulo del teatro."
+      },
+      "screen": {
+        "label": "Sala {{n}}",
+        "tooltip": "Entrar a la sala {{n}}."
+      },
+      "screenShowing": {
+        "tooltip": "Sala {{n}}: {{title}} ({{handle}})"
+      },
+      "theaterHall": {
+        "label": "Más salas",
+        "tooltip": "Por el pasillo hay más salas."
+      },
+      "hallway": {
+        "label": "Pasillo",
+        "tooltip": "Vuelve al pasillo."
       }
     },
     "buildings": {
@@ -420,7 +544,7 @@
       "remove": "Quitar",
       "done": "Listo",
       "retry": "Reintentar",
-      "hint": "Haz clic para colocar, o haz clic en una pieza para moverla. El clic derecho quita. Teclas: R gira, E levanta, Enter coloca, Supr quita, [ ] cambia de pieza.",
+      "hint": "Haz clic para colocar. Haz clic en una pieza para seleccionarla; arrástrala para moverla. Teclas: R gira, E levanta, Enter coloca, Supr quita, [ ] cambia de pieza.",
       "hintCarrying": "Haz clic donde va (o pulsa Enter). R la gira, Supr la quita, Esc la devuelve a su sitio.",
       "full": "Ese es el máximo de piezas que caben en un espacio. Quita una para colocar otra.",
       "saving": "Guardando…",
@@ -460,7 +584,38 @@
         "chest": "Cofre",
         "barrel": "Barril",
         "wildflowers": "Flores silvestres",
-        "wardrobe": "Armario"
+        "wardrobe": "Armario",
+        "screen": "Pantalla de streams",
+        "kitchenCounter": "Encimera",
+        "stove": "Fogón",
+        "fridge": "Nevera",
+        "kitchenSink": "Fregadero",
+        "kitchenIsland": "Isla de cocina",
+        "diningChair": "Silla de comedor",
+        "bathtub": "Bañera",
+        "toilet": "Inodoro",
+        "bathSink": "Lavabo",
+        "shower": "Ducha",
+        "washer": "Lavadora",
+        "tallBookcase": "Estantería alta",
+        "readingChair": "Sillón de lectura",
+        "floorLamp": "Lámpara de pie",
+        "fireplace": "Chimenea",
+        "bigPlant": "Planta grande",
+        "diningTable": "Mesa de comedor",
+        "wall": "Pared",
+        "door": "Puerta",
+        "floorOak": "Suelo de roble",
+        "floorParquet": "Parqué",
+        "floorWalnut": "Suelo de nogal",
+        "floorCherry": "Suelo de cerezo",
+        "floorBoards": "Tablas oscuras",
+        "floorGrey": "Tablas grises",
+        "floorChecker": "Ajedrezado",
+        "floorBath": "Azulejos de baño",
+        "floorMosaic": "Mosaico",
+        "floorMarble": "Mármol",
+        "floorStone": "Piedra"
       },
       "consent": {
         "title": "Guarda tus diseños",
@@ -483,7 +638,30 @@
         "look": "Cómo se ve {{title}}",
         "lookIcon": "Icono",
         "lookWorn": "Puesto"
-      }
+      },
+      "styleYard": "Estilo de la casa",
+      "styleHome": "Estilo de las habitaciones",
+      "styles": {
+        "suburb": "Suburbano",
+        "georgian": "Georgiano",
+        "villa": "Villa moderna",
+        "cottage": "Casita de campo"
+      },
+      "hintPaint": "Haz clic y arrastra para pintar · clic derecho (o Quitar) para borrar",
+      "categories": {
+        "living": "Sala",
+        "kitchen": "Cocina y comedor",
+        "bedroom": "Dormitorio",
+        "bath": "Baño",
+        "plants": "Plantas",
+        "storage": "Estantes y almacenaje",
+        "outdoor": "Exterior",
+        "floors": "Suelos",
+        "structure": "Paredes y puertas"
+      },
+      "search": "Buscar piezas",
+      "noResults": "Nada coincide.",
+      "selected": "Seleccionado: {{name}}"
     },
     "sprite": {
       "borrowed": "Por ahora estás usando un sprite predeterminado para tu personaje.",
@@ -584,6 +762,90 @@
         "nameRejected": "Ese nombre no está permitido. Prueba otro.",
         "openRack": "{{name}} aún no ha armado la mesa, así que cualquiera en la mesa puede hacerlo."
       }
+    },
+    "screen": {
+      "title": "Pantalla de {{name}}",
+      "titleYours": "Tu pantalla",
+      "soundOn": "Activar sonido",
+      "soundOff": "Silenciar",
+      "liveBadge": "EN VIVO",
+      "watchLive": "Ver en vivo",
+      "past": "Streams anteriores",
+      "untitled": "Stream sin título",
+      "nothing": "Aún no hay nada. Aquí aparecen los streams de stream.place.",
+      "credit": "Streams de stream.place",
+      "privacy": "Los streams y su chat vienen directamente de stream.place, que ve tu dirección IP mientras miras."
+    },
+    "theater": {
+      "room": "Sala {{n}}",
+      "pastBadge": "STREAM ANTERIOR",
+      "by": "de {{handle}} en stream.place",
+      "open": "Abrir en stream.place",
+      "chatLabel": "Chat del stream de {{handle}}",
+      "chatEmpty": "Aún no hay mensajes. ¡Saluda!",
+      "chatPlaceholder": "Chatea con {{handle}}…",
+      "chatSend": "Enviar",
+      "chatAllow": "Activar el chat",
+      "chatAllowHint": "Para chatear aquí, tu cuenta le da permiso a protoimsg para publicar en el chat de stream.place por ti. Volverás a iniciar sesión.",
+      "chatFailed": "No se pudo enviar. Inténtalo de nuevo.",
+      "chatPublic": "El chat es público en stream.place.",
+      "loading": "cargando desde stream.place",
+      "chatShow": "Chat",
+      "chatHide": "Ocultar chat",
+      "someone": "alguien",
+      "remoteYours": "Tienes el control remoto.",
+      "remoteFree": "El control remoto está libre.",
+      "remoteHeld": "{{name}} tiene el control remoto.",
+      "freeEmpty": "Aún no se reproduce nada.",
+      "offeredYou": "{{name}} te pasa el control remoto.",
+      "offerAccept": "Tomarlo",
+      "offerDecline": "No, gracias",
+      "remoteTake": "Tomar el control remoto",
+      "choose": "Elegir un stream",
+      "play": "Reproducir",
+      "pause": "Pausar",
+      "scrub": "Desde dónde reproducir",
+      "offerWaiting": "Esperando a que {{name}} tome el control remoto…",
+      "pass": "Pasar el control remoto a…",
+      "pickTitle": "Elige un stream anterior",
+      "pickClose": "Cerrar",
+      "pickSearch": "Busca a alguien por su handle",
+      "pickFind": "Buscar",
+      "pickBack": "← Todos",
+      "pickLoading": "Cargando…",
+      "pickNobody": "No encontramos streams anteriores suyos.",
+      "pickNone": "Aún no hay streams anteriores.",
+      "pickFollowing": "Personas que sigues",
+      "pickEveryone": "Todos",
+      "pickEmpty": "Ahora no hay streams anteriores para elegir.",
+      "pickCount": "Streams anteriores: {{count}}",
+      "freeTitle": "¡Pantalla libre!",
+      "freeHint": "Elige un VOD para ver",
+      "freeDoor": "Sala libre",
+      "freeHintYours": "Tienes el control remoto: elige un VOD para ver con todos aquí.",
+      "freeHintTake": "Toma el control remoto y elige un VOD para ver.",
+      "freeHintHeld": "{{name}} tiene el control remoto y está eligiendo qué ver.",
+      "failedTitle": "No se pudo cargar este stream",
+      "failedHint": "stream.place no respondió. Inténtalo de nuevo en un momento.",
+      "retry": "Reintentar"
+    },
+    "loading": "Abriendo el pueblo…",
+    "station": {
+      "title": "¿Adónde?",
+      "hint": "Elige una parada y viaja hasta allí.",
+      "downtown": "Centro",
+      "home": "Tu vecindario",
+      "homeHint": "Directo a tu portón",
+      "close": "Cerrar",
+      "riding": "Próxima parada: {{stop}}",
+      "downtownHint": "La plaza, las tiendas y el teatro",
+      "oldTown": "Casco Antiguo",
+      "oldTownHint": "Casas adosadas y el Jardín",
+      "chinatown": "Barrio Chino",
+      "waterfront": "Paseo marítimo",
+      "park": "El Parque",
+      "here": "Estás aquí",
+      "soonTag": "Próximamente"
     }
   },
   "atmochi": {

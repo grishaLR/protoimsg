@@ -182,7 +182,7 @@
 }
 
 .dropdownSeparator {
-  height: var(--cm-space-0.5);
+  height: var(--cm-space-0-5);
   background: var(--cm-border-dark);
   margin: var(--cm-space-1) var(--cm-space-3);
 }
@@ -200,7 +200,7 @@
 
 .awaySection {
   padding: var(--cm-space-2) var(--cm-space-3);
-  border-top: var(--cm-space-0.5) solid var(--cm-border-dark);
+  border-top: var(--cm-space-0-5) solid var(--cm-border-dark);
 }
 
 .awayLabel {
@@ -230,7 +230,7 @@
 
 .visibilitySection {
   padding: var(--cm-space-2) var(--cm-space-3);
-  border-top: var(--cm-space-0.5) solid var(--cm-border-dark);
+  border-top: var(--cm-space-0-5) solid var(--cm-border-dark);
 }
 
 .visibilityLabel {

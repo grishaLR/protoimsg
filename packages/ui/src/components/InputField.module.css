@@ -5,7 +5,7 @@
   line-height: var(--cm-leading-normal);
   color: var(--color-base-content);
   background: var(--color-base-100);
-  border: var(--cm-space-0.5) solid var(--color-base-300);
+  border: var(--cm-space-0-5) solid var(--color-base-300);
   border-radius: var(--cm-radius-md);
 }
 

@@ -27,7 +27,7 @@
   cursor: grab;
   touch-action: none;
   user-select: none;
-  border-block-end: var(--cm-space-0.5) solid var(--color-base-300);
+  border-block-end: var(--cm-space-0-5) solid var(--color-base-300);
 }
 
 .titleBar:active {
@@ -46,7 +46,7 @@
   font-size: var(--cm-text-xs);
   color: var(--color-base-content);
   background: none;
-  border: var(--cm-space-0.5) solid var(--color-base-300);
+  border: var(--cm-space-0-5) solid var(--color-base-300);
   border-radius: var(--cm-radius-sm);
   cursor: pointer;
 }

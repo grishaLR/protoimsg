@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { LIMITS, BOT } from '@protoimsg/shared';
-import type { IceCandidateInit, PoolMessage } from '@protoimsg/shared';
+import type { IceCandidateInit, PoolMessage, TheaterMessage } from '@protoimsg/shared';
 
 const MAX_BLOCK_LIST_SIZE = 10_000;
 
@@ -230,6 +230,39 @@ const pool = z.object({
     .optional(),
 });
 
+/**
+ * A free screen's remote (the theater). Bounded here; `toTheaterMessage`
+ * checks each action carries what it needs, and the screens check it's yours.
+ */
+const theater = z.object({
+  type: z.literal('theater'),
+  action: z.enum(['pick', 'play', 'pause', 'seek', 'offer', 'answer', 'take']),
+  uri: z.string().min(1).max(300).optional(),
+  position: z.number().finite().min(0).max(172_800).optional(),
+  to: z.string().min(1).max(2048).optional(),
+  accept: z.boolean().optional(),
+});
+
+/** A validated theater message as its typed action, or null if it's missing a part. */
+export function toTheaterMessage(m: z.infer<typeof theater>): TheaterMessage | null {
+  switch (m.action) {
+    case 'pick':
+      return m.uri ? { type: 'theater', action: 'pick', uri: m.uri } : null;
+    case 'seek':
+      return m.position !== undefined
+        ? { type: 'theater', action: 'seek', position: m.position }
+        : null;
+    case 'offer':
+      return m.to ? { type: 'theater', action: 'offer', to: m.to } : null;
+    case 'answer':
+      return m.accept !== undefined
+        ? { type: 'theater', action: 'answer', accept: m.accept }
+        : null;
+    default:
+      return { type: 'theater', action: m.action };
+  }
+}
+
 /** A validated pool message as its typed action, or null if it's missing a part. */
 export function toPoolMessage(m: z.infer<typeof pool>): PoolMessage | null {
   switch (m.action) {
@@ -248,6 +281,7 @@ export function toPoolMessage(m: z.infer<typeof pool>): PoolMessage | null {
 
 const clientMessage = z.discriminatedUnion('type', [
   pool,
+  theater,
   statusChange,
   ping,
   requestCommunityPresence,

@@ -130,8 +130,12 @@ export function stationPackHeight(id: TownArcadeStationId): number | null {
   return Math.max(...pieces.map((p) => (p ? PACK[p][3] : 0))) * PACK_SCALE;
 }
 
-/** Tiles the arcade's stations and furniture stand on. */
-export function arcadeBlocks(): Set<string> {
+/**
+ * Tiles the arcade's stations and furniture stand on: its stations, the
+ * easel, and the furniture — the SCKR plan's (`planned`) when it has one,
+ * else the pack's.
+ */
+export function arcadeBlocks(planned: ReadonlySet<string> | null = null): Set<string> {
   const out = new Set<string>();
   const block = (r: TownRect) => {
     for (let dx = 0; dx < r.w; dx++) {
@@ -139,6 +143,8 @@ export function arcadeBlocks(): Set<string> {
     }
   };
   for (const r of Object.values(A.stations)) block(r);
-  for (const d of ARCADE_DECOR) if (!d.open) block(d);
+  block(POOL_CHALKBOARD);
+  if (planned) for (const k of planned) out.add(k);
+  else for (const d of ARCADE_DECOR) if (!d.open) block(d);
   return out;
 }

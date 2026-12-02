@@ -185,7 +185,7 @@
     },
     "scenes": {
       "home": {
-        "chip": "你的家 · 密友圈可见你在线",
+        "chip": "你的家 · 私密",
         "enter": "你在家。除非你让人进来，否则没人能进来。"
       },
       "neighborhood": {
@@ -220,6 +220,111 @@
         "chip": "游戏厅 · 所有人",
         "enter": "游戏厅。这里所有人都能看到你，靠近时就能说话。",
         "chipFof": "游戏厅 · 朋友的朋友"
+      },
+      "theater": {
+        "chip": "剧院 · 所有人",
+        "chipFof": "剧院 · 朋友的朋友",
+        "enter": "剧院。这里所有人都能看到你，靠近时就能说话。"
+      },
+      "homeGoods": {
+        "chip": "家居用品 · 所有人",
+        "chipFof": "家居用品 · 朋友的朋友",
+        "enter": "家居用品。这里所有人都能看到你，靠近时就能说话。"
+      },
+      "gallery": {
+        "chip": "美术馆 · 所有人",
+        "chipFof": "美术馆 · 朋友的朋友",
+        "enter": "美术馆。这里所有人都能看到你，靠近时就能说话。"
+      },
+      "grocery": {
+        "chip": "杂货店 · 所有人",
+        "chipFof": "杂货店 · 朋友的朋友",
+        "enter": "杂货店。这里所有人都能看到你，靠近时就能说话。"
+      },
+      "petStore": {
+        "chip": "宠物店 · 所有人",
+        "chipFof": "宠物店 · 朋友的朋友",
+        "enter": "宠物店。这里所有人都能看到你，靠近时就能说话。"
+      },
+      "carDealer": {
+        "chip": "汽车经销店 · 所有人",
+        "chipFof": "汽车经销店 · 朋友的朋友",
+        "enter": "汽车经销店。这里所有人都能看到你，靠近时就能说话。"
+      },
+      "mechanic": {
+        "chip": "修车铺 · 所有人",
+        "chipFof": "修车铺 · 朋友的朋友",
+        "enter": "修车铺。这里所有人都能看到你，靠近时就能说话。"
+      },
+      "nursery": {
+        "chip": "园艺与苗圃 · 所有人",
+        "chipFof": "园艺与苗圃 · 朋友的朋友",
+        "enter": "园艺与苗圃。这里所有人都能看到你，靠近时就能说话。"
+      },
+      "screen1": {
+        "chip": "1号厅 · 所有人",
+        "chipFof": "1号厅 · 朋友的朋友",
+        "enter": "1号厅。这里所有人都能看到你，靠近时就能说话。"
+      },
+      "screen2": {
+        "chip": "2号厅 · 所有人",
+        "chipFof": "2号厅 · 朋友的朋友",
+        "enter": "2号厅。这里所有人都能看到你，靠近时就能说话。"
+      },
+      "screen3": {
+        "chip": "3号厅 · 所有人",
+        "chipFof": "3号厅 · 朋友的朋友",
+        "enter": "3号厅。这里所有人都能看到你，靠近时就能说话。"
+      },
+      "theaterHall": {
+        "chip": "剧院走廊 · 所有人",
+        "chipFof": "剧院走廊 · 朋友的朋友",
+        "enter": "剧院走廊。这里所有人都能看到你，靠近时就能说话。"
+      },
+      "screen4": {
+        "chip": "4号厅 · 所有人",
+        "chipFof": "4号厅 · 朋友的朋友",
+        "enter": "4号厅。这里所有人都能看到你，靠近时就能说话。"
+      },
+      "screen5": {
+        "chip": "5号厅 · 所有人",
+        "chipFof": "5号厅 · 朋友的朋友",
+        "enter": "5号厅。这里所有人都能看到你，靠近时就能说话。"
+      },
+      "screen6": {
+        "chip": "6号厅 · 所有人",
+        "chipFof": "6号厅 · 朋友的朋友",
+        "enter": "6号厅。这里所有人都能看到你，靠近时就能说话。"
+      },
+      "screen7": {
+        "chip": "7号厅 · 所有人",
+        "chipFof": "7号厅 · 朋友的朋友",
+        "enter": "7号厅。这里所有人都能看到你，靠近时就能说话。"
+      },
+      "screen8": {
+        "chip": "8号厅 · 所有人",
+        "chipFof": "8号厅 · 朋友的朋友",
+        "enter": "8号厅。这里所有人都能看到你，靠近时就能说话。"
+      },
+      "screen9": {
+        "chip": "9号厅 · 所有人",
+        "chipFof": "9号厅 · 朋友的朋友",
+        "enter": "9号厅。这里所有人都能看到你，靠近时就能说话。"
+      },
+      "greenhouse": {
+        "chip": "温室 · 所有人",
+        "chipFof": "温室 · 朋友的朋友",
+        "enter": "温室。这里所有人都能看到你，靠近时就能说话。"
+      },
+      "station": {
+        "chip": "市中心站 · 所有人",
+        "chipFof": "市中心站 · 朋友的朋友",
+        "enter": "市中心站。这里所有人都能看到你，靠近时可以交谈。"
+      },
+      "oldTown": {
+        "chip": "老城区 · 所有人",
+        "chipFof": "老城区 · 朋友的朋友",
+        "enter": "老城区。这里所有人都能看到你，靠近时可以交谈。"
       }
     },
     "doors": {
@@ -251,6 +356,25 @@
       },
       "leaveArcade": {
         "tooltip": "回到小镇广场。"
+      },
+      "lobby": {
+        "label": "大厅",
+        "tooltip": "回到剧院大厅。"
+      },
+      "screen": {
+        "label": "{{n}}号厅",
+        "tooltip": "进入{{n}}号厅。"
+      },
+      "screenShowing": {
+        "tooltip": "{{n}} 号厅：{{title}}（{{handle}}）"
+      },
+      "theaterHall": {
+        "label": "更多影厅",
+        "tooltip": "沿走廊去更多影厅。"
+      },
+      "hallway": {
+        "label": "走廊",
+        "tooltip": "回到走廊。"
       }
     },
     "buildings": {
@@ -420,7 +544,7 @@
       "remove": "移除",
       "done": "完成",
       "retry": "重试",
-      "hint": "点击放置，或点击物件来移动它。右键移除。按键：R 旋转，E 拿起，Enter 放置，Delete 移除，[ ] 切换物件。",
+      "hint": "点击放置。点击物件选中它，拖动来移动它。按键：R 旋转，E 拿起，Enter 放置，Delete 移除，[ ] 切换物件。",
       "hintCarrying": "点击要放的位置（或按 Enter）。R 旋转，Delete 移除，Esc 放回原处。",
       "full": "一个空间最多只能放这么多物件。移除一个才能再放。",
       "saving": "正在保存…",
@@ -460,7 +584,38 @@
         "chest": "箱子",
         "barrel": "木桶",
         "wildflowers": "野花",
-        "wardrobe": "衣柜"
+        "wardrobe": "衣柜",
+        "screen": "直播屏幕",
+        "kitchenCounter": "厨房台面",
+        "stove": "炉灶",
+        "fridge": "冰箱",
+        "kitchenSink": "厨房水槽",
+        "kitchenIsland": "厨房中岛",
+        "diningChair": "餐椅",
+        "bathtub": "浴缸",
+        "toilet": "马桶",
+        "bathSink": "洗手池",
+        "shower": "淋浴",
+        "washer": "洗衣机",
+        "tallBookcase": "高书柜",
+        "readingChair": "阅读椅",
+        "floorLamp": "落地灯",
+        "fireplace": "壁炉",
+        "bigPlant": "大盆栽",
+        "diningTable": "餐桌",
+        "wall": "墙",
+        "door": "门",
+        "floorOak": "橡木地板",
+        "floorParquet": "拼花地板",
+        "floorWalnut": "胡桃木地板",
+        "floorCherry": "樱桃木地板",
+        "floorBoards": "深色木板",
+        "floorGrey": "灰色木板",
+        "floorChecker": "棋盘格",
+        "floorBath": "浴室瓷砖",
+        "floorMosaic": "马赛克瓷砖",
+        "floorMarble": "大理石",
+        "floorStone": "石材"
       },
       "consent": {
         "title": "保存你的设计",
@@ -483,7 +638,30 @@
         "look": "{{title}} 的展示方式",
         "lookIcon": "图标",
         "lookWorn": "穿戴"
-      }
+      },
+      "styleYard": "房子风格",
+      "styleHome": "房间风格",
+      "styles": {
+        "suburb": "郊区",
+        "georgian": "乔治亚式",
+        "villa": "现代别墅",
+        "cottage": "乡村小屋"
+      },
+      "hintPaint": "点击并拖动来铺设 · 右键（或“移除”）来拿走",
+      "categories": {
+        "living": "客厅",
+        "kitchen": "厨房和餐厅",
+        "bedroom": "卧室",
+        "bath": "浴室",
+        "plants": "植物",
+        "storage": "书架和收纳",
+        "outdoor": "户外",
+        "floors": "地板",
+        "structure": "墙和门"
+      },
+      "search": "搜索物件",
+      "noResults": "没有匹配的物件。",
+      "selected": "已选：{{name}}"
     },
     "sprite": {
       "borrowed": "你的角色目前借用的是默认形象。",
@@ -584,6 +762,90 @@
         "nameRejected": "这个名字不允许使用，换一个吧。",
         "openRack": "{{name}} 还没摆球，桌边的任何人都可以摆。"
       }
+    },
+    "screen": {
+      "title": "{{name}} 的屏幕",
+      "titleYours": "你的屏幕",
+      "soundOn": "打开声音",
+      "soundOff": "静音",
+      "liveBadge": "直播中",
+      "watchLive": "观看直播",
+      "past": "往期直播",
+      "untitled": "未命名直播",
+      "nothing": "还没有内容。stream.place 的直播会显示在这里。",
+      "credit": "来自 stream.place 的直播",
+      "privacy": "直播及其聊天直接来自 stream.place，观看时它能看到你的 IP 地址。"
+    },
+    "theater": {
+      "room": "{{n}} 号厅",
+      "pastBadge": "往期直播",
+      "by": "来自 stream.place 上的 {{handle}}",
+      "open": "在 stream.place 打开",
+      "chatLabel": "{{handle}} 的直播聊天",
+      "chatEmpty": "还没有消息。打个招呼吧！",
+      "chatPlaceholder": "和 {{handle}} 聊天…",
+      "chatSend": "发送",
+      "chatAllow": "开启聊天",
+      "chatAllowHint": "要在这里聊天，你的账号需允许 protoimsg 代你在 stream.place 聊天中发言。你需要重新登录。",
+      "chatFailed": "发送失败，请重试。",
+      "chatPublic": "stream.place 上的聊天是公开的。",
+      "loading": "正在从 stream.place 加载",
+      "chatShow": "聊天",
+      "chatHide": "隐藏聊天",
+      "someone": "某人",
+      "remoteYours": "遥控器在你手上。",
+      "remoteFree": "遥控器没人拿，谁都可以拿。",
+      "remoteHeld": "遥控器在 {{name}} 手上。",
+      "freeEmpty": "还没有在放映。",
+      "offeredYou": "{{name}} 把遥控器递给你。",
+      "offerAccept": "接过",
+      "offerDecline": "不用了",
+      "remoteTake": "拿遥控器",
+      "choose": "选择直播",
+      "play": "播放",
+      "pause": "暂停",
+      "scrub": "从哪里开始播放",
+      "offerWaiting": "等待 {{name}} 接过遥控器…",
+      "pass": "把遥控器递给…",
+      "pickTitle": "选择往期直播",
+      "pickClose": "关闭",
+      "pickSearch": "按用户名查找",
+      "pickFind": "查找",
+      "pickBack": "← 全部",
+      "pickLoading": "加载中…",
+      "pickNobody": "找不到 TA 的往期直播。",
+      "pickNone": "还没有往期直播。",
+      "pickFollowing": "你关注的人",
+      "pickEveryone": "全部",
+      "pickEmpty": "现在没有可选的往期直播。",
+      "pickCount": "往期直播：{{count}}",
+      "freeTitle": "屏幕空着！",
+      "freeHint": "选一个回放来播",
+      "freeDoor": "空闲",
+      "freeHintYours": "遥控器在你手上：为这里的每个人选一个回放。",
+      "freeHintTake": "拿起遥控器，选一个回放。",
+      "freeHintHeld": "遥控器在 {{name}} 手上，正在挑选播放内容。",
+      "failedTitle": "无法加载此视频流",
+      "failedHint": "stream.place 没有响应。请稍后再试。",
+      "retry": "重试"
+    },
+    "loading": "正在打开小镇…",
+    "station": {
+      "title": "去哪儿？",
+      "hint": "选一站，坐过去。",
+      "downtown": "市中心",
+      "home": "你的街区",
+      "homeHint": "直达你家门口",
+      "close": "关闭",
+      "riding": "下一站：{{stop}}",
+      "downtownHint": "广场、商店和剧院",
+      "oldTown": "老城区",
+      "oldTownHint": "联排别墅和绿地广场",
+      "chinatown": "唐人街",
+      "waterfront": "海滨",
+      "park": "公园",
+      "here": "你在这里",
+      "soonTag": "即将开通"
     }
   },
   "atmochi": {

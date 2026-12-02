@@ -1,7 +1,13 @@
 import {
   TOWN_DEFAULT_LAYOUT,
+  TOWN_DEFAULT_STYLE,
   TOWN_LAYOUT_COLLECTION,
+  townHouseStyle,
   validateTownLayout,
+  upgradeTownLayout,
+  townLayoutVersion,
+  TOWN_LAYOUT_VERSION,
+  type TownHouseStyle,
   type TownPlacement,
   type TownSpace,
 } from '@protoimsg/shared';
@@ -21,6 +27,8 @@ const log = createLogger('town-layouts');
 export interface TownLayouts {
   /** What to show for `owner`'s space: their layout if known, else the default. */
   get(owner: string, space: TownSpace): TownPlacement[];
+  /** How `owner`'s space looks (their chosen style, else the default). */
+  styleOf(owner: string, space: TownSpace): TownHouseStyle;
   /** Make sure `owner`'s layout is cached before their space is shown. */
   load(owner: string, space: TownSpace): Promise<void>;
   /** A record arrived (firehose): validate, index, cache. `null` = deleted. */
@@ -35,6 +43,7 @@ export interface TownLayouts {
 export function defaultTownLayouts(): TownLayouts {
   return {
     get: (_owner, space) => TOWN_DEFAULT_LAYOUT[space],
+    styleOf: () => TOWN_DEFAULT_STYLE,
     load: () => Promise.resolve(),
     apply: () => Promise.resolve(),
     refresh: () => Promise.resolve(),
@@ -56,9 +65,33 @@ export function placementsFromRecord(
   record: unknown,
 ): TownPlacement[] {
   if (!record || typeof record !== 'object') return [];
-  const r = record as { space?: unknown; placements?: unknown };
+  const r = record as {
+    space?: unknown;
+    placements?: unknown;
+    version?: unknown;
+    updatedAt?: unknown;
+  };
   if (r.space !== space) return [];
-  return validateTownLayout(space, r.placements, owner);
+  // A home saved before open plan gets the new rooms' starter furniture (once:
+  // it's stored brought up to date, and the owner's next save is current).
+  const placements = upgradeTownLayout(
+    space,
+    r.placements,
+    townLayoutVersion(r.version),
+    r.updatedAt,
+  );
+  return validateTownLayout(space, placements, owner);
+}
+
+/** The style `owner`'s record chose for this space (unknown or none → the default). */
+export function styleFromRecord(record: unknown): TownHouseStyle {
+  return townHouseStyle((record as { style?: unknown } | null)?.style);
+}
+
+/** A space as cached: its validated placements and its style. */
+interface CachedLayout {
+  placements: TownPlacement[];
+  style: TownHouseStyle;
 }
 
 /** When the owner says they saved it (clamped), for ordering writes. */
@@ -74,8 +107,8 @@ export type LayoutFetcher = (
 ) => Promise<{ record: unknown; cid: string | null } | null>;
 
 export class IndexedTownLayouts implements TownLayouts {
-  /** `${did}|${space}` → validated placements (null = never designed). */
-  private cache = new Map<string, TownPlacement[] | null>();
+  /** `${did}|${space}` → validated placements and style (null = never designed). */
+  private cache = new Map<string, CachedLayout | null>();
   /** Keys being loaded in the background (someone was shown the default). */
   private loading = new Set<string>();
   /** Refreshes per key: one in flight, plus at most one more after it. */
@@ -101,7 +134,11 @@ export class IndexedTownLayouts implements TownLayouts {
         if (this.cache.get(k)) this.onChange?.(owner, space);
       });
     }
-    return this.cache.get(k) ?? TOWN_DEFAULT_LAYOUT[space];
+    return this.cache.get(k)?.placements ?? TOWN_DEFAULT_LAYOUT[space];
+  }
+
+  styleOf(owner: string, space: TownSpace): TownHouseStyle {
+    return this.cache.get(cacheKey(owner, space))?.style ?? TOWN_DEFAULT_STYLE;
   }
 
   async load(owner: string, space: TownSpace): Promise<void> {
@@ -112,7 +149,20 @@ export class IndexedTownLayouts implements TownLayouts {
       // A save landed while we read: it's newer than what we read.
       if (this.cache.has(k)) return;
       // Re-validate on the way out too: the rules may have changed since.
-      this.remember(k, stored ? validateTownLayout(space, stored, owner) : null);
+      // Stored before open-plan homes: bring it up to date the same way.
+      this.remember(
+        k,
+        stored
+          ? {
+              placements: validateTownLayout(
+                space,
+                upgradeTownLayout(space, stored.placements, stored.version, stored.updatedAt),
+                owner,
+              ),
+              style: stored.style,
+            }
+          : null,
+      );
     } catch (err) {
       log.error({ err, owner, space }, 'Could not load a town layout; showing the default');
     }
@@ -128,12 +178,25 @@ export class IndexedTownLayouts implements TownLayouts {
       return;
     }
     const placements = placementsFromRecord(owner, space, record);
+    const style = styleFromRecord(record);
     const updatedAt = recordTime(record);
     // Older than what's stored (a late firehose event): keep the newer one.
-    if (!(await upsertTownLayout(this.sql, { did: owner, space, placements, cid, updatedAt }))) {
+    // What's stored is up to date (any upgrade's starter furniture included).
+    const version = TOWN_LAYOUT_VERSION;
+    if (
+      !(await upsertTownLayout(this.sql, {
+        did: owner,
+        space,
+        placements,
+        style,
+        version,
+        cid,
+        updatedAt,
+      }))
+    ) {
       return;
     }
-    this.update(owner, space, placements);
+    this.update(owner, space, { placements, style });
   }
 
   /**
@@ -165,14 +228,14 @@ export class IndexedTownLayouts implements TownLayouts {
     return entry.done;
   }
 
-  private update(owner: string, space: TownSpace, placements: TownPlacement[] | null): void {
-    this.remember(cacheKey(owner, space), placements);
+  private update(owner: string, space: TownSpace, layout: CachedLayout | null): void {
+    this.remember(cacheKey(owner, space), layout);
     this.onChange?.(owner, space);
   }
 
-  private remember(k: string, placements: TownPlacement[] | null): void {
+  private remember(k: string, layout: CachedLayout | null): void {
     this.cache.delete(k);
-    this.cache.set(k, placements);
+    this.cache.set(k, layout);
     if (this.cache.size > MAX_CACHED) {
       const oldest = this.cache.keys().next().value;
       if (oldest !== undefined) this.cache.delete(oldest);
