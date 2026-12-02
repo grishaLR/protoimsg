@@ -220,6 +220,96 @@
         "chip": "오락실 · 모두",
         "enter": "오락실이에요. 여기서는 누구나 나를 볼 수 있고, 가까이 있으면 대화할 수 있어요.",
         "chipFof": "오락실 · 친구의 친구"
+      },
+      "theater": {
+        "chip": "극장 · 모두",
+        "chipFof": "극장 · 친구의 친구",
+        "enter": "극장. 여기서는 누구나 나를 볼 수 있고, 가까이 있으면 대화할 수 있어요."
+      },
+      "homeGoods": {
+        "chip": "생활용품점 · 모두",
+        "chipFof": "생활용품점 · 친구의 친구",
+        "enter": "생활용품점. 여기서는 누구나 나를 볼 수 있고, 가까이 있으면 대화할 수 있어요."
+      },
+      "gallery": {
+        "chip": "미술관 · 모두",
+        "chipFof": "미술관 · 친구의 친구",
+        "enter": "미술관. 여기서는 누구나 나를 볼 수 있고, 가까이 있으면 대화할 수 있어요."
+      },
+      "grocery": {
+        "chip": "식료품점 · 모두",
+        "chipFof": "식료품점 · 친구의 친구",
+        "enter": "식료품점. 여기서는 누구나 나를 볼 수 있고, 가까이 있으면 대화할 수 있어요."
+      },
+      "petStore": {
+        "chip": "펫숍 · 모두",
+        "chipFof": "펫숍 · 친구의 친구",
+        "enter": "펫숍. 여기서는 누구나 나를 볼 수 있고, 가까이 있으면 대화할 수 있어요."
+      },
+      "carDealer": {
+        "chip": "자동차 대리점 · 모두",
+        "chipFof": "자동차 대리점 · 친구의 친구",
+        "enter": "자동차 대리점. 여기서는 누구나 나를 볼 수 있고, 가까이 있으면 대화할 수 있어요."
+      },
+      "mechanic": {
+        "chip": "정비소 · 모두",
+        "chipFof": "정비소 · 친구의 친구",
+        "enter": "정비소. 여기서는 누구나 나를 볼 수 있고, 가까이 있으면 대화할 수 있어요."
+      },
+      "nursery": {
+        "chip": "조경·화원 · 모두",
+        "chipFof": "조경·화원 · 친구의 친구",
+        "enter": "조경·화원. 여기서는 누구나 나를 볼 수 있고, 가까이 있으면 대화할 수 있어요."
+      },
+      "screen1": {
+        "chip": "1관 · 모두",
+        "chipFof": "1관 · 친구의 친구",
+        "enter": "1관. 여기서는 누구나 나를 볼 수 있고, 가까이 있으면 대화할 수 있어요."
+      },
+      "screen2": {
+        "chip": "2관 · 모두",
+        "chipFof": "2관 · 친구의 친구",
+        "enter": "2관. 여기서는 누구나 나를 볼 수 있고, 가까이 있으면 대화할 수 있어요."
+      },
+      "screen3": {
+        "chip": "3관 · 모두",
+        "chipFof": "3관 · 친구의 친구",
+        "enter": "3관. 여기서는 누구나 나를 볼 수 있고, 가까이 있으면 대화할 수 있어요."
+      },
+      "theaterHall": {
+        "chip": "극장 복도 · 모두",
+        "chipFof": "극장 복도 · 친구의 친구",
+        "enter": "극장 복도. 여기서는 누구나 나를 볼 수 있고, 가까이 있으면 대화할 수 있어요."
+      },
+      "screen4": {
+        "chip": "4관 · 모두",
+        "chipFof": "4관 · 친구의 친구",
+        "enter": "4관. 여기서는 누구나 나를 볼 수 있고, 가까이 있으면 대화할 수 있어요."
+      },
+      "screen5": {
+        "chip": "5관 · 모두",
+        "chipFof": "5관 · 친구의 친구",
+        "enter": "5관. 여기서는 누구나 나를 볼 수 있고, 가까이 있으면 대화할 수 있어요."
+      },
+      "screen6": {
+        "chip": "6관 · 모두",
+        "chipFof": "6관 · 친구의 친구",
+        "enter": "6관. 여기서는 누구나 나를 볼 수 있고, 가까이 있으면 대화할 수 있어요."
+      },
+      "screen7": {
+        "chip": "7관 · 모두",
+        "chipFof": "7관 · 친구의 친구",
+        "enter": "7관. 여기서는 누구나 나를 볼 수 있고, 가까이 있으면 대화할 수 있어요."
+      },
+      "screen8": {
+        "chip": "8관 · 모두",
+        "chipFof": "8관 · 친구의 친구",
+        "enter": "8관. 여기서는 누구나 나를 볼 수 있고, 가까이 있으면 대화할 수 있어요."
+      },
+      "screen9": {
+        "chip": "9관 · 모두",
+        "chipFof": "9관 · 친구의 친구",
+        "enter": "9관. 여기서는 누구나 나를 볼 수 있고, 가까이 있으면 대화할 수 있어요."
       }
     },
     "doors": {
@@ -251,6 +341,25 @@
       },
       "leaveArcade": {
         "tooltip": "타운 광장으로 돌아가기."
+      },
+      "lobby": {
+        "label": "로비",
+        "tooltip": "극장 로비로 돌아가요."
+      },
+      "screen": {
+        "label": "{{n}}관",
+        "tooltip": "{{n}}관으로 들어가요."
+      },
+      "screenShowing": {
+        "tooltip": "{{n}}관: {{title}} ({{handle}})"
+      },
+      "theaterHall": {
+        "label": "다른 상영관",
+        "tooltip": "복도를 따라가면 다른 상영관이 있어요."
+      },
+      "hallway": {
+        "label": "복도",
+        "tooltip": "복도로 돌아가기."
       }
     },
     "buildings": {
@@ -460,7 +569,8 @@
         "chest": "상자",
         "barrel": "통",
         "wildflowers": "들꽃",
-        "wardrobe": "옷장"
+        "wardrobe": "옷장",
+        "screen": "스트림 스크린"
       },
       "consent": {
         "title": "디자인 저장하기",
@@ -483,6 +593,14 @@
         "look": "{{title}} 보여주는 방식",
         "lookIcon": "아이콘",
         "lookWorn": "착용"
+      },
+      "styleYard": "집 스타일",
+      "styleHome": "방 스타일",
+      "styles": {
+        "suburb": "교외",
+        "georgian": "조지안",
+        "villa": "모던 빌라",
+        "cottage": "코티지"
       }
     },
     "sprite": {
@@ -584,7 +702,70 @@
         "nameRejected": "쓸 수 없는 이름이에요. 다른 이름을 써 주세요.",
         "openRack": "{{name}} 님이 아직 공을 놓지 않아서 테이블의 누구나 놓을 수 있어요."
       }
-    }
+    },
+    "screen": {
+      "title": "{{name}}의 스크린",
+      "titleYours": "내 스크린",
+      "soundOn": "소리 켜기",
+      "soundOff": "음소거",
+      "liveBadge": "라이브",
+      "watchLive": "라이브 보기",
+      "past": "지난 스트림",
+      "untitled": "제목 없는 스트림",
+      "nothing": "아직 보여 줄 게 없어요. stream.place 스트림이 여기 나와요.",
+      "credit": "stream.place 스트림"
+    },
+    "theater": {
+      "room": "{{n}}관",
+      "pastBadge": "지난 스트림",
+      "by": "stream.place의 {{handle}}",
+      "open": "stream.place에서 열기",
+      "chatLabel": "{{handle}}의 스트림 채팅",
+      "chatEmpty": "아직 메시지가 없어요. 인사해 보세요!",
+      "chatPlaceholder": "{{handle}}와 채팅…",
+      "chatSend": "보내기",
+      "chatAllow": "채팅 켜기",
+      "chatAllowHint": "여기서 채팅하려면 계정에서 protoimsg가 대신 stream.place 채팅에 글을 올리도록 허용해요. 다시 로그인하게 돼요.",
+      "chatFailed": "보내지 못했어요. 다시 시도해 주세요.",
+      "chatPublic": "채팅은 stream.place에 공개돼요.",
+      "loading": "stream.place에서 불러오는 중",
+      "chatShow": "채팅",
+      "chatHide": "채팅 숨기기",
+      "someone": "누군가",
+      "remoteYours": "리모컨은 내가 가지고 있어요.",
+      "remoteFree": "리모컨은 아무나 가져갈 수 있어요.",
+      "remoteHeld": "{{name}}님이 리모컨을 가지고 있어요.",
+      "freeEmpty": "아직 상영 중인 게 없어요.",
+      "offeredYou": "{{name}}님이 리모컨을 넘겨주려고 해요.",
+      "offerAccept": "받기",
+      "offerDecline": "괜찮아요",
+      "remoteTake": "리모컨 가져오기",
+      "choose": "스트림 고르기",
+      "play": "재생",
+      "pause": "일시정지",
+      "scrub": "재생 위치",
+      "offerWaiting": "{{name}}님이 리모컨을 받기를 기다리는 중…",
+      "pass": "리모컨 넘기기…",
+      "pickTitle": "지난 스트림 고르기",
+      "pickClose": "닫기",
+      "pickSearch": "핸들로 찾기",
+      "pickFind": "찾기",
+      "pickBack": "← 모두",
+      "pickLoading": "불러오는 중…",
+      "pickNobody": "이 사람의 지난 스트림을 찾지 못했어요.",
+      "pickNone": "아직 지난 스트림이 없어요.",
+      "pickFollowing": "팔로우하는 사람",
+      "pickEveryone": "모두",
+      "pickEmpty": "지금은 고를 지난 스트림이 없어요.",
+      "pickCount": "지난 스트림: {{count}}",
+      "freeTitle": "스크린이 비어 있어요!",
+      "freeHint": "재생할 다시보기를 골라 보세요",
+      "freeDoor": "비어 있음",
+      "freeHintYours": "리모컨은 내가 가지고 있어요: 여기 있는 모두를 위해 다시보기를 골라 보세요.",
+      "freeHintTake": "리모컨을 가져와 다시보기를 골라 보세요.",
+      "freeHintHeld": "{{name}}님이 리모컨을 들고 무엇을 볼지 고르고 있어요."
+    },
+    "loading": "타운을 여는 중…"
   },
   "atmochi": {
     "meet": "{{name}} 만나기",

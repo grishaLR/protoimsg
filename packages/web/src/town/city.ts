@@ -420,6 +420,17 @@ export const SQUARE_TRAFFIC: readonly TrafficLoop[] = [
   },
 ];
 
+/**
+ * The nursery's greenhouse, right beside it (scenery: its glass roof rises
+ * a row above these tiles, which it stands on).
+ */
+export const GREENHOUSE: TownRect = {
+  x: S.buildings.nursery.x + S.buildings.nursery.w + 1,
+  y: S.buildings.nursery.y,
+  w: 4,
+  h: 4,
+};
+
 /** Tiles the square's buildings and props stand on (not walkable). */
 export function cityBlocks(): Set<string> {
   const out = new Set<string>();
@@ -429,6 +440,7 @@ export function cityBlocks(): Set<string> {
     }
   };
   for (const r of Object.values(S.buildings)) block(r);
+  block(GREENHOUSE);
   for (const p of SQUARE_PROPS) block(p);
   for (const c of SQUARE_CARS) block(carRect(c));
   return out;

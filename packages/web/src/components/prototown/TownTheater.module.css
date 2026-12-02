@@ -1,0 +1,250 @@
+/* A screening room's panel: what's on, and (for a live stream) its chat.
+   Small, in the bottom right-hand corner, so the big screen stays clear;
+   its chat folds away. Along the bottom on narrow screens. */
+.theater {
+  position: absolute;
+  z-index: var(--cm-z-local-top);
+  inset-block-end: calc(var(--cm-space-6) + var(--cm-space-16));
+  inset-inline-end: var(--cm-space-6);
+  inline-size: min(calc(100% - var(--cm-space-12)), 18rem);
+  max-block-size: min(60%, 30rem);
+  display: flex;
+  flex-direction: column;
+  color: var(--color-base-content);
+  background: var(--color-base-100);
+  border: var(--cm-space-0.5) solid var(--color-base-300);
+  border-radius: var(--cm-radius-md);
+  box-shadow: var(--cm-raised);
+}
+
+@media (max-width: 767px) {
+  .theater {
+    inset-inline: var(--cm-space-6);
+    inline-size: auto;
+    max-block-size: 45%;
+  }
+}
+
+.controls {
+  display: flex;
+  gap: var(--cm-space-2);
+}
+
+.chat {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-block-size: 0;
+  border-block-start: var(--cm-space-0.5) solid var(--color-base-300);
+}
+
+.messages {
+  flex: 1;
+  min-block-size: var(--cm-space-16);
+  max-block-size: 14rem;
+  margin: var(--cm-space-0);
+  padding: var(--cm-space-2) var(--cm-space-5);
+  overflow-y: auto;
+  list-style: none;
+  font-size: var(--cm-text-sm);
+  overflow-wrap: anywhere;
+}
+
+.message {
+  padding-block: var(--cm-space-1);
+}
+
+.author {
+  margin-inline-end: var(--cm-space-2);
+  font-weight: 700;
+}
+
+.note {
+  margin: var(--cm-space-0);
+  padding: var(--cm-space-2) var(--cm-space-5);
+  font-size: var(--cm-text-xs);
+  opacity: 0.75;
+}
+
+.form {
+  display: flex;
+  gap: var(--cm-space-2);
+  padding: var(--cm-space-2) var(--cm-space-3);
+  border-block-start: var(--cm-space-0.5) solid var(--color-base-300);
+}
+
+.input {
+  flex: 1;
+  min-inline-size: 0;
+  padding: var(--cm-space-2) var(--cm-space-4);
+  font-size: var(--cm-text-sm);
+  color: var(--color-base-content);
+  background: var(--color-base-100);
+  border: var(--cm-space-0.5) solid var(--color-base-300);
+  border-radius: var(--cm-radius-md);
+}
+
+.input:focus-visible {
+  outline: var(--cm-focus-thin) solid var(--cm-focus);
+  outline-offset: var(--cm-focus-offset);
+}
+
+.allow {
+  padding: var(--cm-space-2) var(--cm-space-3);
+  border-block-start: var(--cm-space-0.5) solid var(--color-base-300);
+}
+
+.open {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: var(--cm-space-0.5);
+}
+
+.open:focus-visible {
+  outline: var(--cm-focus-thin) solid var(--cm-focus);
+  outline-offset: var(--cm-focus-offset);
+}
+
+/* The free screen's remote. */
+.remote {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cm-space-2);
+  padding: var(--cm-space-2) var(--cm-space-5);
+  font-size: var(--cm-text-sm);
+  border-block-start: var(--cm-space-0.5) solid var(--color-base-300);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--cm-space-2);
+}
+
+.scrub {
+  flex: 1;
+  min-inline-size: 0;
+  accent-color: var(--color-primary);
+}
+
+.time {
+  font-size: var(--cm-text-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.select {
+  flex: 1;
+  min-inline-size: 0;
+  padding: var(--cm-space-1) var(--cm-space-2);
+  font-size: var(--cm-text-xs);
+  color: var(--color-base-content);
+  background: var(--color-base-100);
+  border: var(--cm-space-0.5) solid var(--color-base-300);
+  border-radius: var(--cm-radius-sm);
+}
+
+.scrub:focus-visible,
+.select:focus-visible {
+  outline: var(--cm-focus-thin) solid var(--cm-focus);
+  outline-offset: var(--cm-focus-offset);
+}
+
+/* The picker: a native modal dialog (portalled to the body). */
+.picker {
+  inline-size: min(calc(100% - 2 * var(--cm-space-6)), 30rem);
+  max-block-size: min(calc(100dvh - 2 * var(--cm-space-6)), 40rem);
+  padding: var(--cm-space-0);
+  color: var(--color-base-content);
+  background: var(--color-base-100);
+  border: var(--cm-space-0.5) solid var(--color-base-300);
+  border-radius: var(--cm-radius-md);
+  box-shadow: var(--cm-raised);
+}
+
+.picker::backdrop {
+  background: var(--cm-overlay);
+}
+
+.pickerInner {
+  display: flex;
+  flex-direction: column;
+  max-block-size: inherit;
+}
+
+.pickerBody {
+  flex: 1;
+  min-block-size: 0;
+  overflow-y: auto;
+  padding-block-end: var(--cm-space-2);
+}
+
+.back {
+  margin: var(--cm-space-2) var(--cm-space-5) var(--cm-space-0);
+}
+
+.person {
+  display: flex;
+  align-items: center;
+  gap: var(--cm-space-3);
+  inline-size: 100%;
+  padding: var(--cm-space-2) var(--cm-space-4);
+  font-size: var(--cm-text-sm);
+  text-align: start;
+  color: var(--color-base-content);
+  background: transparent;
+  border: none;
+  border-radius: var(--cm-radius-sm);
+  cursor: pointer;
+}
+
+.person:hover,
+.person:focus-visible {
+  background: var(--color-base-300);
+}
+
+.person:focus-visible {
+  outline: var(--cm-focus-thin) solid var(--cm-focus);
+  outline-offset: var(--cm-focus-offset);
+}
+
+.avatar {
+  flex: none;
+  inline-size: var(--cm-space-12);
+  block-size: var(--cm-space-12);
+  border-radius: var(--cm-radius-avatar);
+  background: var(--color-base-300);
+  object-fit: cover;
+}
+
+.personName {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.dim {
+  font-size: var(--cm-text-xs);
+  opacity: 0.75;
+}
+
+/* A free screen with nothing on: what to do, said plainly. */
+.callout {
+  margin: var(--cm-space-0);
+  font-size: var(--cm-text-sm);
+  font-weight: 700;
+}
+
+/* The one thing to do next. */
+.remote .primary {
+  color: var(--color-primary-content);
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+}
+
+.remote .primary:hover {
+  background: var(--color-primary);
+  filter: brightness(1.1);
+}

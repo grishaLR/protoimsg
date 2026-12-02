@@ -220,6 +220,96 @@
         "chip": "Khu trò chơi · mọi người",
         "enter": "Khu trò chơi. Ai cũng có thể thấy bạn ở đây, và bạn có thể nói chuyện khi ở gần.",
         "chipFof": "Khu trò chơi · bạn của bạn bè"
+      },
+      "theater": {
+        "chip": "Nhà hát · mọi người",
+        "chipFof": "Nhà hát · bạn của bạn bè",
+        "enter": "Nhà hát. Ai cũng có thể thấy bạn ở đây, và bạn có thể nói chuyện khi ở gần."
+      },
+      "homeGoods": {
+        "chip": "Đồ gia dụng · mọi người",
+        "chipFof": "Đồ gia dụng · bạn của bạn bè",
+        "enter": "Đồ gia dụng. Ai cũng có thể thấy bạn ở đây, và bạn có thể nói chuyện khi ở gần."
+      },
+      "gallery": {
+        "chip": "Phòng tranh · mọi người",
+        "chipFof": "Phòng tranh · bạn của bạn bè",
+        "enter": "Phòng tranh. Ai cũng có thể thấy bạn ở đây, và bạn có thể nói chuyện khi ở gần."
+      },
+      "grocery": {
+        "chip": "Tạp hóa · mọi người",
+        "chipFof": "Tạp hóa · bạn của bạn bè",
+        "enter": "Tạp hóa. Ai cũng có thể thấy bạn ở đây, và bạn có thể nói chuyện khi ở gần."
+      },
+      "petStore": {
+        "chip": "Cửa hàng thú cưng · mọi người",
+        "chipFof": "Cửa hàng thú cưng · bạn của bạn bè",
+        "enter": "Cửa hàng thú cưng. Ai cũng có thể thấy bạn ở đây, và bạn có thể nói chuyện khi ở gần."
+      },
+      "carDealer": {
+        "chip": "Đại lý ô tô · mọi người",
+        "chipFof": "Đại lý ô tô · bạn của bạn bè",
+        "enter": "Đại lý ô tô. Ai cũng có thể thấy bạn ở đây, và bạn có thể nói chuyện khi ở gần."
+      },
+      "mechanic": {
+        "chip": "Thợ sửa xe · mọi người",
+        "chipFof": "Thợ sửa xe · bạn của bạn bè",
+        "enter": "Thợ sửa xe. Ai cũng có thể thấy bạn ở đây, và bạn có thể nói chuyện khi ở gần."
+      },
+      "nursery": {
+        "chip": "Cảnh quan & vườn ươm · mọi người",
+        "chipFof": "Cảnh quan & vườn ươm · bạn của bạn bè",
+        "enter": "Cảnh quan & vườn ươm. Ai cũng có thể thấy bạn ở đây, và bạn có thể nói chuyện khi ở gần."
+      },
+      "screen1": {
+        "chip": "Phòng chiếu 1 · mọi người",
+        "chipFof": "Phòng chiếu 1 · bạn của bạn bè",
+        "enter": "Phòng chiếu 1. Ai cũng có thể thấy bạn ở đây, và bạn có thể nói chuyện khi ở gần."
+      },
+      "screen2": {
+        "chip": "Phòng chiếu 2 · mọi người",
+        "chipFof": "Phòng chiếu 2 · bạn của bạn bè",
+        "enter": "Phòng chiếu 2. Ai cũng có thể thấy bạn ở đây, và bạn có thể nói chuyện khi ở gần."
+      },
+      "screen3": {
+        "chip": "Phòng chiếu 3 · mọi người",
+        "chipFof": "Phòng chiếu 3 · bạn của bạn bè",
+        "enter": "Phòng chiếu 3. Ai cũng có thể thấy bạn ở đây, và bạn có thể nói chuyện khi ở gần."
+      },
+      "theaterHall": {
+        "chip": "Hành lang nhà hát · mọi người",
+        "chipFof": "Hành lang nhà hát · bạn của bạn bè",
+        "enter": "Hành lang nhà hát. Ai cũng có thể thấy bạn ở đây, và bạn có thể nói chuyện khi ở gần."
+      },
+      "screen4": {
+        "chip": "Phòng chiếu 4 · mọi người",
+        "chipFof": "Phòng chiếu 4 · bạn của bạn bè",
+        "enter": "Phòng chiếu 4. Ai cũng có thể thấy bạn ở đây, và bạn có thể nói chuyện khi ở gần."
+      },
+      "screen5": {
+        "chip": "Phòng chiếu 5 · mọi người",
+        "chipFof": "Phòng chiếu 5 · bạn của bạn bè",
+        "enter": "Phòng chiếu 5. Ai cũng có thể thấy bạn ở đây, và bạn có thể nói chuyện khi ở gần."
+      },
+      "screen6": {
+        "chip": "Phòng chiếu 6 · mọi người",
+        "chipFof": "Phòng chiếu 6 · bạn của bạn bè",
+        "enter": "Phòng chiếu 6. Ai cũng có thể thấy bạn ở đây, và bạn có thể nói chuyện khi ở gần."
+      },
+      "screen7": {
+        "chip": "Phòng chiếu 7 · mọi người",
+        "chipFof": "Phòng chiếu 7 · bạn của bạn bè",
+        "enter": "Phòng chiếu 7. Ai cũng có thể thấy bạn ở đây, và bạn có thể nói chuyện khi ở gần."
+      },
+      "screen8": {
+        "chip": "Phòng chiếu 8 · mọi người",
+        "chipFof": "Phòng chiếu 8 · bạn của bạn bè",
+        "enter": "Phòng chiếu 8. Ai cũng có thể thấy bạn ở đây, và bạn có thể nói chuyện khi ở gần."
+      },
+      "screen9": {
+        "chip": "Phòng chiếu 9 · mọi người",
+        "chipFof": "Phòng chiếu 9 · bạn của bạn bè",
+        "enter": "Phòng chiếu 9. Ai cũng có thể thấy bạn ở đây, và bạn có thể nói chuyện khi ở gần."
       }
     },
     "doors": {
@@ -251,6 +341,25 @@
       },
       "leaveArcade": {
         "tooltip": "Quay lại quảng trường thị trấn."
+      },
+      "lobby": {
+        "label": "Sảnh",
+        "tooltip": "Quay lại sảnh rạp."
+      },
+      "screen": {
+        "label": "Phòng chiếu {{n}}",
+        "tooltip": "Vào phòng chiếu {{n}}."
+      },
+      "screenShowing": {
+        "tooltip": "Phòng chiếu {{n}}: {{title}} ({{handle}})"
+      },
+      "theaterHall": {
+        "label": "Thêm phòng chiếu",
+        "tooltip": "Theo hành lang để đến thêm phòng chiếu."
+      },
+      "hallway": {
+        "label": "Hành lang",
+        "tooltip": "Quay lại hành lang."
       }
     },
     "buildings": {
@@ -460,7 +569,8 @@
         "chest": "Rương",
         "barrel": "Thùng gỗ",
         "wildflowers": "Hoa dại",
-        "wardrobe": "Tủ quần áo"
+        "wardrobe": "Tủ quần áo",
+        "screen": "Màn hình phát trực tiếp"
       },
       "consent": {
         "title": "Lưu thiết kế của bạn",
@@ -483,6 +593,14 @@
         "look": "Cách hiển thị {{title}}",
         "lookIcon": "Biểu tượng",
         "lookWorn": "Đang mặc"
+      },
+      "styleYard": "Kiểu nhà",
+      "styleHome": "Kiểu phòng",
+      "styles": {
+        "suburb": "Ngoại ô",
+        "georgian": "Georgia cổ điển",
+        "villa": "Biệt thự hiện đại",
+        "cottage": "Nhà tranh"
       }
     },
     "sprite": {
@@ -584,7 +702,70 @@
         "nameRejected": "Tên này không được phép. Hãy thử tên khác.",
         "openRack": "{{name}} chưa xếp bi, nên ai ở bàn cũng có thể xếp."
       }
-    }
+    },
+    "screen": {
+      "title": "Màn hình của {{name}}",
+      "titleYours": "Màn hình của bạn",
+      "soundOn": "Bật tiếng",
+      "soundOff": "Tắt tiếng",
+      "liveBadge": "TRỰC TIẾP",
+      "watchLive": "Xem trực tiếp",
+      "past": "Buổi phát trước",
+      "untitled": "Buổi phát không tên",
+      "nothing": "Chưa có gì. Các buổi phát từ stream.place sẽ hiện ở đây.",
+      "credit": "Phát trực tiếp từ stream.place"
+    },
+    "theater": {
+      "room": "Phòng chiếu {{n}}",
+      "pastBadge": "BUỔI PHÁT TRƯỚC",
+      "by": "của {{handle}} trên stream.place",
+      "open": "Mở trên stream.place",
+      "chatLabel": "Trò chuyện của buổi phát {{handle}}",
+      "chatEmpty": "Chưa có tin nhắn. Chào một tiếng nhé!",
+      "chatPlaceholder": "Trò chuyện với {{handle}}…",
+      "chatSend": "Gửi",
+      "chatAllow": "Bật trò chuyện",
+      "chatAllowHint": "Để trò chuyện ở đây, tài khoản của bạn cho phép protoimsg đăng vào trò chuyện stream.place thay bạn. Bạn sẽ đăng nhập lại.",
+      "chatFailed": "Không gửi được. Thử lại nhé.",
+      "chatPublic": "Trò chuyện trên stream.place là công khai.",
+      "loading": "đang tải từ stream.place",
+      "chatShow": "Trò chuyện",
+      "chatHide": "Ẩn trò chuyện",
+      "someone": "ai đó",
+      "remoteYours": "Bạn đang cầm điều khiển.",
+      "remoteFree": "Điều khiển đang bỏ trống.",
+      "remoteHeld": "{{name}} đang cầm điều khiển.",
+      "freeEmpty": "Chưa chiếu gì.",
+      "offeredYou": "{{name}} đang chuyển điều khiển cho bạn.",
+      "offerAccept": "Nhận",
+      "offerDecline": "Thôi",
+      "remoteTake": "Lấy điều khiển",
+      "choose": "Chọn buổi phát",
+      "play": "Phát",
+      "pause": "Tạm dừng",
+      "scrub": "Phát từ đâu",
+      "offerWaiting": "Đang chờ {{name}} nhận điều khiển…",
+      "pass": "Chuyển điều khiển cho…",
+      "pickTitle": "Chọn một buổi phát trước",
+      "pickClose": "Đóng",
+      "pickSearch": "Tìm theo tên người dùng",
+      "pickFind": "Tìm",
+      "pickBack": "← Mọi người",
+      "pickLoading": "Đang tải…",
+      "pickNobody": "Không tìm thấy buổi phát trước của họ.",
+      "pickNone": "Chưa có buổi phát trước.",
+      "pickFollowing": "Người bạn theo dõi",
+      "pickEveryone": "Mọi người",
+      "pickEmpty": "Hiện chưa có buổi phát trước để chọn.",
+      "pickCount": "Buổi phát trước: {{count}}",
+      "freeTitle": "Màn hình đang trống!",
+      "freeHint": "Chọn một bản ghi để phát",
+      "freeDoor": "Đang trống",
+      "freeHintYours": "Bạn đang cầm điều khiển: chọn một bản ghi cho mọi người ở đây.",
+      "freeHintTake": "Lấy điều khiển và chọn một bản ghi.",
+      "freeHintHeld": "{{name}} đang cầm điều khiển và chọn nội dung phát."
+    },
+    "loading": "Đang mở thị trấn…"
   },
   "atmochi": {
     "meet": "Gặp {{name}}",

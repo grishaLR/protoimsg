@@ -1,4 +1,9 @@
-import { USER_AGENT } from '@protoimsg/shared';
+import {
+  USER_AGENT,
+  type TownTheaterPerson,
+  type TownTheaterShow,
+  type TownTheaterVideo,
+} from '@protoimsg/shared';
 import type { RoomView, ChannelView, MessageView, PollView } from '../types';
 import { API_URL, PDS_URL } from './config.js';
 
@@ -611,4 +616,36 @@ export async function fetchTranslateStatus(): Promise<TranslateStatusResponse> {
   } catch {
     return { available: false, languages: [] };
   }
+}
+
+// -- Town --
+
+/** What's on in the town square theater's screening rooms (the server picks). */
+export async function fetchTheaterShows(signal?: AbortSignal): Promise<TownTheaterShow[]> {
+  const res = await authFetch('/api/town/theater', { signal });
+  if (!res.ok) throw new Error(`Failed to fetch theater shows: ${String(res.status)}`);
+  const data = (await res.json()) as { shows?: TownTheaterShow[] };
+  return data.shows ?? [];
+}
+
+/** People with past streams for the theater's picker (screened by the server). */
+export async function fetchTheaterPeople(signal?: AbortSignal): Promise<TownTheaterPerson[]> {
+  const res = await authFetch('/api/town/theater/people', { signal });
+  if (!res.ok) throw new Error(`Failed to fetch theater people: ${String(res.status)}`);
+  const data = (await res.json()) as { people?: TownTheaterPerson[] };
+  return data.people ?? [];
+}
+
+/** One person's past streams (a handle or a DID), or null if they're not someone the theater shows. */
+export async function fetchTheaterVideos(
+  actor: string,
+  signal?: AbortSignal,
+): Promise<{ person: TownTheaterPerson; videos: TownTheaterVideo[] } | null> {
+  const res = await authFetch(
+    `/api/town/theater/videos?${new URLSearchParams({ actor }).toString()}`,
+    { signal },
+  );
+  if (res.status === 404 || res.status === 400) return null;
+  if (!res.ok) throw new Error(`Failed to fetch theater videos: ${String(res.status)}`);
+  return (await res.json()) as { person: TownTheaterPerson; videos: TownTheaterVideo[] };
 }

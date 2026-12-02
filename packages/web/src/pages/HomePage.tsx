@@ -1,4 +1,5 @@
 import { useState, useCallback, useEffect, useMemo, useRef, lazy, Suspense } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Header } from '../components/layout/Header';
 import { MobileTabBar } from '../components/layout/MobileTabBar';
 import type { MobileTab } from '../components/layout/MobileTabBar';
@@ -14,6 +15,16 @@ import { useGroupCall } from '../contexts/GroupCallContext';
 import { useBlocks } from '../contexts/BlockContext';
 import { MeetLanding } from './MeetPage';
 import { GAMES_ENABLED, IS_TAURI, TOWN_ENABLED } from '../lib/config';
+
+/** While the town's code loads (it's where the website opens). */
+function TownLoading() {
+  const { t } = useTranslation('common');
+  return (
+    <p className={styles.townLoading} role="status">
+      {t('town.loading')}
+    </p>
+  );
+}
 
 // Lazy — the town pulls in pixi.js (~hundreds of KB); non-town users skip it.
 const ProtoTownPanel = lazy(() =>
@@ -86,6 +97,10 @@ export function HomePage() {
       sessionStorage.removeItem('protoimsg:pending_games');
       if (GAMES_ENABLED) return 'games';
     }
+    // The website opens in town (your home: private until you walk out), on
+    // phones too. The desktop app keeps its small buddy-list window; town is
+    // a click away there (its window grows to fit when you open it).
+    if (TOWN_ENABLED && !IS_TAURI) return 'town';
     return window.matchMedia('(max-width: 767px)').matches ? 'buddies' : 'meet';
   });
   const [profileDid, setProfileDid] = useState<string | null>(null);
@@ -319,7 +334,7 @@ export function HomePage() {
             </div>
           ) : view === 'town' ? (
             <div className={styles.main}>
-              <Suspense fallback={null}>
+              <Suspense fallback={<TownLoading />}>
                 <ProtoTownPanel />
               </Suspense>
             </div>
@@ -360,7 +375,7 @@ export function HomePage() {
                 <GamesPanel />
               </Suspense>
             ) : view === 'town' ? (
-              <Suspense fallback={null}>
+              <Suspense fallback={<TownLoading />}>
                 <ProtoTownPanel />
               </Suspense>
             ) : (

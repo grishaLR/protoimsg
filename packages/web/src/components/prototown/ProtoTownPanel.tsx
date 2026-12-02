@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useQuery } from '@tanstack/react-query';
 import {
   TOWN_DEFAULT_LAYOUT,
+  TOWN_DEFAULT_STYLE,
   TOWN_JOIN_ASK_MS,
   TOWN_LAYOUT_COLLECTION,
   TOWN_KNOCK_MS,
@@ -13,6 +15,7 @@ import {
   townDoorwayTarget,
   townSceneId,
   townScenePublic,
+  townHouseStyle,
   validateTownLayout,
   townDisplaySlots,
 } from '@protoimsg/shared';
@@ -30,6 +33,9 @@ import type {
   TownSpace,
 } from '@protoimsg/shared';
 import { useAuth } from '../../hooks/useAuth';
+import { useActorCollections } from '../../hooks/useActorRecords';
+import { isStreamer } from '../../town/streamPlace';
+import { fetchTheaterShows } from '../../lib/api';
 import {
   effectiveVisibility,
   getCurrentStatus,
@@ -59,18 +65,35 @@ import {
 import { TownVideoWindow } from './TownVideoWindow';
 import { TownBetaNotice } from './TownBetaNotice';
 import { TownJoystick } from './TownJoystick';
+import { TownScreen } from './TownScreen';
+import { TownTheater, type FreeScreenState } from './TownTheater';
 import styles from './ProtoTownPanel.module.css';
 
 /** Arcade stations with something to play so far (the rest are coming soon). */
 const PLAYABLE: ReadonlySet<TownArcadeStationId> = new Set(['pool']);
 
+/** How often to look again at what's on in the theater. */
+const THEATER_POLL_MS = 60_000;
+
+/** Which screening room a scene is (1–9), if it's one of the theater's. */
+function screenRoom(kind: TownSceneKind): number | null {
+  const m = /^screen([1-9])$/.exec(kind);
+  return m ? Number(m[1]) : null;
+}
+
+/** Which screening room a door sign leads to (1–9), if it's one of the theater's. */
+function screenNumber(id: SignId): number | null {
+  const m = /^door:screen([1-9])$/.exec(id);
+  return m ? Number(m[1]) : null;
+}
+
 // Visibility-IS-location: the scene you're in decides who sees you online.
-const SCENE_VISIBILITY: Record<TownSceneKind, PresenceVisibility> = {
-  home: 'inner-circle',
-  neighborhood: 'community',
-  square: 'everyone',
-  arcade: 'everyone',
-};
+// Your own home doesn't narrow it — the town opens there, so it would hide
+// everyone who's just signed in — your yard shows you to your community, and
+// every public scene (the square and the buildings on it) is open to everyone.
+function sceneCap(kind: TownSceneKind): PresenceVisibility {
+  return kind === 'neighborhood' ? 'community' : 'everyone';
+}
 
 /**
  * Where you stand caps who sees you online; your own narrower setting still
@@ -79,7 +102,7 @@ const SCENE_VISIBILITY: Record<TownSceneKind, PresenceVisibility> = {
  */
 function sceneVisibility(kind: TownSceneKind, fof: boolean): PresenceVisibility {
   // Friends-of-friends narrows the public scenes; buddy-list presence follows suit.
-  setTownVisibilityCap(townScenePublic(kind) && fof ? 'community' : SCENE_VISIBILITY[kind]);
+  setTownVisibilityCap(townScenePublic(kind) && fof ? 'community' : sceneCap(kind));
   return effectiveVisibility();
 }
 
@@ -334,9 +357,14 @@ export function ProtoTownPanel() {
   const [guideOpen, setGuideOpen] = useState(false);
   /** The arcade station you're standing beside, and the game you've opened. */
   const [stationNear, setStationNear] = useState<TownArcadeStationId | null>(null);
+  // A streamer's screen in the yard here, and whether you're beside it.
+  const [screenPresent, setScreenPresent] = useState(false);
+  const [screenNear, setScreenNear] = useState(false);
   const [playing, setPlaying] = useState<TownArcadeStationId | null>(null);
   /** The arcade's pool table as the server shows it to you (while you're in the arcade). */
   const [poolTable, setPoolTable] = useState<PoolTableView | null>(null);
+  /** The screening room's free screen (its remote, and what's playing), as the server last said. */
+  const [freeScreen, setFreeScreen] = useState<FreeScreenState | null>(null);
   // He keeps you company in your own yard too, unless you sent him off.
   const [guideInYard, setGuideInYard] = useState(readGuideYardPref);
   const [fof, setFof] = useState(readFofPref);
@@ -512,6 +540,16 @@ export function ProtoTownPanel() {
       }
       if (id === 'door:neighborhood') return tt('town.doors.neighborhood.label');
       if (id === 'door:square') return tt('town.doors.square.label');
+      // Inside the theater: the lobby's doors to its screening rooms, and the way back.
+      if (id === 'door:theater') return tt('town.doors.lobby.label');
+      // From the lobby it's the way on to more screens; from a room off the hallway, the way back.
+      if (id === 'door:theaterHall') {
+        return here?.kind === 'theater'
+          ? tt('town.doors.theaterHall.label')
+          : tt('town.doors.hallway.label');
+      }
+      const screen = screenNumber(id);
+      if (screen) return tt('town.doors.screen.label', { n: screen });
       if (id === 'signpost') return tt('town.signpost.label');
       if (id.startsWith('marquee:')) {
         return tt(`town.buildings.names.${id.slice('marquee:'.length) as TownBuildingId}`);
@@ -631,6 +669,38 @@ export function ProtoTownPanel() {
   // Bumped when an engine finishes initialising — gates the WS-join effect so
   // it runs once the engine is ready, and re-runs when the engine is recreated.
   const [engineEpoch, setEngineEpoch] = useState(0);
+  // Stream on stream.place? Then the builder offers you a screen for your yard.
+  const ownCollections = useActorCollections(did ?? undefined);
+  const streamer = isStreamer(ownCollections.data?.collections);
+  useEffect(() => {
+    if (engineEpoch > 0) engineRef.current?.setStreamer(streamer);
+  }, [streamer, engineEpoch]);
+
+  // What's on in the square's theater (the server picks, for everyone), while
+  // you're in it: the lobby shows each room's still, each room plays its show.
+  const inTheater =
+    !!scene &&
+    (scene.kind === 'theater' || scene.kind === 'theaterHall' || screenRoom(scene.kind) !== null);
+  const theater = useQuery({
+    queryKey: ['town', 'theater'],
+    queryFn: ({ signal }) => fetchTheaterShows(signal),
+    enabled: inTheater,
+    staleTime: THEATER_POLL_MS / 2,
+    refetchInterval: THEATER_POLL_MS,
+  });
+  const theaterShows = inTheater ? theater.data : undefined;
+  useEffect(() => {
+    if (engineEpoch > 0) engineRef.current?.setTheaterShows(theaterShows ?? []);
+  }, [theaterShows, engineEpoch]);
+  // How a free screen invites you in, beside its door and on its sign.
+  useEffect(() => {
+    if (engineEpoch === 0) return;
+    engineRef.current?.setFreeScreenText({
+      title: t('town.theater.freeTitle'),
+      hint: t('town.theater.freeHint'),
+      door: t('town.theater.freeDoor'),
+    });
+  }, [t, engineEpoch]);
 
   // Engine lifecycle — tied to the authenticated DID. town_leave is sent here
   // (real unmount / DID change), never on a transient reconnect.
@@ -645,7 +715,7 @@ export function ProtoTownPanel() {
     setScene(home);
     // Capped from the first moment — before the socket or engine is ready, so
     // a buddy-list resend can't widen it in between.
-    setTownVisibilityCap(SCENE_VISIBILITY.home);
+    setTownVisibilityCap(sceneCap('home'));
 
     const voice = new ProximityVoice(audioHost, did, readMicPref());
     voiceRef.current = voice;
@@ -785,6 +855,8 @@ export function ProtoTownPanel() {
         announce(`${tr('town.arcade.play', { name })}. ${tr('town.arcade.playHint')}`);
       }
     };
+    engine.onScreenPresent = setScreenPresent;
+    engine.onScreenNear = setScreenNear;
     engine.onStationUse = (station) => {
       if (PLAYABLE.has(station)) setPlaying(station);
     };
@@ -818,7 +890,7 @@ export function ProtoTownPanel() {
       setWardrobeEdit(piece);
     };
     engine.onLayoutEdit = (space, placements) => {
-      saverRef.current.queue(space, placements);
+      saverRef.current.queue(space, placements, engine.getHouseStyle());
       // Your own edits: your wardrobe's picks show as you make them.
       const here = sceneRef.current;
       if (here) dressRef.current(here, placements);
@@ -966,7 +1038,12 @@ export function ProtoTownPanel() {
             const left = cur && 'owner' in cur ? cur.owner : null;
             e.setWindowLit(msg.data.windowLit ?? false);
             arriveIn(next); // first, so the new scene's signs read right
-            e.enterScene(next.kind, msg.data.self, layoutFor(next.kind, msg.data.layout));
+            e.enterScene(
+              next.kind,
+              msg.data.self,
+              layoutFor(next.kind, msg.data.layout),
+              msg.data.style,
+            );
             dressRef.current(next, layoutFor(next.kind, msg.data.layout));
             endTransition();
             if (msg.data.reason === 'visitOver') setSceneError('visitOver');
@@ -978,7 +1055,12 @@ export function ProtoTownPanel() {
             // Let in: swap scenes behind the fade, then lift it.
             e.setWindowLit(msg.data.windowLit ?? false);
             arriveIn(next);
-            e.enterScene(next.kind, msg.data.self, layoutFor(next.kind, msg.data.layout));
+            e.enterScene(
+              next.kind,
+              msg.data.self,
+              layoutFor(next.kind, msg.data.layout),
+              msg.data.style,
+            );
             dressRef.current(next, layoutFor(next.kind, msg.data.layout));
             endTransition();
             pendingSceneRef.current = null;
@@ -993,7 +1075,7 @@ export function ProtoTownPanel() {
           // leave any doorway hand-off in flight alone.
           e.setWindowLit(msg.data.windowLit ?? false);
           if (next && !('owner' in next && next.owner === did && saverRef.current.busy())) {
-            e.setLayout(layoutFor(next.kind, msg.data.layout));
+            e.setLayout(layoutFor(next.kind, msg.data.layout), msg.data.style);
             dressRef.current(next, layoutFor(next.kind, msg.data.layout));
           }
           e.setPeers(msg.data.peers);
@@ -1010,6 +1092,12 @@ export function ProtoTownPanel() {
           break;
         case 'pool_state':
           setPoolTable(msg.data);
+          break;
+        case 'theater_screen':
+          // Only for the room you're in (a late one from the last room is dropped).
+          if (sceneRef.current?.kind === msg.data.screen) {
+            setFreeScreen({ view: msg.data, receivedAt: performance.now() });
+          }
           break;
         case 'town_knock_request': {
           playImNotify();
@@ -1051,7 +1139,7 @@ export function ProtoTownPanel() {
           // Your own space with a save still to land: this echo is older
           // than what you see. The last save's echo brings it in line.
           if ('owner' in here && here.owner === did && saverRef.current.busy()) break;
-          e.setLayout(msg.data.placements);
+          e.setLayout(msg.data.placements, msg.data.style);
           dressRef.current(here, msg.data.placements);
           break;
         }
@@ -1355,6 +1443,12 @@ export function ProtoTownPanel() {
     setPlaying(null);
   }, [scene]);
 
+  // Out of a screening room: its remote's no longer yours to see.
+  const sceneKind = scene?.kind;
+  useEffect(() => {
+    setFreeScreen((f) => (f && f.view.screen === sceneKind ? f : null));
+  }, [sceneKind]);
+
   // The chalkboard by the pool table: the waitlist, or who's playing, or "open".
   useEffect(() => {
     const engine = engineRef.current;
@@ -1572,25 +1666,33 @@ export function ProtoTownPanel() {
     }
     buildLoadingRef.current = true;
     try {
-      let placements = saver.pendingFor(space);
-      if (!placements) {
+      let design = saver.pendingFor(space);
+      if (!design) {
         try {
           const res = await agent.com.atproto.repo.getRecord({
             repo: did,
             collection: TOWN_LAYOUT_COLLECTION,
             rkey: space,
           });
-          const value = res.data.value as { space?: unknown; placements?: unknown };
-          placements =
+          const value = res.data.value as {
+            space?: unknown;
+            placements?: unknown;
+            style?: unknown;
+          };
+          design =
             value.space === space
-              ? validateTownLayout(space, value.placements, did)
-              : TOWN_DEFAULT_LAYOUT[space];
+              ? {
+                  placements: validateTownLayout(space, value.placements, did),
+                  style: townHouseStyle(value.style),
+                }
+              : { placements: TOWN_DEFAULT_LAYOUT[space], style: TOWN_DEFAULT_STYLE };
         } catch (err: unknown) {
           // Never designed: start from the default. Anything else: don't guess.
           if ((err as { error?: unknown }).error !== 'RecordNotFound') throw err;
-          placements = TOWN_DEFAULT_LAYOUT[space];
+          design = { placements: TOWN_DEFAULT_LAYOUT[space], style: TOWN_DEFAULT_STYLE };
         }
       }
+      const { placements } = design;
       // You may have walked out while it loaded.
       if (
         engineRef.current !== engine ||
@@ -1598,7 +1700,7 @@ export function ProtoTownPanel() {
       ) {
         return;
       }
-      engine.beginBuild(placements);
+      engine.beginBuild(placements, design.style);
       const here = sceneRef.current;
       if (here) dressRef.current(here, placements);
     } catch {
@@ -1694,11 +1796,35 @@ export function ProtoTownPanel() {
     if (id === 'door:home' && visitingName) {
       return { label, tip: t('town.doors.houseOf.tooltip', { name: visitingName }) };
     }
-    if (id === 'door:square' && scene?.kind === 'arcade') {
+    if (id === 'door:square' && scene && scene.kind !== 'neighborhood') {
       return { label, tip: t('town.doors.leaveArcade.tooltip') };
     }
+    if (id === 'door:theater') return { label, tip: t('town.doors.lobby.tooltip') };
+    if (id === 'door:theaterHall' && scene?.kind !== 'theater') {
+      return { label, tip: t('town.doors.hallway.tooltip') };
+    }
+    const screen = screenNumber(id);
+    if (screen) {
+      const show = theaterShows?.find((s) => s.screen === `screen${String(screen)}`);
+      return {
+        label,
+        tip: show
+          ? t('town.doors.screenShowing.tooltip', {
+              n: screen,
+              title: show.title || t('town.screen.untitled'),
+              handle: show.handle,
+            })
+          : t('town.doors.screen.tooltip', { n: screen }),
+      };
+    }
     if (id.startsWith('door:')) {
-      return { label, tip: t(`town.doors.${id.slice('door:'.length) as TownSceneKind}.tooltip`) };
+      const to = id.slice('door:'.length) as
+        | 'home'
+        | 'neighborhood'
+        | 'square'
+        | 'arcade'
+        | 'theaterHall';
+      return { label, tip: t(`town.doors.${to}.tooltip`) };
     }
     if (id === 'signpost') return { label, tip: t('town.signpost.tooltip') };
     if (id.startsWith('station:')) {
@@ -1740,7 +1866,7 @@ export function ProtoTownPanel() {
         {announcement}
       </div>
       <div
-        className={`${styles.fade} ${fade?.to === 'home' || fade?.to === 'arcade' ? styles.fadeIndoors : ''} ${fade?.on ? styles.fadeOn : ''}`}
+        className={`${styles.fade} ${fade?.to && fade.to !== 'neighborhood' && fade.to !== 'square' ? styles.fadeIndoors : ''} ${fade?.on ? styles.fadeOn : ''}`}
         aria-hidden="true"
       />
       <TownBetaNotice onBannerChange={setBannerShown} />
@@ -2069,6 +2195,35 @@ export function ProtoTownPanel() {
           />
         )
       )}
+      {screenPresent && scene?.kind === 'neighborhood' && engineRef.current && (
+        <TownScreen
+          key={scene.owner}
+          engine={engineRef.current}
+          owner={scene.owner}
+          ownerName={nameOf(scene.owner)}
+          mine={scene.owner === did}
+          near={screenNear && !buildView && !guideNear}
+        />
+      )}
+      {scene && screenRoom(scene.kind) !== null && engineRef.current && (
+        <TownTheater
+          engine={engineRef.current}
+          room={screenRoom(scene.kind) ?? 1}
+          show={
+            theater.data
+              ? (theater.data.find((s) => s.screen === scene.kind) ?? null)
+              : theater.isError
+                ? null
+                : undefined
+          }
+          free={freeScreen}
+          onRemote={(m) => {
+            send(m);
+          }}
+          others={(here?.dids ?? []).filter((d) => d !== did)}
+          nameOf={nameOf}
+        />
+      )}
       {stationNear && PLAYABLE.has(stationNear) && !playing && !guideNear && (
         <TownGuidePrompt
           label={t('town.arcade.play', { name: t(`town.arcade.stations.${stationNear}`) })}
@@ -2114,6 +2269,7 @@ export function ProtoTownPanel() {
           onRetry={saver.flush}
           onDone={() => engineRef.current?.endBuild()}
           onChooseItems={chooseWardrobeItems}
+          onStyle={(style) => engineRef.current?.chooseHouseStyle(style)}
         />
       )}
       {consentOpen && ownSpace && !canSave && (

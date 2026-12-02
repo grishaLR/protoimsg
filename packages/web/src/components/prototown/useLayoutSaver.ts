@@ -1,7 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Agent } from '@atproto/api';
 import { TOWN_LAYOUT_COLLECTION } from '@protoimsg/shared';
-import type { ClientMessage, TownPlacement, TownSpace } from '@protoimsg/shared';
+import type { ClientMessage, TownHouseStyle, TownPlacement, TownSpace } from '@protoimsg/shared';
+
+/** A design waiting to be written: what's placed, and how the space looks. */
+export interface PendingLayout {
+  placements: TownPlacement[];
+  style: TownHouseStyle;
+}
 
 /** Quiet time after the last edit before it's written to your repo. */
 const SAVE_DELAY_MS = 1200;
@@ -30,7 +36,7 @@ export function useLayoutSaver(
   send: (msg: ClientMessage) => void,
 ) {
   const [status, setStatus] = useState<LayoutSaveStatus>('idle');
-  const pending = useRef(new Map<TownSpace, TownPlacement[]>());
+  const pending = useRef(new Map<TownSpace, PendingLayout>());
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const inFlight = useRef(false);
   const failures = useRef(0);
@@ -45,10 +51,7 @@ export function useLayoutSaver(
     setStatus('saving');
     let failed = false;
     while (pending.current.size > 0) {
-      const [space, placements] = pending.current.entries().next().value as [
-        TownSpace,
-        TownPlacement[],
-      ];
+      const [space, design] = pending.current.entries().next().value as [TownSpace, PendingLayout];
       pending.current.delete(space);
       try {
         await a.com.atproto.repo.putRecord({
@@ -58,14 +61,15 @@ export function useLayoutSaver(
           record: {
             $type: TOWN_LAYOUT_COLLECTION,
             space,
-            placements,
+            placements: design.placements,
+            style: design.style,
             updatedAt: new Date().toISOString(),
           },
         });
         live.current.send({ type: 'town_layout_saved', space });
       } catch {
         // Keep it for the next edit (or flush) unless something newer came in.
-        if (!pending.current.has(space)) pending.current.set(space, placements);
+        if (!pending.current.has(space)) pending.current.set(space, design);
         failed = true;
         break;
       }
@@ -93,7 +97,7 @@ export function useLayoutSaver(
 
   /** The unsaved design for a space, if a save hasn't landed yet. */
   const pendingFor = useCallback(
-    (space: TownSpace): TownPlacement[] | undefined => pending.current.get(space),
+    (space: TownSpace): PendingLayout | undefined => pending.current.get(space),
     [],
   );
 
@@ -106,8 +110,8 @@ export function useLayoutSaver(
 
   /** Your latest design for a space; written after a quiet moment. */
   const queue = useCallback(
-    (space: TownSpace, placements: TownPlacement[]) => {
-      pending.current.set(space, placements);
+    (space: TownSpace, placements: TownPlacement[], style: TownHouseStyle) => {
+      pending.current.set(space, { placements, style });
       if (timer.current) clearTimeout(timer.current);
       timer.current = setTimeout(() => {
         timer.current = null;

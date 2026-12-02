@@ -10,6 +10,7 @@ import {
   Sprite,
   Text,
   Texture,
+  CanvasSource,
   type FederatedPointerEvent,
 } from 'pixi.js';
 import {
@@ -17,6 +18,7 @@ import {
   TOWN_ARCADE_STATION_IDS,
   TOWN_BUILDING_IDS,
   TOWN_BUILD_AREA,
+  TOWN_DEFAULT_STYLE,
   TOWN_BUILTINS,
   TOWN_MAX_PLACEMENTS,
   TOWN_PROXIMITY,
@@ -25,39 +27,41 @@ import {
   townArrival,
   townBuiltin,
   townDoorwayAtTile,
+  townSceneInterior,
   townDisplaySlots,
+  TOWN_SCREEN_KINDS,
+  TOWN_THEATER_HALL_DOOR,
   townFootprint,
+  townRotation,
   validateTownLayout,
 } from '@protoimsg/shared';
 import type {
   TownArcadeStationId,
+  TownBuiltin,
   TownBuiltinId,
   TownDisplayed,
   TownDoorway,
   TownGate,
+  TownHouseStyle,
   TownPeer,
   TownPlacement,
   TownSceneKind,
   TownSpace,
+  TownScreenKind,
   TownSpawn,
+  TownTheaterShow,
+  TownRect,
 } from '@protoimsg/shared';
 import { currentSpriteUrl, normalizedSpriteUrl } from '../lib/actor-sprite';
 import { GAME_MASTER_DID } from '../lib/config';
 import { resolveDisplayNameForDid } from '../lib/resolve-pds';
-import {
-  Avatar,
-  DIR_BACK,
-  DIR_FORWARD,
-  FRAME,
-  DIR_LEFT,
-  DIR_RIGHT,
-  SPRITE_H,
-  buildFrames,
-} from './Avatar';
+import { Avatar, DIR_BACK, DIR_FORWARD, FRAME, DIR_LEFT, DIR_RIGHT, buildFrames } from './Avatar';
 import {
   WARDROBE_SPOTS,
   arrangeWardrobe,
   buildLampGlow,
+  buildArcadeKept,
+  buildParkedCars,
   buildStructures,
   buildWindowGlow,
   drawPlacement,
@@ -71,6 +75,27 @@ import { CHALKBOARD_TEXT, POOL_CHALKBOARD } from './arcade';
 import { ARCADE_PACK_SHEET, ArcadePack } from './arcadePack';
 import { TOWN_CARS_SHEET, TownCars } from './cars';
 import { Traffic } from './traffic';
+import {
+  SCKR_PIECES,
+  SCKR_ROOMS_SHEET,
+  SCKR_SCALE,
+  SCREEN_PANEL,
+  SCKR_TOWN_SHEET,
+  SCKR_ZOOM,
+  SckrArt,
+  buildSckrHome,
+  buildSckrYard,
+  sckrScenery,
+} from './sckr';
+import { SCKR_ROOF_ROWS, buildSckrSquare } from './sckrSquare';
+import { STREAMPLACE_MARK_SVG } from './streamPlaceMark';
+import {
+  FRAME_LABEL,
+  buildSckrInterior,
+  frameRect,
+  interiorPlan,
+  stationHeight,
+} from './sckrInterior';
 import { SQUARE_TRAFFIC } from './city';
 import { Marquee } from './marquee';
 import { OPENPIXELS_SHEET, OpenPixels } from './openpixels';
@@ -145,6 +170,8 @@ export interface TownBuildView {
    * and the ones chosen for it. Wherever you're aiming.
    */
   display: { slots: number; chosen: readonly TownDisplayed[] } | null;
+  /** How the space looks (null: its art isn't loaded here, so there's nothing to choose). */
+  style: TownHouseStyle | null;
 }
 
 /** Items on display art kept loaded at once (oldest dropped). */
@@ -172,6 +199,34 @@ const GUIDE_SHEET = '/assets/town/protobuddy.png';
 /** Close enough to talk to the guide, and how far to walk off before it ends. */
 const GUIDE_NEAR = TILE * 1.75;
 /** Close enough to an arcade station to use it, and how far to walk off before it lets go. */
+/** How a free screen invites you in: beside its door, and on its door's sign. */
+export interface FreeScreenText {
+  /** "Screen's free!" */
+  title: string;
+  /** "Choose a VOD to play" */
+  hint: string;
+  /** The door sign's second line: "Free screen". */
+  door: string;
+}
+
+/** The loader's mark, across (world px). */
+const LOADER_MARK = 48;
+
+/** Longest a streamer's handle runs on a screening room's door sign (the hallway's doors are 4 tiles apart). */
+const DOOR_HANDLE_MAX = 16;
+
+/** How far below its frame's top a door's still starts (world px; the frame's row is the wall's top). */
+const THUMB_TOP = 6;
+
+/** How far below the ceiling a screening room's screen hangs (world px). */
+const SCREEN_TOP = 8;
+
+/** The widest a screen's picture is copied at (px): the theater's big screens are ~900px across. */
+const SCREEN_PICTURE_MAX = 1280;
+
+/** How near a yard's screen you are to get its controls (and let go a little further out). */
+const SCREEN_NEAR = TILE * 4;
+const SCREEN_FAR = TILE * 5;
 const STATION_NEAR = TILE * 0.9;
 const STATION_FAR = TILE * 1.4;
 const GUIDE_FAR = TILE * 2.25;
@@ -200,11 +255,12 @@ function buildKeysApply(target: EventTarget | null): boolean {
   return !card || card.hasAttribute('data-town-build');
 }
 
-/** The starter pieces that fit a space, in catalog order. */
-function buildItems(space: TownSpace): TownBuiltinId[] {
-  return (Object.keys(TOWN_BUILTINS) as TownBuiltinId[]).filter((id) =>
-    (TOWN_BUILTINS[id].spaces as readonly TownSpace[]).includes(space),
-  );
+/** The starter pieces that fit a space, in catalog order (a streamer's screen only for streamers). */
+function buildItems(space: TownSpace, streamer: boolean): TownBuiltinId[] {
+  return (Object.keys(TOWN_BUILTINS) as TownBuiltinId[]).filter((id) => {
+    const def: TownBuiltin = TOWN_BUILTINS[id];
+    return def.spaces.includes(space) && (streamer || !def.streamer);
+  });
 }
 
 /** A wardrobe's picks as one comparable string (item and look, in order). */
@@ -322,6 +378,12 @@ export class WorldEngine {
   private pack: ArcadePack | null = null;
   /** The square's parked cars (one sheet). */
   private cars: TownCars | null = null;
+  /** Homes and yards in the Cute SCKR art (null: not loaded — they use OpenPixels). */
+  private sckr: SckrArt | null = null;
+  /** How the home here looks: its house in the yard, its rooms inside. */
+  private houseStyle: TownHouseStyle = TOWN_DEFAULT_STYLE;
+  /** The world's zoom now: 1.5× in scenes drawn in the SCKR art (1:1 pixels), else 2×. */
+  private zoom = SCALE;
   /** The square's cars driving laps of its roads (only while you're in the square). */
   private traffic: Traffic | null = null;
   /** Pack art for placeable pieces, by builtin id. */
@@ -346,6 +408,39 @@ export class WorldEngine {
   private guideNear = false;
   /** The arcade station you're standing beside, if any. */
   private stationNear: TownArcadeStationId | null = null;
+  /** You stream on stream.place: the builder offers you a screen for your yard. */
+  private streamer = false;
+  /** What a yard's screen shows (a stream, playing in this video), and whether you're near it. */
+  private screenVideo: HTMLVideoElement | null = null;
+  private screenTexture: Texture | null = null;
+  /** The video time of the frame last sent to the screen's texture. */
+  private screenFrameAt = -1;
+  /** While a screening room's stream starts: the loader's caption (null: no loader). */
+  private screenLoading: string | null = null;
+  /** stream.place's mark, once loaded (the loader spins it). */
+  private markTexture: Texture | null = null;
+  private markLoading = false;
+  /** The loader's spinning mark, while it's up. */
+  private loaderMark: Sprite | null = null;
+  private loaderMs = 0;
+  /** The screen's picture: its size and canvas (null: no frame yet; draw nothing with it). */
+  private screenShown: { w: number; h: number; ctx: CanvasRenderingContext2D } | null = null;
+  private screenNear = false;
+  private screenPresent = false;
+  /** This room's frames (the theater's: its screen, the lobby's stills), by id. */
+  private frames = new Map<string, Container>();
+  /** The theater lobby's stills of what's on in each screening room. */
+  private theaterThumbs = new Map<TownScreenKind, { url: string; tex: Texture | null }>();
+  /** What's on in each screening room (for the handles beside their doors). */
+  private theaterShows = new Map<TownScreenKind, TownTheaterShow>();
+  /** The lineup's in: a room with nothing in it is a free screen, and says so. */
+  private theaterKnown = false;
+  /** How a free screen invites you in (the panel's words), beside its door and on it. */
+  private freeText: FreeScreenText | null = null;
+  /** On a free screen with nothing picked: what to do (null: say nothing). */
+  private screenIdle: { title: string; hint: string } | null = null;
+  /** Crops of the stills, freed when the frames are filled again. */
+  private frameCrops: Texture[] = [];
   /** Where he is now, where he's strolling to, and how long until he moves on. */
   private guideX = 0;
   private guideY = 0;
@@ -446,6 +541,10 @@ export class WorldEngine {
 
   /** Asked to talk to the guide: E beside him, or clicked / tapped him. */
   onGuideTalk?: () => void;
+  /** The yard here has (true) or no longer has (false) a screen. */
+  onScreenPresent?: (present: boolean) => void;
+  /** Walked up to (true) or away from (false) the yard's screen. */
+  onScreenNear?: (near: boolean) => void;
   /** Walked up to (an id) or away from (null) one of the arcade's stations. */
   onStationNear?: (station: TownArcadeStationId | null) => void;
   /** Asked to use the station you're beside: E, or the panel's button. */
@@ -624,7 +723,7 @@ export class WorldEngine {
 
   /** Re-read every sign's text (language changed, a name resolved, …). */
   refreshSigns(): void {
-    for (const [id, text] of this.signTexts) text.text = this.signText(id);
+    for (const [id, text] of this.signTexts) text.text = this.signLabel(id);
     for (const m of this.marquees) m.setName(this.signText(`marquee:${m.id}`));
   }
 
@@ -649,12 +748,69 @@ export class WorldEngine {
     }
   }
 
+  /** Is this scene a home or yard drawn in the SCKR art? */
+  private sckrScene(): boolean {
+    const kind = this.map.kind;
+    if (this.sckr === null) return false;
+    // A room keeps its old art until its sheet is in (and if it has no plan).
+    if (kind === 'arcade' || townSceneInterior(kind)) {
+      return this.sckr.hasSheet(1) && interiorPlan(kind) !== null;
+    }
+    return true;
+  }
+
+  /** Zoom the world (and keep everyone's sprites pixel for pixel). */
+  private setZoom(zoom: number): void {
+    this.zoom = zoom;
+    this.world.scale.set(zoom);
+    this.player.setZoom(zoom);
+    for (const p of this.peers.values()) p.avatar.setZoom(zoom);
+    this.guide?.setZoom(zoom);
+  }
+
+  /** A world position on the screen's pixel grid at this zoom (no half-pixel shimmer). */
+  private snap(v: number): number {
+    return Math.round(v * this.zoom) / this.zoom;
+  }
+
+  /**
+   * How the home here looks (its owner's choice; the yard's and the home's
+   * are kept apart). Redraws only if it changed.
+   */
+  setHouseStyle(style: TownHouseStyle): void {
+    if (style === this.houseStyle) return;
+    this.houseStyle = style;
+    if (this.ready && !this.destroyed && this.sckrScene() && sceneSpace(this.map.kind)) {
+      this.buildScene(false);
+    }
+  }
+
+  /** How the space here looks now. */
+  getHouseStyle(): TownHouseStyle {
+    return this.houseStyle;
+  }
+
+  /** Designing: change the house (or the rooms) to another style, and save it. */
+  chooseHouseStyle(style: TownHouseStyle): void {
+    const build = this.build;
+    if (!build || style === this.houseStyle) return;
+    this.setHouseStyle(style);
+    this.onLayoutEdit?.(build.space, this.layout);
+    this.updateGhost();
+  }
+
   /**
    * Swap to another scene: tear down the old one (and its peers — they belong
    * to that scene), build the new one and stand the player at `spawn`.
    */
-  enterScene(kind: TownSceneKind, spawn: TownSpawn, layout: TownPlacement[] = []): void {
+  enterScene(
+    kind: TownSceneKind,
+    spawn: TownSpawn,
+    layout: TownPlacement[] = [],
+    style: TownHouseStyle = TOWN_DEFAULT_STYLE,
+  ): void {
     if (!this.ready || this.destroyed) return;
+    this.houseStyle = style;
     this.endBuild();
     this.setPeers([]);
     this.nearby.clear();
@@ -677,10 +833,11 @@ export class WorldEngine {
    * The scene's design changed (its owner saved). Ignored while you're
    * designing it yourself: your edits are newer than any echo of a save.
    */
-  setLayout(placements: TownPlacement[]): void {
+  setLayout(placements: TownPlacement[], style?: TownHouseStyle): void {
     if (this.build) return;
     this.setLayoutData(placements);
     if (!this.ready || this.destroyed) return;
+    if (style && style !== this.houseStyle) this.setHouseStyle(style);
     this.drawLayout();
     this.unstick();
   }
@@ -709,9 +866,10 @@ export class WorldEngine {
    * Start designing with `placements` (the owner's own record, read fresh, so
    * a stale or default view is never what gets saved over their design).
    */
-  beginBuild(placements: TownPlacement[]): void {
+  beginBuild(placements: TownPlacement[], style: TownHouseStyle = this.houseStyle): void {
     if (this.build) return;
     this.setLayoutData(placements);
+    this.setHouseStyle(style);
     if (this.ready && !this.destroyed) this.drawLayout();
     this.startBuild();
   }
@@ -719,7 +877,13 @@ export class WorldEngine {
   private startBuild(): void {
     const space = this.buildable;
     if (!space || space !== sceneSpace(this.map.kind) || !this.ready) return;
-    this.build = { space, items: buildItems(space), index: 0, rotation: 0, carrying: null };
+    this.build = {
+      space,
+      items: buildItems(space, this.streamer),
+      index: 0,
+      rotation: 0,
+      carrying: null,
+    };
     this.pointerTile = null;
     const grid = new Graphics();
     const area = TOWN_BUILD_AREA[space];
@@ -1051,6 +1215,7 @@ export class WorldEngine {
       display: wardrobe
         ? { slots: townDisplaySlots(wardrobe.builtin), chosen: wardrobe.display ?? [] }
         : null,
+      style: this.sckr ? this.houseStyle : null,
     };
     // Tell the panel only when the tray would change, not on every step.
     const last = this.lastView;
@@ -1064,6 +1229,7 @@ export class WorldEngine {
       last.carrying === view.carrying &&
       last.full === view.full &&
       last.display?.slots === view.display?.slots &&
+      last.style === view.style &&
       displayKey(last.display?.chosen) === displayKey(view.display?.chosen)
     ) {
       return;
@@ -1074,8 +1240,28 @@ export class WorldEngine {
 
   /** One placed piece as a display object (sheet art, or a pack sprite of its own). */
   private placementNode(p: TownPlacement): Container | null {
-    const tex = p.builtin ? this.pieceTextures.get(p.builtin) : undefined;
+    const art = this.sckrScene() ? this.sckr : null;
+    const sckrId = art && p.builtin ? SCKR_PIECES[p.builtin] : undefined;
+    const fp = townFootprint(p);
     const def = townBuiltin(p.builtin);
+    if (art && sckrId && fp && def) {
+      // Centred on its tiles, its feet on their bottom row; a turned piece
+      // turns about its middle. Rugs and beds of flowers lie on the floor.
+      const s = art.object(sckrId);
+      const turns = townRotation(p);
+      if (turns) {
+        s.anchor.set(0.5, 0.5);
+        s.rotation = (turns * Math.PI) / 2;
+        s.position.set(this.snap((p.x + fp.w / 2) * TILE), this.snap((p.y + fp.h / 2) * TILE));
+      } else {
+        const feet = (p.y + fp.h) * TILE - (def.solid ? 2 : (fp.h * TILE - s.height) / 2);
+        s.position.set(this.snap((p.x + fp.w / 2) * TILE), this.snap(feet));
+      }
+      s.zIndex = def.solid ? (p.y + fp.h) * TILE - 1 : -9500;
+      if (p.builtin === 'screen' && !turns) return this.dressScreen(s);
+      return s;
+    }
+    const tex = p.builtin ? this.pieceTextures.get(p.builtin) : undefined;
     if (tex && def) {
       // Centred on its tiles; anything taller than them stands on the bottom row.
       const s = new Sprite(tex);
@@ -1093,6 +1279,406 @@ export class WorldEngine {
     const node = drawPlacement(this.art, p);
     if (node && p.builtin === 'wardrobe' && p.display?.length) this.dressWardrobe(node, p.display);
     return node;
+  }
+
+  /**
+   * A yard's screen, showing its video (when one's playing) on the screen's
+   * panel: scaled to fit, letterboxed, the panel dark around it.
+   */
+  private dressScreen(screen: Sprite): Container {
+    const node = new Container();
+    node.zIndex = screen.zIndex;
+    screen.zIndex = 0;
+    node.addChild(screen);
+    const tex = this.screenTexture;
+    const shown = this.screenShown;
+    if (tex && shown) {
+      // The panel, in world px, from the screen's feet (its anchor).
+      const left = screen.x - screen.width / 2 + SCREEN_PANEL.x * SCKR_SCALE;
+      const top = screen.y - screen.height + SCREEN_PANEL.y * SCKR_SCALE;
+      const pw = SCREEN_PANEL.w * SCKR_SCALE;
+      const ph = SCREEN_PANEL.h * SCKR_SCALE;
+      const panel = new Graphics().rect(left, top, pw, ph).fill(0x05060a);
+      const fit = Math.min(pw / shown.w, ph / shown.h);
+      const picture = new Sprite(tex);
+      picture.width = shown.w * fit;
+      picture.height = shown.h * fit;
+      picture.position.set(left + (pw - picture.width) / 2, top + (ph - picture.height) / 2);
+      node.addChild(panel, picture);
+    }
+    return node;
+  }
+
+  /**
+   * What the yard's screen shows: a playing video (the owner's stream), or
+   * nothing. The engine draws it; the panel runs the player and its controls.
+   */
+  setScreenVideo(video: HTMLVideoElement | null): void {
+    if (video === this.screenVideo) return;
+    this.screenTexture?.destroy(true);
+    this.screenTexture = null;
+    this.screenShown = null;
+    this.screenFrameAt = -1;
+    this.screenVideo = video;
+    this.redrawScreen();
+  }
+
+  /**
+   * Show stream.place's mark, spinning, with `caption` under it, on a
+   * screening room's screen until its stream's first frame (null: don't).
+   */
+  setScreenLoading(caption: string | null): void {
+    if (caption === this.screenLoading) return;
+    this.screenLoading = caption;
+    if (caption) this.loadMark();
+    this.fillFrames();
+  }
+
+  /** stream.place's mark, for the screen's loader and its free-screen message (once). */
+  private loadMark(): void {
+    if (this.markTexture || this.markLoading) return;
+    this.markLoading = true;
+    const img = new Image();
+    img.onload = () => {
+      if (this.destroyed) return;
+      this.markTexture = Texture.from(img);
+      this.fillFrames();
+    };
+    img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(STREAMPLACE_MARK_SVG)}`;
+  }
+
+  /** The words a free screen uses to invite you in (beside its door, and on its door's sign). */
+  setFreeScreenText(text: FreeScreenText | null): void {
+    this.freeText = text;
+    this.refreshSigns();
+    this.fillFrames();
+  }
+
+  /** A free screen with nothing picked: say so on the big screen, and what to do. */
+  setScreenIdle(idle: { title: string; hint: string } | null): void {
+    if (idle?.title === this.screenIdle?.title && idle?.hint === this.screenIdle?.hint) return;
+    this.screenIdle = idle;
+    if (idle) this.loadMark();
+    this.fillFrames();
+  }
+
+  /** A room the theater's lineup has nothing in: a free screen. */
+  private isFreeScreen(screen: TownScreenKind): boolean {
+    return this.theaterKnown && !this.theaterShows.has(screen);
+  }
+
+  /** The loader's mark turns about its upright, like a coin (still, if motion is reduced). */
+  private spinLoader(dtMs: number): void {
+    const mark = this.loaderMark;
+    if (!mark || mark.destroyed || prefersReducedMotion()) return;
+    this.loaderMs += dtMs;
+    mark.width = Math.max(1, mark.height * Math.abs(Math.cos(this.loaderMs / 600)));
+  }
+
+  /**
+   * The screen's stream stopped (ended, or nothing's picked): drop its last
+   * frame, so the screen shows what it has instead (its idle message).
+   */
+  clearScreenPicture(): void {
+    this.screenTexture?.destroy(true);
+    this.screenTexture = null;
+    this.screenShown = null;
+    this.screenFrameAt = -1;
+    this.redrawScreen();
+  }
+
+  /** Redraw what shows the screen's picture (the yard's screen, the room's frames). */
+  private redrawScreen(): void {
+    if (!this.ready || this.destroyed) return;
+    if (this.layout.some((p) => p.builtin === 'screen')) this.drawLayout();
+    this.fillFrames();
+  }
+
+  /**
+   * Each tick: copy the screen's video frame (when there's a new one) onto a
+   * canvas, and the canvas to the GPU. Not the video itself: Chrome can fail
+   * to allocate a texture uploaded straight from a natively played stream,
+   * and every later frame then fails to copy (GL_INVALID_OPERATION, a black
+   * screen). Nothing is drawn with the picture until it has a frame; when the
+   * video's size changes (a new stream) it starts again at the new size.
+   */
+  private pumpScreen(): void {
+    const video = this.screenVideo;
+    // HAVE_CURRENT_DATA: a frame to copy. Until then (or while it buffers),
+    // whatever was last shown stays.
+    if (!video || video.videoWidth === 0 || video.readyState < 2) return;
+    const w = Math.min(SCREEN_PICTURE_MAX, video.videoWidth);
+    const h = Math.max(1, Math.round((video.videoHeight * w) / video.videoWidth));
+    const shown = this.screenShown;
+    if (!this.screenTexture || !shown || shown.w !== w || shown.h !== h) {
+      const canvas = document.createElement('canvas');
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+      ctx.drawImage(video, 0, 0, w, h);
+      this.screenTexture?.destroy(true);
+      this.screenTexture = new Texture({ source: new CanvasSource({ resource: canvas }) });
+      this.screenShown = { w, h, ctx };
+      this.screenFrameAt = video.currentTime;
+      this.redrawScreen();
+      return;
+    }
+    if (video.currentTime === this.screenFrameAt) return;
+    this.screenFrameAt = video.currentTime;
+    shown.ctx.drawImage(video, 0, 0, w, h);
+    this.screenTexture.source.update();
+  }
+
+  /**
+   * What's on in the theater (the server's lineup): beside each screening
+   * room's door, a still of its stream and its streamer's handle (the
+   * screening room's own screen plays it, through setScreenVideo).
+   */
+  setTheaterShows(shows: readonly TownTheaterShow[]): void {
+    this.theaterShows = new Map(shows.map((s) => [s.screen, s]));
+    this.theaterKnown = true;
+    for (const screen of TOWN_SCREEN_KINDS) {
+      const url = this.theaterShows.get(screen)?.thumb ?? '';
+      const cur = this.theaterThumbs.get(screen);
+      if ((cur?.url ?? '') === url) continue;
+      cur?.tex?.destroy(true);
+      if (!url) {
+        this.theaterThumbs.delete(screen);
+        continue;
+      }
+      const entry: { url: string; tex: Texture | null } = { url, tex: null };
+      this.theaterThumbs.set(screen, entry);
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.decoding = 'async';
+      img.onload = () => {
+        // Replaced (or the town closed) while it loaded: let it go.
+        if (this.theaterThumbs.get(screen) !== entry || this.destroyed) return;
+        entry.tex = Texture.from(img);
+        this.fillFrames();
+      };
+      img.src = url;
+    }
+    this.refreshSigns();
+    this.fillFrames();
+  }
+
+  /** The openings in this room's side walls (the lobby's onto its hallway). */
+  private wallOpenings(): TownRect[] {
+    return this.map.kind === 'theater' ? [TOWN_THEATER_HALL_DOOR] : [];
+  }
+
+  /**
+   * Put the pictures in this room's frames. A screening room's screen plays
+   * its stream, fitted inside (letterboxed). Beside each door to a screening
+   * room: a still of what's on, filling its frame (the door's sign says whose).
+   */
+  private fillFrames(): void {
+    if (!this.ready || this.destroyed || this.frames.size === 0) return;
+    this.loaderMark = null; // goes with the frame's old children, below
+    for (const t of this.frameCrops) t.destroy(false);
+    this.frameCrops = [];
+    const kind = this.map.kind;
+    for (const [id, frame] of this.frames) {
+      // The dark panel stays; whatever was in it goes.
+      if (frame.children.length > 1) {
+        for (const child of frame.removeChildren(1)) child.destroy();
+      }
+      const rect = townSceneInterior(kind) ? frameRect(kind, id) : null;
+      if (!rect) continue;
+      const thumb = /^thumb([1-9])$/.exec(id);
+      if (thumb) {
+        const screen = `screen${thumb[1] ?? ''}` as TownScreenKind;
+        this.dressThumb(frame, rect, screen);
+        continue;
+      }
+      if (id !== 'screen') continue;
+      // The big screen hangs a little below the ceiling, not flush with it.
+      const plan = frame.children[0];
+      if (plan) plan.visible = false;
+      const top = rect.y + SCREEN_TOP;
+      const sh = rect.h - SCREEN_TOP;
+      frame.addChild(
+        new Graphics()
+          .rect(rect.x, top, rect.w, sh)
+          .fill(0x10121c)
+          .rect(rect.x + 0.5, top + 0.5, rect.w - 1, sh - 1)
+          .stroke({ width: 1, color: 0x3a4a66 }),
+      );
+      const shown = this.screenShown;
+      const tex = this.screenTexture;
+      if (!tex || !shown) {
+        if (this.screenLoading) this.drawLoader(frame, rect.x + rect.w / 2, top + sh / 2);
+        else if (this.screenIdle) this.drawIdle(frame, rect.x + rect.w / 2, top + sh / 2);
+        continue;
+      }
+      // A pixel in from the frame's edge, so its rim still shows.
+      const pw = rect.w - 2;
+      const ph = sh - 2;
+      const fit = Math.min(pw / shown.w, ph / shown.h);
+      const picture = new Sprite(tex);
+      picture.width = shown.w * fit;
+      picture.height = shown.h * fit;
+      picture.position.set(
+        rect.x + 1 + (pw - picture.width) / 2,
+        top + 1 + (ph - picture.height) / 2,
+      );
+      frame.addChild(picture);
+    }
+  }
+
+  /**
+   * A sign's words. A screening room's door also says whose stream is on in
+   * there, on a second line: their handle (a Bluesky-hosted one without its
+   * suffix), cut short if it would run into the next door's.
+   */
+  private signLabel(id: SignId): string {
+    const text = this.signText(id);
+    const screen = /^door:(screen[1-9])$/.exec(id)?.[1] as TownScreenKind | undefined;
+    const show = screen ? this.theaterShows.get(screen) : undefined;
+    if (screen && !show && this.freeText && this.isFreeScreen(screen)) {
+      return `${text}\n${this.freeText.door}`;
+    }
+    if (!show) return text;
+    let handle = `@${show.handle.replace(/\.bsky\.social$/, '')}`;
+    if (handle.length > DOOR_HANDLE_MAX) handle = `${handle.slice(0, DOOR_HANDLE_MAX - 1)}…`;
+    return `${text}\n${handle}`;
+  }
+
+  /** A free screen with nothing on: stream.place's mark (still), what it is, and what to do. */
+  private drawIdle(frame: Container, cx: number, cy: number): void {
+    const idle = this.screenIdle;
+    if (!idle) return;
+    const resolution = this.zoom * (window.devicePixelRatio || 1);
+    const title = new Text({
+      text: idle.title,
+      resolution,
+      style: {
+        fontFamily: 'monospace',
+        fontSize: 16,
+        fontWeight: 'bold',
+        fill: 0xffffff,
+        letterSpacing: 1,
+      },
+    });
+    title.anchor.set(0.5, 0);
+    title.position.set(cx, cy + LOADER_MARK / 2 + 4);
+    const hint = new Text({
+      text: idle.hint,
+      resolution,
+      style: {
+        fontFamily: 'monospace',
+        fontSize: 11,
+        fill: 0xc8c8d0,
+        letterSpacing: 1,
+        align: 'center',
+        wordWrap: true,
+        wordWrapWidth: 360,
+      },
+    });
+    hint.anchor.set(0.5, 0);
+    hint.position.set(cx, title.y + title.height + 6);
+    frame.addChild(title, hint);
+    if (!this.markTexture) return;
+    const mark = new Sprite(this.markTexture);
+    mark.anchor.set(0.5);
+    mark.width = LOADER_MARK;
+    mark.height = LOADER_MARK;
+    mark.position.set(cx, cy - 8);
+    frame.addChild(mark);
+  }
+
+  /** The loader: stream.place's mark (spun each tick) over its caption, centred on (cx, cy). */
+  private drawLoader(frame: Container, cx: number, cy: number): void {
+    const caption = new Text({
+      text: this.screenLoading ?? '',
+      resolution: this.zoom * (window.devicePixelRatio || 1),
+      style: { fontFamily: 'monospace', fontSize: 11, fill: 0xe8e8ec, letterSpacing: 1 },
+    });
+    caption.anchor.set(0.5, 0);
+    caption.position.set(cx, cy + LOADER_MARK / 2 + 6);
+    frame.addChild(caption);
+    if (!this.markTexture) return;
+    const mark = new Sprite(this.markTexture);
+    mark.anchor.set(0.5);
+    mark.width = LOADER_MARK;
+    mark.height = LOADER_MARK;
+    mark.position.set(cx, cy - 4);
+    frame.addChild(mark);
+    this.loaderMark = mark;
+  }
+
+  /** A screening room's still beside its door: a 16:9 picture filling its frame (cropped to fit). */
+  private dressThumb(
+    frame: Container,
+    rect: { x: number; y: number; w: number; h: number },
+    screen: TownScreenKind,
+  ): void {
+    const plan = frame.children[0];
+    if (plan) plan.visible = false; // drawn here instead, taller
+    const w = rect.w;
+    const pw = w - 2;
+    const ph = Math.round((pw * 9) / 16);
+    const top = rect.y + THUMB_TOP;
+    const bezel = new Graphics()
+      .rect(rect.x, top, w, ph + 2)
+      .fill(0x10121c)
+      .rect(rect.x + 0.5, top + 0.5, w - 1, ph + 1)
+      .stroke({ width: 1, color: 0x3a4a66 });
+    frame.addChild(bezel);
+    const tex = this.theaterThumbs.get(screen)?.tex;
+    if (tex && tex.width > 0 && tex.height > 0) {
+      // Cover: crop the still to the frame's shape, centred.
+      const scale = Math.max(pw / tex.width, ph / tex.height);
+      const cw = Math.min(tex.width, pw / scale);
+      const ch = Math.min(tex.height, ph / scale);
+      const crop = new Texture({
+        source: tex.source,
+        frame: new Rectangle((tex.width - cw) / 2, (tex.height - ch) / 2, cw, ch),
+      });
+      this.frameCrops.push(crop);
+      const picture = new Sprite(crop);
+      picture.width = pw;
+      picture.height = ph;
+      picture.position.set(rect.x + 1, top + 1);
+      frame.addChild(picture);
+      return;
+    }
+    // Nothing on in there: a free screen invites you in.
+    const free = this.freeText;
+    if (!free || !this.isFreeScreen(screen)) return;
+    const cx = rect.x + w / 2;
+    const play = new Graphics()
+      .poly([cx - 4, top + 6, cx - 4, top + 16, cx + 5, top + 11])
+      .fill(0xffffff);
+    const resolution = this.zoom * (window.devicePixelRatio || 1);
+    const title = new Text({
+      text: free.title,
+      resolution,
+      style: { fontFamily: 'monospace', fontSize: 7, fontWeight: 'bold', fill: 0xffffff },
+    });
+    title.anchor.set(0.5, 0);
+    title.position.set(cx, top + 18);
+    const hint = new Text({
+      text: free.hint,
+      resolution,
+      style: { fontFamily: 'monospace', fontSize: 6, fill: 0xc8c8d0 },
+    });
+    hint.anchor.set(0.5, 0);
+    hint.position.set(cx, top + 27);
+    // Never wider than the frame.
+    for (const label of [title, hint]) {
+      if (label.width > pw - 2) label.scale.set((pw - 2) / label.width);
+    }
+    frame.addChild(play, title, hint);
+  }
+
+  /** Whether you stream on stream.place (the builder then offers a screen for your yard). */
+  setStreamer(streamer: boolean): void {
+    if (streamer === this.streamer) return;
+    this.streamer = streamer;
+    if (this.build) this.build.items = buildItems(this.build.space, streamer);
   }
 
   /** Hang a wardrobe's items on it: hats up top, clothes on the rail, the rest below. */
@@ -1238,6 +1824,12 @@ export class WorldEngine {
       if (glow) this.layoutNodes.push(glow);
     }
     for (const node of this.layoutNodes) this.world.addChild(node);
+    const screen =
+      this.map.kind === 'neighborhood' && this.layout.some((p) => p.builtin === 'screen');
+    if (screen !== this.screenPresent) {
+      this.screenPresent = screen;
+      this.onScreenPresent?.(screen);
+    }
   }
 
   /**
@@ -1289,16 +1881,28 @@ export class WorldEngine {
     this.marquees = [];
     if (this.map.kind === 'square') {
       for (const id of TOWN_BUILDING_IDS) {
-        const m = new Marquee(id, this.signText(`marquee:${id}`));
+        const m = new Marquee(
+          id,
+          this.signText(`marquee:${id}`),
+          this.sckrScene() ? SCKR_ROOF_ROWS[id] : undefined,
+        );
         this.marquees.push(m);
         this.addSceneNode(m.node);
       }
     }
-    for (const pos of sceneSigns(this.map.kind, this.gates, this.hasMoreGates)) {
+    const sckr = this.sckrScene() ? this.sckr : null;
+    const heights = sckr
+      ? (id: TownArcadeStationId) => (id === 'restrooms' ? null : stationHeight(sckr, id))
+      : undefined;
+    for (const pos of sceneSigns(this.map.kind, this.gates, this.hasMoreGates, heights)) {
       const sign = pos.id;
       const label = new Text({
-        text: this.signText(sign),
+        text: this.signLabel(sign),
+        // Drawn at the zoom it's shown at (and the screen's density), not
+        // scaled up from 1×: crisp, not grainy.
+        resolution: this.zoom * (window.devicePixelRatio || 1),
         style: {
+          align: 'center',
           fontFamily: 'monospace',
           fontSize: 10,
           fontWeight: 'bold',
@@ -1362,6 +1966,7 @@ export class WorldEngine {
     if (!frames || this.destroyed || gen !== this.sceneGen || this.guide) return;
     if (this.map.kind === 'neighborhood' && !this.guideInYard) return;
     const guide = new Avatar(this.guideName);
+    guide.setZoom(this.zoom);
     guide.setBubbleLayer(this.bubbleLayer);
     guide.setFrames(frames);
     // His spot, or somewhere near it if your design stands there.
@@ -1450,6 +2055,23 @@ export class WorldEngine {
     if (near === this.stationNear) return;
     this.stationNear = near;
     this.onStationNear?.(near);
+  }
+
+  /** Whether you're near the yard's screen (the panel then offers what's on and the sound). */
+  private updateScreen(): void {
+    let near = false;
+    if (this.map.kind === 'neighborhood' && !this.atDoor) {
+      const p = this.layout.find((q) => q.builtin === 'screen');
+      const fp = p ? townFootprint(p) : null;
+      if (p && fp) {
+        const dx = Math.max(p.x * TILE - this.px, 0, this.px - (p.x + fp.w) * TILE);
+        const dy = Math.max((p.y - 1) * TILE - this.py, 0, this.py - (p.y + fp.h) * TILE);
+        near = Math.hypot(dx, dy) < (this.screenNear ? SCREEN_FAR : SCREEN_NEAR);
+      }
+    }
+    if (near === this.screenNear) return;
+    this.screenNear = near;
+    this.onScreenNear?.(near);
   }
 
   private updateGuide(dtMs: number): void {
@@ -1585,10 +2207,11 @@ export class WorldEngine {
 
   /** Load shared textures; false if the engine was destroyed meanwhile. */
   private async loadAssets(): Promise<boolean> {
-    const [sheet, packSheet, carsSheet, ...pieces] = await Promise.all([
+    const [sheet, packSheet, carsSheet, sckrSheet, ...pieces] = await Promise.all([
       loadImage(OPENPIXELS_SHEET).catch(() => null),
       loadImage(ARCADE_PACK_SHEET).catch(() => null),
       loadImage(TOWN_CARS_SHEET).catch(() => null),
+      loadImage(SCKR_TOWN_SHEET).catch(() => null),
       ...SPRITE_PIECES.map((id) => loadTexture(`${ASSET_BASE}/objects/${id}.png`)),
     ]);
     for (const t of pieces) {
@@ -1612,11 +2235,33 @@ export class WorldEngine {
       this.ownedTextures.push(base);
       this.cars = new TownCars(base);
     }
+    if (sckrSheet) {
+      const base = Texture.from(sckrSheet);
+      base.source.scaleMode = 'nearest';
+      this.ownedTextures.push(base);
+      this.sckr = new SckrArt(base, sckrSheet);
+      void this.loadRooms();
+    }
     SPRITE_PIECES.forEach((id, i) => {
       const t = pieces[i];
       if (t) this.pieceTextures.set(id, t);
     });
     return !this.destroyed;
+  }
+
+  /**
+   * The buildings' rooms come on their own sheet, fetched after town's so
+   * the first scene doesn't wait for it. Already indoors? Redraw in it.
+   */
+  private async loadRooms(): Promise<void> {
+    const image = await loadImage(SCKR_ROOMS_SHEET).catch(() => null);
+    if (!image || this.destroyed || !this.sckr) return;
+    const base = Texture.from(image);
+    base.source.scaleMode = 'nearest';
+    this.ownedTextures.push(base);
+    this.sckr.addSheet(1, base, image);
+    const kind = this.map.kind;
+    if (this.sceneGen > 0 && (kind === 'arcade' || townSceneInterior(kind))) this.buildScene(false);
   }
 
   /**
@@ -1633,19 +2278,46 @@ export class WorldEngine {
     // `context: true` frees each Graphics' geometry; textures are shared, keep them.
     for (const node of this.sceneNodes) node.destroy({ children: true, context: true });
     this.sceneNodes = [];
+    this.frames.clear(); // they were scene nodes
     this.traffic = null; // its sprites were scene nodes
     this.drawLayout();
     this.onSignHover?.(null, 0, 0);
     const art = this.art;
     const map = this.map;
+    // Homes, yards and the square in the SCKR art, at its 1:1 zoom; the arcade as before.
+    const sckr = this.sckrScene() ? this.sckr : null;
+    this.setZoom(sckr ? SCKR_ZOOM : SCALE);
 
-    if (art && map.outdoors) {
+    if (sckr) {
+      const parts =
+        map.kind === 'home'
+          ? buildSckrHome(sckr, this.houseStyle)
+          : map.kind === 'neighborhood'
+            ? buildSckrYard(sckr, this.houseStyle)
+            : townSceneInterior(map.kind)
+              ? buildSckrInterior(sckr, map.kind, this.wallOpenings())
+              : map.kind === 'arcade'
+                ? [...buildSckrInterior(sckr, 'arcade'), ...(art ? buildArcadeKept(art) : [])]
+                : [
+                    ...buildSckrSquare(sckr, this.openSlots, this.hasMoreGates),
+                    ...(this.cars ? buildParkedCars(this.cars) : []),
+                  ];
+      for (const part of parts) {
+        this.addSceneNode(part);
+        // Pixi leaves `label` null on unlabelled nodes, whatever its type says.
+        const label = part.label as string | null;
+        if (label?.startsWith(FRAME_LABEL)) {
+          this.frames.set(label.slice(FRAME_LABEL.length), part);
+        }
+      }
+      this.fillFrames();
+    } else if (art && map.outdoors) {
       const ground = art.tiled('grass', 0, 0, map.w, map.h);
       ground.zIndex = -10000;
       this.addSceneNode(ground);
     }
 
-    if (art) {
+    if (art && !sckr) {
       for (const piece of buildStructures(
         art,
         map.kind,
@@ -1662,7 +2334,7 @@ export class WorldEngine {
       for (const car of this.traffic.sprites()) this.addSceneNode(car);
     }
     this.windowGlow = null;
-    if (map.kind === 'neighborhood') {
+    if (map.kind === 'neighborhood' && !sckr) {
       this.windowGlow = buildWindowGlow();
       this.windowGlow.visible = this.windowLit;
       this.addSceneNode(this.windowGlow);
@@ -1674,7 +2346,11 @@ export class WorldEngine {
       void this.addGuide();
     }
 
-    for (const o of art ? map.objects : []) {
+    for (const o of art || sckr ? map.objects : []) {
+      if (sckr) {
+        this.addSceneNode(sckrScenery(sckr, o.type, o.tx, o.ty));
+        continue;
+      }
       if (!art) break;
       if (o.type === 'pond') {
         // The yard's water feature: the sheet's stone well, centred on its tiles.
@@ -1823,6 +2499,7 @@ export class WorldEngine {
   peerJoin(p: TownPeer): void {
     if (p.did === this.selfDid || this.peers.has(p.did)) return;
     const avatar = new Avatar('');
+    avatar.setZoom(this.zoom);
     avatar.setBubbleLayer(this.bubbleLayer);
     avatar.dir = p.dir;
     if (this.fallbackTex) avatar.setFallbackTexture(this.fallbackTex);
@@ -1988,6 +2665,8 @@ export class WorldEngine {
     const dtMs = Math.min(this.app.ticker.deltaMS, MAX_FRAME_MS);
     const dt = dtMs / 1000;
     this.chaseMarquees(dtMs);
+    this.pumpScreen();
+    this.spinLoader(dtMs);
     if (this.traffic) {
       // Cars stop for anyone in the road: you, everyone you can see, the guide.
       const people = [{ x: this.px, y: this.py }];
@@ -2033,6 +2712,7 @@ export class WorldEngine {
     this.checkDoorway();
     this.updateGuide(dtMs);
     this.updateStation();
+    this.updateScreen();
     // Walking aims in front of you again (until the mouse moves).
     if (moving && this.pointerTile) {
       this.pointerTile = null;
@@ -2075,8 +2755,8 @@ export class WorldEngine {
     this.drawMesh(dtMs);
 
     this.world.position.set(
-      cameraOffset(this.app.screen.width, this.map.w * TILE * SCALE, this.px * SCALE),
-      cameraOffset(this.app.screen.height, this.map.h * TILE * SCALE, this.py * SCALE),
+      cameraOffset(this.app.screen.width, this.map.w * TILE * this.zoom, this.px * this.zoom),
+      cameraOffset(this.app.screen.height, this.map.h * TILE * this.zoom, this.py * this.zoom),
     );
   };
 
@@ -2130,7 +2810,12 @@ export class WorldEngine {
     const points: Array<{ x: number; y: number; speaking: boolean }> = [];
     for (const did of linked) {
       const pos = this.positionOf(did);
-      if (pos) points.push({ x: pos.x, y: pos.y - SPRITE_H / 2, speaking: this.speaking.has(did) });
+      if (pos)
+        points.push({
+          x: pos.x,
+          y: pos.y - this.player.spriteHeight / 2,
+          speaking: this.speaking.has(did),
+        });
     }
     if (points.length < 2 && unlinked.length === 0) {
       // Clearing rebuilds the Graphics context — skip it on idle frames.
@@ -2146,10 +2831,10 @@ export class WorldEngine {
 
     // Soft proximity aura: you + each nearby-but-not-connected avatar.
     if (unlinked.length > 0) {
-      const self = { x: this.px, y: this.py - SPRITE_H / 2 };
+      const self = { x: this.px, y: this.py - this.player.spriteHeight / 2 };
       const near = unlinked.flatMap((did) => {
         const pos = this.positionOf(did);
-        return pos ? [{ x: pos.x, y: pos.y - SPRITE_H / 2 }] : [];
+        return pos ? [{ x: pos.x, y: pos.y - this.player.spriteHeight / 2 }] : [];
       });
       for (const p of near) {
         g.moveTo(self.x, self.y)
@@ -2212,6 +2897,15 @@ export class WorldEngine {
     this.pack = null;
     for (const t of this.frameTextures) t.destroy();
     this.frameTextures = [];
+    for (const t of this.frameCrops) t.destroy(false);
+    this.frameCrops = [];
+    for (const t of this.theaterThumbs.values()) t.tex?.destroy(true);
+    this.theaterThumbs.clear();
+    this.screenTexture?.destroy(true);
+    this.screenTexture = null;
+    this.screenShown = null;
+    this.markTexture?.destroy(true);
+    this.markTexture = null;
     for (const ac of this.displayLoading.values()) ac.abort();
     this.displayLoading.clear();
     for (const t of this.displayArt.values()) t.destroy(true);

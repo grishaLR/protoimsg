@@ -218,6 +218,96 @@
         "chip": "Dakin Wasanni · kowa",
         "enter": "Dakin wasanni. Kowa zai iya ganin ka a nan, kuma za ka iya magana idan kuna kusa.",
         "chipFof": "Dakin Wasanni · abokan abokai"
+      },
+      "theater": {
+        "chip": "Gidan Wasan Kwaikwayo · kowa",
+        "chipFof": "Gidan Wasan Kwaikwayo · abokan abokai",
+        "enter": "Gidan Wasan Kwaikwayo. Kowa zai iya ganin ka a nan, kuma za ka iya magana idan kuna kusa."
+      },
+      "homeGoods": {
+        "chip": "Kayan Gida · kowa",
+        "chipFof": "Kayan Gida · abokan abokai",
+        "enter": "Kayan Gida. Kowa zai iya ganin ka a nan, kuma za ka iya magana idan kuna kusa."
+      },
+      "gallery": {
+        "chip": "Gidan Zane-zane · kowa",
+        "chipFof": "Gidan Zane-zane · abokan abokai",
+        "enter": "Gidan Zane-zane. Kowa zai iya ganin ka a nan, kuma za ka iya magana idan kuna kusa."
+      },
+      "grocery": {
+        "chip": "Kantin Kayan Abinci · kowa",
+        "chipFof": "Kantin Kayan Abinci · abokan abokai",
+        "enter": "Kantin Kayan Abinci. Kowa zai iya ganin ka a nan, kuma za ka iya magana idan kuna kusa."
+      },
+      "petStore": {
+        "chip": "Shagon Dabbobi · kowa",
+        "chipFof": "Shagon Dabbobi · abokan abokai",
+        "enter": "Shagon Dabbobi. Kowa zai iya ganin ka a nan, kuma za ka iya magana idan kuna kusa."
+      },
+      "carDealer": {
+        "chip": "Dillalin Motoci · kowa",
+        "chipFof": "Dillalin Motoci · abokan abokai",
+        "enter": "Dillalin Motoci. Kowa zai iya ganin ka a nan, kuma za ka iya magana idan kuna kusa."
+      },
+      "mechanic": {
+        "chip": "Makanike · kowa",
+        "chipFof": "Makanike · abokan abokai",
+        "enter": "Makanike. Kowa zai iya ganin ka a nan, kuma za ka iya magana idan kuna kusa."
+      },
+      "nursery": {
+        "chip": "Lambu da Gandun Shuka · kowa",
+        "chipFof": "Lambu da Gandun Shuka · abokan abokai",
+        "enter": "Lambu da Gandun Shuka. Kowa zai iya ganin ka a nan, kuma za ka iya magana idan kuna kusa."
+      },
+      "screen1": {
+        "chip": "Zaure 1 · kowa",
+        "chipFof": "Zaure 1 · abokan abokai",
+        "enter": "Zaure 1. Kowa zai iya ganin ka a nan, kuma za ka iya magana idan kuna kusa."
+      },
+      "screen2": {
+        "chip": "Zaure 2 · kowa",
+        "chipFof": "Zaure 2 · abokan abokai",
+        "enter": "Zaure 2. Kowa zai iya ganin ka a nan, kuma za ka iya magana idan kuna kusa."
+      },
+      "screen3": {
+        "chip": "Zaure 3 · kowa",
+        "chipFof": "Zaure 3 · abokan abokai",
+        "enter": "Zaure 3. Kowa zai iya ganin ka a nan, kuma za ka iya magana idan kuna kusa."
+      },
+      "theaterHall": {
+        "chip": "Hanyar gidan wasan kwaikwayo · kowa",
+        "chipFof": "Hanyar gidan wasan kwaikwayo · abokan abokai",
+        "enter": "Hanyar gidan wasan kwaikwayo. Kowa zai iya ganin ka a nan, kuma za ka iya magana idan kuna kusa."
+      },
+      "screen4": {
+        "chip": "Zaure 4 · kowa",
+        "chipFof": "Zaure 4 · abokan abokai",
+        "enter": "Zaure 4. Kowa zai iya ganin ka a nan, kuma za ka iya magana idan kuna kusa."
+      },
+      "screen5": {
+        "chip": "Zaure 5 · kowa",
+        "chipFof": "Zaure 5 · abokan abokai",
+        "enter": "Zaure 5. Kowa zai iya ganin ka a nan, kuma za ka iya magana idan kuna kusa."
+      },
+      "screen6": {
+        "chip": "Zaure 6 · kowa",
+        "chipFof": "Zaure 6 · abokan abokai",
+        "enter": "Zaure 6. Kowa zai iya ganin ka a nan, kuma za ka iya magana idan kuna kusa."
+      },
+      "screen7": {
+        "chip": "Zaure 7 · kowa",
+        "chipFof": "Zaure 7 · abokan abokai",
+        "enter": "Zaure 7. Kowa zai iya ganin ka a nan, kuma za ka iya magana idan kuna kusa."
+      },
+      "screen8": {
+        "chip": "Zaure 8 · kowa",
+        "chipFof": "Zaure 8 · abokan abokai",
+        "enter": "Zaure 8. Kowa zai iya ganin ka a nan, kuma za ka iya magana idan kuna kusa."
+      },
+      "screen9": {
+        "chip": "Zaure 9 · kowa",
+        "chipFof": "Zaure 9 · abokan abokai",
+        "enter": "Zaure 9. Kowa zai iya ganin ka a nan, kuma za ka iya magana idan kuna kusa."
       }
     },
     "doors": {
@@ -249,6 +339,25 @@
       },
       "leaveArcade": {
         "tooltip": "Koma dandalin gari."
+      },
+      "lobby": {
+        "label": "Harabar shiga",
+        "tooltip": "Koma harabar gidan sinima."
+      },
+      "screen": {
+        "label": "Zaure {{n}}",
+        "tooltip": "Shiga zaure {{n}}."
+      },
+      "screenShowing": {
+        "tooltip": "Allo na {{n}}: {{title}} ({{handle}})"
+      },
+      "theaterHall": {
+        "label": "Ƙarin fuska",
+        "tooltip": "Bi hanyar zuwa ƙarin fuska."
+      },
+      "hallway": {
+        "label": "Hanya",
+        "tooltip": "Koma zuwa hanyar."
       }
     },
     "buildings": {
@@ -458,7 +567,8 @@
         "chest": "Akwati",
         "barrel": "Ganga",
         "wildflowers": "Furannin daji",
-        "wardrobe": "Akwatin tufafi"
+        "wardrobe": "Akwatin tufafi",
+        "screen": "Allon watsa shirye-shirye"
       },
       "consent": {
         "title": "Adana tsarinka",
@@ -481,6 +591,14 @@
         "look": "Yadda {{title}} ke bayyana",
         "lookIcon": "Alama",
         "lookWorn": "Sanye"
+      },
+      "styleYard": "Salon gida",
+      "styleHome": "Salon ɗakuna",
+      "styles": {
+        "suburb": "Unguwar bayan gari",
+        "georgian": "Na Georgia",
+        "villa": "Villa ta zamani",
+        "cottage": "Ƙaramin gidan karkara"
       }
     },
     "sprite": {
@@ -582,7 +700,70 @@
         "nameRejected": "Ba a yarda da wannan sunan ba. Gwada wani.",
         "openRack": "{{name}} bai jera ƙwallaye ba tukuna, don haka kowa a teburin zai iya."
       }
-    }
+    },
+    "screen": {
+      "title": "Allon {{name}}",
+      "titleYours": "Allonka",
+      "soundOn": "Kunna sauti",
+      "soundOff": "Kashe sauti",
+      "liveBadge": "KAI TSAYE",
+      "watchLive": "Kalli kai tsaye",
+      "past": "Shirye-shiryen da suka wuce",
+      "untitled": "Shiri marar suna",
+      "nothing": "Babu abin nunawa tukuna. Shirye-shirye daga stream.place suna bayyana a nan.",
+      "credit": "Shirye-shirye daga stream.place"
+    },
+    "theater": {
+      "room": "Allo na {{n}}",
+      "pastBadge": "SHIRIN DA YA WUCE",
+      "by": "daga {{handle}} a stream.place",
+      "open": "Buɗe a stream.place",
+      "chatLabel": "Hirar shirin {{handle}}",
+      "chatEmpty": "Babu saƙo tukuna. Ka gaisa!",
+      "chatPlaceholder": "Yi hira da {{handle}}…",
+      "chatSend": "Aika",
+      "chatAllow": "Kunna hira",
+      "chatAllowHint": "Don yin hira a nan, asusunka yana ba protoimsg izinin rubutu a hirar stream.place a madadinka. Za ka sake shiga.",
+      "chatFailed": "Ba a iya aikawa ba. Sake gwadawa.",
+      "chatPublic": "Hira a bayyane take a stream.place.",
+      "loading": "ana lodawa daga stream.place",
+      "chatShow": "Hira",
+      "chatHide": "Ɓoye hira",
+      "someone": "wani",
+      "remoteYours": "Rimot yana hannunka.",
+      "remoteFree": "Rimot a buɗe yake, kowa zai iya ɗauka.",
+      "remoteHeld": "Rimot yana hannun {{name}}.",
+      "freeEmpty": "Babu abin da ake kunnawa tukuna.",
+      "offeredYou": "{{name}} yana ba ka rimot.",
+      "offerAccept": "Karɓa",
+      "offerDecline": "A’a, na gode",
+      "remoteTake": "Ɗauki rimot",
+      "choose": "Zaɓi shiri",
+      "play": "Kunna",
+      "pause": "Dakata",
+      "scrub": "Daga ina za a kunna",
+      "offerWaiting": "Ana jiran {{name}} ya karɓi rimot…",
+      "pass": "Ba da rimot ga…",
+      "pickTitle": "Zaɓi shirin da ya wuce",
+      "pickClose": "Rufe",
+      "pickSearch": "Nemi mutum da sunan mai amfani",
+      "pickFind": "Nema",
+      "pickBack": "← Kowa",
+      "pickLoading": "Ana lodawa…",
+      "pickNobody": "Ba a sami shirye-shiryensu da suka wuce ba.",
+      "pickNone": "Babu shirye-shiryen da suka wuce tukuna.",
+      "pickFollowing": "Waɗanda kake bi",
+      "pickEveryone": "Kowa",
+      "pickEmpty": "Babu shirye-shiryen da suka wuce da za a zaɓa yanzu.",
+      "pickCount": "Shirye-shiryen da suka wuce: {{count}}",
+      "freeTitle": "Allon a buɗe yake!",
+      "freeHint": "Zaɓi rikodi don kunnawa",
+      "freeDoor": "A buɗe",
+      "freeHintYours": "Rimot yana hannunka: zaɓi rikodi don kowa da ke nan.",
+      "freeHintTake": "Ɗauki rimot ka zaɓi rikodi.",
+      "freeHintHeld": "{{name}} yana da rimot kuma yana zaɓar abin da za a kunna."
+    },
+    "loading": "Ana buɗe gari…"
   },
   "atmochi": {
     "meet": "Meet {{name}}",

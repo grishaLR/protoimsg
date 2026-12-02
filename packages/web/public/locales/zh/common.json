@@ -220,6 +220,96 @@
         "chip": "游戏厅 · 所有人",
         "enter": "游戏厅。这里所有人都能看到你，靠近时就能说话。",
         "chipFof": "游戏厅 · 朋友的朋友"
+      },
+      "theater": {
+        "chip": "剧院 · 所有人",
+        "chipFof": "剧院 · 朋友的朋友",
+        "enter": "剧院。这里所有人都能看到你，靠近时就能说话。"
+      },
+      "homeGoods": {
+        "chip": "家居用品 · 所有人",
+        "chipFof": "家居用品 · 朋友的朋友",
+        "enter": "家居用品。这里所有人都能看到你，靠近时就能说话。"
+      },
+      "gallery": {
+        "chip": "美术馆 · 所有人",
+        "chipFof": "美术馆 · 朋友的朋友",
+        "enter": "美术馆。这里所有人都能看到你，靠近时就能说话。"
+      },
+      "grocery": {
+        "chip": "杂货店 · 所有人",
+        "chipFof": "杂货店 · 朋友的朋友",
+        "enter": "杂货店。这里所有人都能看到你，靠近时就能说话。"
+      },
+      "petStore": {
+        "chip": "宠物店 · 所有人",
+        "chipFof": "宠物店 · 朋友的朋友",
+        "enter": "宠物店。这里所有人都能看到你，靠近时就能说话。"
+      },
+      "carDealer": {
+        "chip": "汽车经销店 · 所有人",
+        "chipFof": "汽车经销店 · 朋友的朋友",
+        "enter": "汽车经销店。这里所有人都能看到你，靠近时就能说话。"
+      },
+      "mechanic": {
+        "chip": "修车铺 · 所有人",
+        "chipFof": "修车铺 · 朋友的朋友",
+        "enter": "修车铺。这里所有人都能看到你，靠近时就能说话。"
+      },
+      "nursery": {
+        "chip": "园艺与苗圃 · 所有人",
+        "chipFof": "园艺与苗圃 · 朋友的朋友",
+        "enter": "园艺与苗圃。这里所有人都能看到你，靠近时就能说话。"
+      },
+      "screen1": {
+        "chip": "1号厅 · 所有人",
+        "chipFof": "1号厅 · 朋友的朋友",
+        "enter": "1号厅。这里所有人都能看到你，靠近时就能说话。"
+      },
+      "screen2": {
+        "chip": "2号厅 · 所有人",
+        "chipFof": "2号厅 · 朋友的朋友",
+        "enter": "2号厅。这里所有人都能看到你，靠近时就能说话。"
+      },
+      "screen3": {
+        "chip": "3号厅 · 所有人",
+        "chipFof": "3号厅 · 朋友的朋友",
+        "enter": "3号厅。这里所有人都能看到你，靠近时就能说话。"
+      },
+      "theaterHall": {
+        "chip": "剧院走廊 · 所有人",
+        "chipFof": "剧院走廊 · 朋友的朋友",
+        "enter": "剧院走廊。这里所有人都能看到你，靠近时就能说话。"
+      },
+      "screen4": {
+        "chip": "4号厅 · 所有人",
+        "chipFof": "4号厅 · 朋友的朋友",
+        "enter": "4号厅。这里所有人都能看到你，靠近时就能说话。"
+      },
+      "screen5": {
+        "chip": "5号厅 · 所有人",
+        "chipFof": "5号厅 · 朋友的朋友",
+        "enter": "5号厅。这里所有人都能看到你，靠近时就能说话。"
+      },
+      "screen6": {
+        "chip": "6号厅 · 所有人",
+        "chipFof": "6号厅 · 朋友的朋友",
+        "enter": "6号厅。这里所有人都能看到你，靠近时就能说话。"
+      },
+      "screen7": {
+        "chip": "7号厅 · 所有人",
+        "chipFof": "7号厅 · 朋友的朋友",
+        "enter": "7号厅。这里所有人都能看到你，靠近时就能说话。"
+      },
+      "screen8": {
+        "chip": "8号厅 · 所有人",
+        "chipFof": "8号厅 · 朋友的朋友",
+        "enter": "8号厅。这里所有人都能看到你，靠近时就能说话。"
+      },
+      "screen9": {
+        "chip": "9号厅 · 所有人",
+        "chipFof": "9号厅 · 朋友的朋友",
+        "enter": "9号厅。这里所有人都能看到你，靠近时就能说话。"
       }
     },
     "doors": {
@@ -251,6 +341,25 @@
       },
       "leaveArcade": {
         "tooltip": "回到小镇广场。"
+      },
+      "lobby": {
+        "label": "大厅",
+        "tooltip": "回到剧院大厅。"
+      },
+      "screen": {
+        "label": "{{n}}号厅",
+        "tooltip": "进入{{n}}号厅。"
+      },
+      "screenShowing": {
+        "tooltip": "{{n}} 号厅：{{title}}（{{handle}}）"
+      },
+      "theaterHall": {
+        "label": "更多影厅",
+        "tooltip": "沿走廊去更多影厅。"
+      },
+      "hallway": {
+        "label": "走廊",
+        "tooltip": "回到走廊。"
       }
     },
     "buildings": {
@@ -460,7 +569,8 @@
         "chest": "箱子",
         "barrel": "木桶",
         "wildflowers": "野花",
-        "wardrobe": "衣柜"
+        "wardrobe": "衣柜",
+        "screen": "直播屏幕"
       },
       "consent": {
         "title": "保存你的设计",
@@ -483,6 +593,14 @@
         "look": "{{title}} 的展示方式",
         "lookIcon": "图标",
         "lookWorn": "穿戴"
+      },
+      "styleYard": "房子风格",
+      "styleHome": "房间风格",
+      "styles": {
+        "suburb": "郊区",
+        "georgian": "乔治亚式",
+        "villa": "现代别墅",
+        "cottage": "乡村小屋"
       }
     },
     "sprite": {
@@ -584,7 +702,70 @@
         "nameRejected": "这个名字不允许使用，换一个吧。",
         "openRack": "{{name}} 还没摆球，桌边的任何人都可以摆。"
       }
-    }
+    },
+    "screen": {
+      "title": "{{name}} 的屏幕",
+      "titleYours": "你的屏幕",
+      "soundOn": "打开声音",
+      "soundOff": "静音",
+      "liveBadge": "直播中",
+      "watchLive": "观看直播",
+      "past": "往期直播",
+      "untitled": "未命名直播",
+      "nothing": "还没有内容。stream.place 的直播会显示在这里。",
+      "credit": "来自 stream.place 的直播"
+    },
+    "theater": {
+      "room": "{{n}} 号厅",
+      "pastBadge": "往期直播",
+      "by": "来自 stream.place 上的 {{handle}}",
+      "open": "在 stream.place 打开",
+      "chatLabel": "{{handle}} 的直播聊天",
+      "chatEmpty": "还没有消息。打个招呼吧！",
+      "chatPlaceholder": "和 {{handle}} 聊天…",
+      "chatSend": "发送",
+      "chatAllow": "开启聊天",
+      "chatAllowHint": "要在这里聊天，你的账号需允许 protoimsg 代你在 stream.place 聊天中发言。你需要重新登录。",
+      "chatFailed": "发送失败，请重试。",
+      "chatPublic": "stream.place 上的聊天是公开的。",
+      "loading": "正在从 stream.place 加载",
+      "chatShow": "聊天",
+      "chatHide": "隐藏聊天",
+      "someone": "某人",
+      "remoteYours": "遥控器在你手上。",
+      "remoteFree": "遥控器没人拿，谁都可以拿。",
+      "remoteHeld": "遥控器在 {{name}} 手上。",
+      "freeEmpty": "还没有在放映。",
+      "offeredYou": "{{name}} 把遥控器递给你。",
+      "offerAccept": "接过",
+      "offerDecline": "不用了",
+      "remoteTake": "拿遥控器",
+      "choose": "选择直播",
+      "play": "播放",
+      "pause": "暂停",
+      "scrub": "从哪里开始播放",
+      "offerWaiting": "等待 {{name}} 接过遥控器…",
+      "pass": "把遥控器递给…",
+      "pickTitle": "选择往期直播",
+      "pickClose": "关闭",
+      "pickSearch": "按用户名查找",
+      "pickFind": "查找",
+      "pickBack": "← 全部",
+      "pickLoading": "加载中…",
+      "pickNobody": "找不到 TA 的往期直播。",
+      "pickNone": "还没有往期直播。",
+      "pickFollowing": "你关注的人",
+      "pickEveryone": "全部",
+      "pickEmpty": "现在没有可选的往期直播。",
+      "pickCount": "往期直播：{{count}}",
+      "freeTitle": "屏幕空着！",
+      "freeHint": "选一个回放来播",
+      "freeDoor": "空闲",
+      "freeHintYours": "遥控器在你手上：为这里的每个人选一个回放。",
+      "freeHintTake": "拿起遥控器，选一个回放。",
+      "freeHintHeld": "遥控器在 {{name}} 手上，正在挑选播放内容。"
+    },
+    "loading": "正在打开小镇…"
   },
   "atmochi": {
     "meet": "认识一下 {{name}}",

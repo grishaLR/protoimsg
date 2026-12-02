@@ -220,6 +220,96 @@
         "chip": "Stuara · cách",
         "enter": "An stuara. Is féidir le duine ar bith tú a fheiceáil anseo, agus is féidir leat labhairt nuair atá tú gar.",
         "chipFof": "Stuara · cairde cairde"
+      },
+      "theater": {
+        "chip": "Amharclann · cách",
+        "chipFof": "Amharclann · cairde cairde",
+        "enter": "Amharclann. Is féidir le duine ar bith tú a fheiceáil anseo, agus is féidir leat labhairt nuair atá tú gar."
+      },
+      "homeGoods": {
+        "chip": "Earraí Tí · cách",
+        "chipFof": "Earraí Tí · cairde cairde",
+        "enter": "Earraí Tí. Is féidir le duine ar bith tú a fheiceáil anseo, agus is féidir leat labhairt nuair atá tú gar."
+      },
+      "gallery": {
+        "chip": "Gailearaí Ealaíne · cách",
+        "chipFof": "Gailearaí Ealaíne · cairde cairde",
+        "enter": "Gailearaí Ealaíne. Is féidir le duine ar bith tú a fheiceáil anseo, agus is féidir leat labhairt nuair atá tú gar."
+      },
+      "grocery": {
+        "chip": "Siopa Grósaera · cách",
+        "chipFof": "Siopa Grósaera · cairde cairde",
+        "enter": "Siopa Grósaera. Is féidir le duine ar bith tú a fheiceáil anseo, agus is féidir leat labhairt nuair atá tú gar."
+      },
+      "petStore": {
+        "chip": "Siopa Peataí · cách",
+        "chipFof": "Siopa Peataí · cairde cairde",
+        "enter": "Siopa Peataí. Is féidir le duine ar bith tú a fheiceáil anseo, agus is féidir leat labhairt nuair atá tú gar."
+      },
+      "carDealer": {
+        "chip": "Díoltóir Carranna · cách",
+        "chipFof": "Díoltóir Carranna · cairde cairde",
+        "enter": "Díoltóir Carranna. Is féidir le duine ar bith tú a fheiceáil anseo, agus is féidir leat labhairt nuair atá tú gar."
+      },
+      "mechanic": {
+        "chip": "Meicneoir · cách",
+        "chipFof": "Meicneoir · cairde cairde",
+        "enter": "Meicneoir. Is féidir le duine ar bith tú a fheiceáil anseo, agus is féidir leat labhairt nuair atá tú gar."
+      },
+      "nursery": {
+        "chip": "Gairdínteacht agus Plandlann · cách",
+        "chipFof": "Gairdínteacht agus Plandlann · cairde cairde",
+        "enter": "Gairdínteacht agus Plandlann. Is féidir le duine ar bith tú a fheiceáil anseo, agus is féidir leat labhairt nuair atá tú gar."
+      },
+      "screen1": {
+        "chip": "Scáileán 1 · cách",
+        "chipFof": "Scáileán 1 · cairde cairde",
+        "enter": "Scáileán 1. Is féidir le duine ar bith tú a fheiceáil anseo, agus is féidir leat labhairt nuair atá tú gar."
+      },
+      "screen2": {
+        "chip": "Scáileán 2 · cách",
+        "chipFof": "Scáileán 2 · cairde cairde",
+        "enter": "Scáileán 2. Is féidir le duine ar bith tú a fheiceáil anseo, agus is féidir leat labhairt nuair atá tú gar."
+      },
+      "screen3": {
+        "chip": "Scáileán 3 · cách",
+        "chipFof": "Scáileán 3 · cairde cairde",
+        "enter": "Scáileán 3. Is féidir le duine ar bith tú a fheiceáil anseo, agus is féidir leat labhairt nuair atá tú gar."
+      },
+      "theaterHall": {
+        "chip": "Pasáiste na hamharclainne · cách",
+        "chipFof": "Pasáiste na hamharclainne · cairde cairde",
+        "enter": "Pasáiste na hamharclainne. Is féidir le duine ar bith tú a fheiceáil anseo, agus is féidir leat labhairt nuair atá tú gar."
+      },
+      "screen4": {
+        "chip": "Scáileán 4 · cách",
+        "chipFof": "Scáileán 4 · cairde cairde",
+        "enter": "Scáileán 4. Is féidir le duine ar bith tú a fheiceáil anseo, agus is féidir leat labhairt nuair atá tú gar."
+      },
+      "screen5": {
+        "chip": "Scáileán 5 · cách",
+        "chipFof": "Scáileán 5 · cairde cairde",
+        "enter": "Scáileán 5. Is féidir le duine ar bith tú a fheiceáil anseo, agus is féidir leat labhairt nuair atá tú gar."
+      },
+      "screen6": {
+        "chip": "Scáileán 6 · cách",
+        "chipFof": "Scáileán 6 · cairde cairde",
+        "enter": "Scáileán 6. Is féidir le duine ar bith tú a fheiceáil anseo, agus is féidir leat labhairt nuair atá tú gar."
+      },
+      "screen7": {
+        "chip": "Scáileán 7 · cách",
+        "chipFof": "Scáileán 7 · cairde cairde",
+        "enter": "Scáileán 7. Is féidir le duine ar bith tú a fheiceáil anseo, agus is féidir leat labhairt nuair atá tú gar."
+      },
+      "screen8": {
+        "chip": "Scáileán 8 · cách",
+        "chipFof": "Scáileán 8 · cairde cairde",
+        "enter": "Scáileán 8. Is féidir le duine ar bith tú a fheiceáil anseo, agus is féidir leat labhairt nuair atá tú gar."
+      },
+      "screen9": {
+        "chip": "Scáileán 9 · cách",
+        "chipFof": "Scáileán 9 · cairde cairde",
+        "enter": "Scáileán 9. Is féidir le duine ar bith tú a fheiceáil anseo, agus is féidir leat labhairt nuair atá tú gar."
       }
     },
     "doors": {
@@ -251,6 +341,25 @@
       },
       "leaveArcade": {
         "tooltip": "Ar ais go cearnóg an bhaile."
+      },
+      "lobby": {
+        "label": "Forhalla",
+        "tooltip": "Ar ais go forhalla na hamharclainne."
+      },
+      "screen": {
+        "label": "Scáileán {{n}}",
+        "tooltip": "Isteach i scáileán {{n}}."
+      },
+      "screenShowing": {
+        "tooltip": "Scáileán {{n}}: {{title}} ({{handle}})"
+      },
+      "theaterHall": {
+        "label": "Tuilleadh scáileán",
+        "tooltip": "Tuilleadh scáileán síos an pasáiste."
+      },
+      "hallway": {
+        "label": "Pasáiste",
+        "tooltip": "Ar ais amach chuig an bpasáiste."
       }
     },
     "buildings": {
@@ -460,7 +569,8 @@
         "chest": "Cófra",
         "barrel": "Bairille",
         "wildflowers": "Bláthanna fiáine",
-        "wardrobe": "Vardrús"
+        "wardrobe": "Vardrús",
+        "screen": "Scáileán sruthanna"
       },
       "consent": {
         "title": "Sábháil do dhearthaí",
@@ -483,6 +593,14 @@
         "look": "Conas a thaispeántar {{title}}",
         "lookIcon": "Deilbhín",
         "lookWorn": "Á caitheamh"
+      },
+      "styleYard": "Stíl an tí",
+      "styleHome": "Stíl na seomraí",
+      "styles": {
+        "suburb": "Bruachbhaile",
+        "georgian": "Seoirseach",
+        "villa": "Villa nua-aimseartha",
+        "cottage": "Teachín"
       }
     },
     "sprite": {
@@ -584,7 +702,70 @@
         "nameRejected": "Ní cheadaítear an t-ainm sin. Bain triail as ceann eile.",
         "openRack": "Níor chuir {{name}} na liathróidí suas fós, mar sin is féidir le duine ar bith ag an mbord."
       }
-    }
+    },
+    "screen": {
+      "title": "Scáileán {{name}}",
+      "titleYours": "Do scáileán",
+      "soundOn": "Fuaim air",
+      "soundOff": "Balbhaigh",
+      "liveBadge": "BEO",
+      "watchLive": "Féach beo",
+      "past": "Sruthanna roimhe seo",
+      "untitled": "Sruth gan teideal",
+      "nothing": "Níl aon rud le taispeáint fós. Taispeántar sruthanna ó stream.place anseo.",
+      "credit": "Sruthanna ó stream.place"
+    },
+    "theater": {
+      "room": "Scáileán {{n}}",
+      "pastBadge": "SRUTH ROIMHE SEO",
+      "by": "ó {{handle}} ar stream.place",
+      "open": "Oscail ar stream.place",
+      "chatLabel": "Comhrá shruth {{handle}}",
+      "chatEmpty": "Níl teachtaireacht ar bith fós. Abair haigh!",
+      "chatPlaceholder": "Comhrá le {{handle}}…",
+      "chatSend": "Seol",
+      "chatAllow": "Cuir an comhrá ar siúl",
+      "chatAllowHint": "Le comhrá anseo, tugann do chuntas cead do protoimsg postáil i gcomhrá stream.place ar do shon. Sínfidh tú isteach arís.",
+      "chatFailed": "Níorbh fhéidir é a sheoladh. Bain triail eile as.",
+      "chatPublic": "Tá an comhrá poiblí ar stream.place.",
+      "loading": "á lódáil ó stream.place",
+      "chatShow": "Comhrá",
+      "chatHide": "Folaigh an comhrá",
+      "someone": "duine éigin",
+      "remoteYours": "Tá an cianrialtán agatsa.",
+      "remoteFree": "Tá an cianrialtán saor.",
+      "remoteHeld": "Tá an cianrialtán ag {{name}}.",
+      "freeEmpty": "Níl aon rud ar siúl fós.",
+      "offeredYou": "Tá {{name}} ag tabhairt an chianrialtáin duit.",
+      "offerAccept": "Glac é",
+      "offerDecline": "Ní raibh maith agat",
+      "remoteTake": "Tóg an cianrialtán",
+      "choose": "Roghnaigh sruth",
+      "play": "Seinn",
+      "pause": "Sos",
+      "scrub": "Cá háit le seinm uaidh",
+      "offerWaiting": "Ag fanacht go nglacfaidh {{name}} an cianrialtán…",
+      "pass": "Tabhair an cianrialtán do…",
+      "pickTitle": "Roghnaigh sruth roimhe seo",
+      "pickClose": "Dún",
+      "pickSearch": "Aimsigh duine de réir láimhseála",
+      "pickFind": "Aimsigh",
+      "pickBack": "← Gach duine",
+      "pickLoading": "Á lódáil…",
+      "pickNobody": "Níor aimsíodh sruthanna roimhe seo dóibh.",
+      "pickNone": "Níl sruthanna roimhe seo ann fós.",
+      "pickFollowing": "Daoine a leanann tú",
+      "pickEveryone": "Gach duine",
+      "pickEmpty": "Níl sruthanna roimhe seo le roghnú anois.",
+      "pickCount": "Sruthanna roimhe seo: {{count}}",
+      "freeTitle": "Tá an scáileán saor!",
+      "freeHint": "Roghnaigh taifeadadh le seinm",
+      "freeDoor": "Saor",
+      "freeHintYours": "Tá an cianrialtán agat: roghnaigh taifeadadh do gach duine anseo.",
+      "freeHintTake": "Tóg an cianrialtán agus roghnaigh taifeadadh.",
+      "freeHintHeld": "Tá an cianrialtán ag {{name}} agus iad ag roghnú."
+    },
+    "loading": "An baile á oscailt…"
   },
   "atmochi": {
     "meet": "Buail le {{name}}",

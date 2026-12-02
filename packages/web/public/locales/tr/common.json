@@ -220,6 +220,96 @@
         "chip": "Oyun Salonu · herkes",
         "enter": "Oyun salonu. Burada herkes seni görebilir ve yakındayken konuşabilirsin.",
         "chipFof": "Oyun Salonu · arkadaşların arkadaşları"
+      },
+      "theater": {
+        "chip": "Tiyatro · herkes",
+        "chipFof": "Tiyatro · arkadaşların arkadaşları",
+        "enter": "Tiyatro. Burada herkes seni görebilir ve yakındayken konuşabilirsin."
+      },
+      "homeGoods": {
+        "chip": "Ev Eşyaları · herkes",
+        "chipFof": "Ev Eşyaları · arkadaşların arkadaşları",
+        "enter": "Ev Eşyaları. Burada herkes seni görebilir ve yakındayken konuşabilirsin."
+      },
+      "gallery": {
+        "chip": "Sanat Galerisi · herkes",
+        "chipFof": "Sanat Galerisi · arkadaşların arkadaşları",
+        "enter": "Sanat Galerisi. Burada herkes seni görebilir ve yakındayken konuşabilirsin."
+      },
+      "grocery": {
+        "chip": "Market · herkes",
+        "chipFof": "Market · arkadaşların arkadaşları",
+        "enter": "Market. Burada herkes seni görebilir ve yakındayken konuşabilirsin."
+      },
+      "petStore": {
+        "chip": "Pet Shop · herkes",
+        "chipFof": "Pet Shop · arkadaşların arkadaşları",
+        "enter": "Pet Shop. Burada herkes seni görebilir ve yakındayken konuşabilirsin."
+      },
+      "carDealer": {
+        "chip": "Otomobil Bayisi · herkes",
+        "chipFof": "Otomobil Bayisi · arkadaşların arkadaşları",
+        "enter": "Otomobil Bayisi. Burada herkes seni görebilir ve yakındayken konuşabilirsin."
+      },
+      "mechanic": {
+        "chip": "Tamirci · herkes",
+        "chipFof": "Tamirci · arkadaşların arkadaşları",
+        "enter": "Tamirci. Burada herkes seni görebilir ve yakındayken konuşabilirsin."
+      },
+      "nursery": {
+        "chip": "Peyzaj ve Fidanlık · herkes",
+        "chipFof": "Peyzaj ve Fidanlık · arkadaşların arkadaşları",
+        "enter": "Peyzaj ve Fidanlık. Burada herkes seni görebilir ve yakındayken konuşabilirsin."
+      },
+      "screen1": {
+        "chip": "Salon 1 · herkes",
+        "chipFof": "Salon 1 · arkadaşların arkadaşları",
+        "enter": "Salon 1. Burada herkes seni görebilir ve yakındayken konuşabilirsin."
+      },
+      "screen2": {
+        "chip": "Salon 2 · herkes",
+        "chipFof": "Salon 2 · arkadaşların arkadaşları",
+        "enter": "Salon 2. Burada herkes seni görebilir ve yakındayken konuşabilirsin."
+      },
+      "screen3": {
+        "chip": "Salon 3 · herkes",
+        "chipFof": "Salon 3 · arkadaşların arkadaşları",
+        "enter": "Salon 3. Burada herkes seni görebilir ve yakındayken konuşabilirsin."
+      },
+      "theaterHall": {
+        "chip": "Tiyatro koridoru · herkes",
+        "chipFof": "Tiyatro koridoru · arkadaşların arkadaşları",
+        "enter": "Tiyatro koridoru. Burada herkes seni görebilir ve yakındayken konuşabilirsin."
+      },
+      "screen4": {
+        "chip": "Salon 4 · herkes",
+        "chipFof": "Salon 4 · arkadaşların arkadaşları",
+        "enter": "Salon 4. Burada herkes seni görebilir ve yakındayken konuşabilirsin."
+      },
+      "screen5": {
+        "chip": "Salon 5 · herkes",
+        "chipFof": "Salon 5 · arkadaşların arkadaşları",
+        "enter": "Salon 5. Burada herkes seni görebilir ve yakındayken konuşabilirsin."
+      },
+      "screen6": {
+        "chip": "Salon 6 · herkes",
+        "chipFof": "Salon 6 · arkadaşların arkadaşları",
+        "enter": "Salon 6. Burada herkes seni görebilir ve yakındayken konuşabilirsin."
+      },
+      "screen7": {
+        "chip": "Salon 7 · herkes",
+        "chipFof": "Salon 7 · arkadaşların arkadaşları",
+        "enter": "Salon 7. Burada herkes seni görebilir ve yakındayken konuşabilirsin."
+      },
+      "screen8": {
+        "chip": "Salon 8 · herkes",
+        "chipFof": "Salon 8 · arkadaşların arkadaşları",
+        "enter": "Salon 8. Burada herkes seni görebilir ve yakındayken konuşabilirsin."
+      },
+      "screen9": {
+        "chip": "Salon 9 · herkes",
+        "chipFof": "Salon 9 · arkadaşların arkadaşları",
+        "enter": "Salon 9. Burada herkes seni görebilir ve yakındayken konuşabilirsin."
       }
     },
     "doors": {
@@ -251,6 +341,25 @@
       },
       "leaveArcade": {
         "tooltip": "Kasaba meydanına geri dön."
+      },
+      "lobby": {
+        "label": "Lobi",
+        "tooltip": "Tiyatro lobisine dön."
+      },
+      "screen": {
+        "label": "Salon {{n}}",
+        "tooltip": "{{n}}. salona gir."
+      },
+      "screenShowing": {
+        "tooltip": "Salon {{n}}: {{title}} ({{handle}})"
+      },
+      "theaterHall": {
+        "label": "Diğer salonlar",
+        "tooltip": "Koridorda başka salonlar var."
+      },
+      "hallway": {
+        "label": "Koridor",
+        "tooltip": "Koridora geri dön."
       }
     },
     "buildings": {
@@ -460,7 +569,8 @@
         "chest": "Sandık",
         "barrel": "Fıçı",
         "wildflowers": "Kır çiçekleri",
-        "wardrobe": "Gardırop"
+        "wardrobe": "Gardırop",
+        "screen": "Yayın ekranı"
       },
       "consent": {
         "title": "Tasarımlarını kaydet",
@@ -483,6 +593,14 @@
         "look": "{{title}} nasıl görünsün",
         "lookIcon": "Simge",
         "lookWorn": "Giyili"
+      },
+      "styleYard": "Ev tarzı",
+      "styleHome": "Oda tarzı",
+      "styles": {
+        "suburb": "Banliyö",
+        "georgian": "Gürcü dönemi",
+        "villa": "Modern villa",
+        "cottage": "Kır evi"
       }
     },
     "sprite": {
@@ -584,7 +702,70 @@
         "nameRejected": "Bu ada izin verilmiyor. Başka bir tane dene.",
         "openRack": "{{name}} henüz topları dizmedi, masadaki herkes dizebilir."
       }
-    }
+    },
+    "screen": {
+      "title": "{{name}} ekranı",
+      "titleYours": "Senin ekranın",
+      "soundOn": "Sesi aç",
+      "soundOff": "Sessize al",
+      "liveBadge": "CANLI",
+      "watchLive": "Canlı izle",
+      "past": "Geçmiş yayınlar",
+      "untitled": "Başlıksız yayın",
+      "nothing": "Henüz gösterilecek bir şey yok. stream.place yayınları burada görünür.",
+      "credit": "stream.place yayınları"
+    },
+    "theater": {
+      "room": "Salon {{n}}",
+      "pastBadge": "GEÇMİŞ YAYIN",
+      "by": "stream.place’te {{handle}} yayını",
+      "open": "stream.place’te aç",
+      "chatLabel": "{{handle}} yayın sohbeti",
+      "chatEmpty": "Henüz mesaj yok. Merhaba de!",
+      "chatPlaceholder": "{{handle}} ile sohbet et…",
+      "chatSend": "Gönder",
+      "chatAllow": "Sohbeti aç",
+      "chatAllowHint": "Burada sohbet etmek için hesabın, protoimsg’e senin adına stream.place sohbetine yazma izni verir. Yeniden giriş yapacaksın.",
+      "chatFailed": "Gönderilemedi. Tekrar dene.",
+      "chatPublic": "Sohbet stream.place’te herkese açıktır.",
+      "loading": "stream.place’ten yükleniyor",
+      "chatShow": "Sohbet",
+      "chatHide": "Sohbeti gizle",
+      "someone": "biri",
+      "remoteYours": "Kumanda sende.",
+      "remoteFree": "Kumanda boşta.",
+      "remoteHeld": "Kumanda {{name}} kişisinde.",
+      "freeEmpty": "Henüz bir şey oynamıyor.",
+      "offeredYou": "{{name}} kumandayı sana veriyor.",
+      "offerAccept": "Al",
+      "offerDecline": "Hayır, teşekkürler",
+      "remoteTake": "Kumandayı al",
+      "choose": "Yayın seç",
+      "play": "Oynat",
+      "pause": "Duraklat",
+      "scrub": "Nereden oynatılsın",
+      "offerWaiting": "{{name}} kumandayı alana kadar bekleniyor…",
+      "pass": "Kumandayı ver…",
+      "pickTitle": "Geçmiş bir yayın seç",
+      "pickClose": "Kapat",
+      "pickSearch": "Birini kullanıcı adıyla bul",
+      "pickFind": "Bul",
+      "pickBack": "← Herkes",
+      "pickLoading": "Yükleniyor…",
+      "pickNobody": "Bu kişinin geçmiş yayını bulunamadı.",
+      "pickNone": "Henüz geçmiş yayın yok.",
+      "pickFollowing": "Takip ettiklerin",
+      "pickEveryone": "Herkes",
+      "pickEmpty": "Şu an seçilecek geçmiş yayın yok.",
+      "pickCount": "Geçmiş yayınlar: {{count}}",
+      "freeTitle": "Ekran boş!",
+      "freeHint": "Oynatmak için bir VOD seç",
+      "freeDoor": "Salon boş",
+      "freeHintYours": "Kumanda sende: buradaki herkes için bir VOD seç.",
+      "freeHintTake": "Kumandayı al ve bir VOD seç.",
+      "freeHintHeld": "Kumanda {{name}} kişisinde, ne oynatılacağını seçiyor."
+    },
+    "loading": "Kasaba açılıyor…"
   },
   "atmochi": {
     "meet": "{{name}} ile tanış",

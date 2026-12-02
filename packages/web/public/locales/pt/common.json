@@ -220,6 +220,96 @@
         "chip": "Fliperama · todo mundo",
         "enter": "O fliperama. Qualquer pessoa pode te ver aqui, e você pode conversar quando estiver perto.",
         "chipFof": "Fliperama · amigos de amigos"
+      },
+      "theater": {
+        "chip": "Teatro · todos",
+        "chipFof": "Teatro · amigos de amigos",
+        "enter": "Teatro. Qualquer pessoa pode te ver aqui, e você pode conversar quando estiver perto."
+      },
+      "homeGoods": {
+        "chip": "Casa e decoração · todos",
+        "chipFof": "Casa e decoração · amigos de amigos",
+        "enter": "Casa e decoração. Qualquer pessoa pode te ver aqui, e você pode conversar quando estiver perto."
+      },
+      "gallery": {
+        "chip": "Galeria de arte · todos",
+        "chipFof": "Galeria de arte · amigos de amigos",
+        "enter": "Galeria de arte. Qualquer pessoa pode te ver aqui, e você pode conversar quando estiver perto."
+      },
+      "grocery": {
+        "chip": "Mercado · todos",
+        "chipFof": "Mercado · amigos de amigos",
+        "enter": "Mercado. Qualquer pessoa pode te ver aqui, e você pode conversar quando estiver perto."
+      },
+      "petStore": {
+        "chip": "Pet shop · todos",
+        "chipFof": "Pet shop · amigos de amigos",
+        "enter": "Pet shop. Qualquer pessoa pode te ver aqui, e você pode conversar quando estiver perto."
+      },
+      "carDealer": {
+        "chip": "Concessionária · todos",
+        "chipFof": "Concessionária · amigos de amigos",
+        "enter": "Concessionária. Qualquer pessoa pode te ver aqui, e você pode conversar quando estiver perto."
+      },
+      "mechanic": {
+        "chip": "Mecânico · todos",
+        "chipFof": "Mecânico · amigos de amigos",
+        "enter": "Mecânico. Qualquer pessoa pode te ver aqui, e você pode conversar quando estiver perto."
+      },
+      "nursery": {
+        "chip": "Paisagismo e viveiro · todos",
+        "chipFof": "Paisagismo e viveiro · amigos de amigos",
+        "enter": "Paisagismo e viveiro. Qualquer pessoa pode te ver aqui, e você pode conversar quando estiver perto."
+      },
+      "screen1": {
+        "chip": "Sala 1 · todos",
+        "chipFof": "Sala 1 · amigos de amigos",
+        "enter": "Sala 1. Qualquer pessoa pode te ver aqui, e você pode conversar quando estiver perto."
+      },
+      "screen2": {
+        "chip": "Sala 2 · todos",
+        "chipFof": "Sala 2 · amigos de amigos",
+        "enter": "Sala 2. Qualquer pessoa pode te ver aqui, e você pode conversar quando estiver perto."
+      },
+      "screen3": {
+        "chip": "Sala 3 · todos",
+        "chipFof": "Sala 3 · amigos de amigos",
+        "enter": "Sala 3. Qualquer pessoa pode te ver aqui, e você pode conversar quando estiver perto."
+      },
+      "theaterHall": {
+        "chip": "Corredor do teatro · todos",
+        "chipFof": "Corredor do teatro · amigos de amigos",
+        "enter": "Corredor do teatro. Qualquer pessoa pode te ver aqui, e você pode conversar quando estiver perto."
+      },
+      "screen4": {
+        "chip": "Sala 4 · todos",
+        "chipFof": "Sala 4 · amigos de amigos",
+        "enter": "Sala 4. Qualquer pessoa pode te ver aqui, e você pode conversar quando estiver perto."
+      },
+      "screen5": {
+        "chip": "Sala 5 · todos",
+        "chipFof": "Sala 5 · amigos de amigos",
+        "enter": "Sala 5. Qualquer pessoa pode te ver aqui, e você pode conversar quando estiver perto."
+      },
+      "screen6": {
+        "chip": "Sala 6 · todos",
+        "chipFof": "Sala 6 · amigos de amigos",
+        "enter": "Sala 6. Qualquer pessoa pode te ver aqui, e você pode conversar quando estiver perto."
+      },
+      "screen7": {
+        "chip": "Sala 7 · todos",
+        "chipFof": "Sala 7 · amigos de amigos",
+        "enter": "Sala 7. Qualquer pessoa pode te ver aqui, e você pode conversar quando estiver perto."
+      },
+      "screen8": {
+        "chip": "Sala 8 · todos",
+        "chipFof": "Sala 8 · amigos de amigos",
+        "enter": "Sala 8. Qualquer pessoa pode te ver aqui, e você pode conversar quando estiver perto."
+      },
+      "screen9": {
+        "chip": "Sala 9 · todos",
+        "chipFof": "Sala 9 · amigos de amigos",
+        "enter": "Sala 9. Qualquer pessoa pode te ver aqui, e você pode conversar quando estiver perto."
       }
     },
     "doors": {
@@ -251,6 +341,25 @@
       },
       "leaveArcade": {
         "tooltip": "Voltar para a praça da cidade."
+      },
+      "lobby": {
+        "label": "Saguão",
+        "tooltip": "Voltar ao saguão do teatro."
+      },
+      "screen": {
+        "label": "Sala {{n}}",
+        "tooltip": "Entrar na sala {{n}}."
+      },
+      "screenShowing": {
+        "tooltip": "Sala {{n}}: {{title}} ({{handle}})"
+      },
+      "theaterHall": {
+        "label": "Mais salas",
+        "tooltip": "Mais salas pelo corredor."
+      },
+      "hallway": {
+        "label": "Corredor",
+        "tooltip": "Voltar para o corredor."
       }
     },
     "buildings": {
@@ -460,7 +569,8 @@
         "chest": "Baú",
         "barrel": "Barril",
         "wildflowers": "Flores silvestres",
-        "wardrobe": "Guarda-roupa"
+        "wardrobe": "Guarda-roupa",
+        "screen": "Tela de streams"
       },
       "consent": {
         "title": "Salve suas decorações",
@@ -483,6 +593,14 @@
         "look": "Como {{title}} aparece",
         "lookIcon": "Ícone",
         "lookWorn": "Vestido"
+      },
+      "styleYard": "Estilo da casa",
+      "styleHome": "Estilo dos cômodos",
+      "styles": {
+        "suburb": "Suburbano",
+        "georgian": "Georgiano",
+        "villa": "Vila moderna",
+        "cottage": "Chalé"
       }
     },
     "sprite": {
@@ -584,7 +702,70 @@
         "nameRejected": "Esse nome não é permitido. Tente outro.",
         "openRack": "{{name}} ainda não arrumou as bolas, então qualquer um na mesa pode."
       }
-    }
+    },
+    "screen": {
+      "title": "Tela de {{name}}",
+      "titleYours": "Sua tela",
+      "soundOn": "Ligar o som",
+      "soundOff": "Silenciar",
+      "liveBadge": "AO VIVO",
+      "watchLive": "Assistir ao vivo",
+      "past": "Streams anteriores",
+      "untitled": "Stream sem título",
+      "nothing": "Nada para mostrar ainda. Os streams do stream.place aparecem aqui.",
+      "credit": "Streams do stream.place"
+    },
+    "theater": {
+      "room": "Sala {{n}}",
+      "pastBadge": "STREAM ANTERIOR",
+      "by": "de {{handle}} no stream.place",
+      "open": "Abrir no stream.place",
+      "chatLabel": "Chat do stream de {{handle}}",
+      "chatEmpty": "Nenhuma mensagem ainda. Diga oi!",
+      "chatPlaceholder": "Converse com {{handle}}…",
+      "chatSend": "Enviar",
+      "chatAllow": "Ativar o chat",
+      "chatAllowHint": "Para conversar aqui, sua conta dá permissão ao protoimsg para postar no chat do stream.place por você. Você vai entrar de novo.",
+      "chatFailed": "Não foi possível enviar. Tente de novo.",
+      "chatPublic": "O chat é público no stream.place.",
+      "loading": "carregando do stream.place",
+      "chatShow": "Chat",
+      "chatHide": "Ocultar chat",
+      "someone": "alguém",
+      "remoteYours": "Você está com o controle.",
+      "remoteFree": "O controle está livre.",
+      "remoteHeld": "{{name}} está com o controle.",
+      "freeEmpty": "Nada passando ainda.",
+      "offeredYou": "{{name}} está te passando o controle.",
+      "offerAccept": "Pegar",
+      "offerDecline": "Não, obrigado",
+      "remoteTake": "Pegar o controle",
+      "choose": "Escolher um stream",
+      "play": "Reproduzir",
+      "pause": "Pausar",
+      "scrub": "De onde reproduzir",
+      "offerWaiting": "Esperando {{name}} pegar o controle…",
+      "pass": "Passar o controle para…",
+      "pickTitle": "Escolha um stream anterior",
+      "pickClose": "Fechar",
+      "pickSearch": "Encontre alguém pelo handle",
+      "pickFind": "Buscar",
+      "pickBack": "← Todos",
+      "pickLoading": "Carregando…",
+      "pickNobody": "Não encontramos streams anteriores dessa pessoa.",
+      "pickNone": "Nenhum stream anterior ainda.",
+      "pickFollowing": "Pessoas que você segue",
+      "pickEveryone": "Todos",
+      "pickEmpty": "Nenhum stream anterior para escolher agora.",
+      "pickCount": "Streams anteriores: {{count}}",
+      "freeTitle": "Tela livre!",
+      "freeHint": "Escolha um VOD para assistir",
+      "freeDoor": "Sala livre",
+      "freeHintYours": "Você está com o controle: escolha um VOD para todo mundo aqui.",
+      "freeHintTake": "Pegue o controle e escolha um VOD.",
+      "freeHintHeld": "{{name}} está com o controle e escolhendo o que assistir."
+    },
+    "loading": "Abrindo a cidade…"
   },
   "atmochi": {
     "meet": "Conheça {{name}}",

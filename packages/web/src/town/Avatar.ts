@@ -1,9 +1,12 @@
 import { Container, Graphics, Rectangle, Sprite, Text, Texture } from 'pixi.js';
 
 export const FRAME = 48; // rpg.actor sprite sheet cell size
-// Characters draw at half size; with the 2× world zoom that's 1:1 source pixels.
-const SPRITE_SCALE = 0.5;
-export const SPRITE_H = FRAME * SPRITE_SCALE; // on-world sprite height
+// Characters draw so one of their pixels is one screen pixel, whatever the
+// world's zoom (2× in most of town, 1.5× in homes and yards).
+const DEFAULT_ZOOM = 2;
+const SPRITE_SCALE = 1 / DEFAULT_ZOOM;
+/** On-world sprite height at the default zoom (see Avatar.spriteHeight for the current one). */
+export const SPRITE_H = FRAME * SPRITE_SCALE;
 const COLS = 3; // walk-cycle columns
 const WALK_CYCLE = [1, 0, 2, 0] as const;
 const WALK_FRAME_MS = 150;
@@ -14,8 +17,8 @@ const NEUTRAL_COL = 0; // idle pose
  * scaled up with the world, names and bubbles come out blurry.
  */
 const TEXT_RESOLUTION = 2;
-/** A bubble's bottom sits this far above the avatar's feet. */
-const BUBBLE_Y = -SPRITE_H - 6;
+/** A bubble's bottom sits this far above the avatar's head (in screen pixels, before the zoom). */
+const BUBBLE_GAP = 6;
 
 export const DIR_FORWARD = 0;
 export const DIR_LEFT = 1;
@@ -89,6 +92,8 @@ export class Avatar {
   private moving = false;
   private destroyed = false;
   dir = DIR_FORWARD;
+  /** The world's zoom: sprites keep one art pixel to one screen pixel, text keeps its size. */
+  private zoom = DEFAULT_ZOOM;
 
   constructor(name: string) {
     this.sprite.anchor.set(0.5, 1);
@@ -117,6 +122,30 @@ export class Avatar {
    */
   setBubbleLayer(layer: Container): void {
     this.bubbleLayer = layer;
+  }
+
+  /**
+   * Follow the world's zoom. The sprite stays pixel for pixel on screen and
+   * the name and bubbles stay the same size to read; only the world scales.
+   */
+  setZoom(zoom: number): void {
+    if (this.destroyed || zoom === this.zoom) return;
+    this.zoom = zoom;
+    this.sprite.scale.set(1 / zoom);
+    const text = DEFAULT_ZOOM / zoom;
+    this.label.scale.set(text);
+    this.label.y = 3 * text;
+    if (this.bubble) this.bubble.scale.set(text);
+    if (this.fallbackSprite) {
+      this.fallbackSprite.scale.set(text);
+      this.fallbackSprite.position.set(0, -this.spriteHeight / 2);
+    }
+    this.placeBubble();
+  }
+
+  /** How tall the sprite stands in world pixels, at the current zoom. */
+  get spriteHeight(): number {
+    return FRAME / this.zoom;
   }
 
   setName(name: string): void {
@@ -149,8 +178,8 @@ export class Avatar {
     }
     const s = new Sprite(tex);
     s.anchor.set(0.5, 0.5);
-    s.position.set(0, -SPRITE_H / 2);
-    s.scale.set(1); // 16-px source, nearest-neighbor — matches the half-size sprite
+    s.position.set(0, -this.spriteHeight / 2);
+    s.scale.set(DEFAULT_ZOOM / this.zoom); // 16-px source, nearest-neighbor — matches the sprite
     this.fallbackSprite = s;
     this.container.addChild(s);
   }
@@ -194,9 +223,10 @@ export class Avatar {
   /** On the bubble layer, the bubble follows the avatar by hand. */
   private placeBubble(): void {
     if (!this.bubble) return;
+    const y = -this.spriteHeight - BUBBLE_GAP * (DEFAULT_ZOOM / this.zoom);
     if (this.bubbleLayer) {
-      this.bubble.position.set(this.container.x, this.container.y + BUBBLE_Y);
-    } else this.bubble.position.set(0, BUBBLE_Y);
+      this.bubble.position.set(this.container.x, this.container.y + y);
+    } else this.bubble.position.set(0, y);
   }
 
   private clearBubble(): void {
@@ -211,6 +241,7 @@ export class Avatar {
     if (this.destroyed) return;
     this.clearBubble();
     const bubble = makeBubble(text, wrap);
+    bubble.scale.set(DEFAULT_ZOOM / this.zoom);
     // A layer that's gone (the scene was rebuilt) falls back to the avatar.
     if (this.bubbleLayer?.destroyed) this.bubbleLayer = null;
     (this.bubbleLayer ?? this.container).addChild(bubble);

@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
-import type { TownBuiltinId } from '@protoimsg/shared';
+import { TOWN_HOUSE_STYLES } from '@protoimsg/shared';
+import type { TownBuiltinId, TownHouseStyle } from '@protoimsg/shared';
 import type { TownBuildView } from '../../town/WorldEngine';
 import type { LayoutSaveStatus } from './useLayoutSaver';
 import styles from './TownBuild.module.css';
@@ -16,6 +17,8 @@ interface BuildTrayProps {
   onDone: () => void;
   /** Aiming at your wardrobe: pick what it shows. */
   onChooseItems: () => void;
+  /** Change how the space looks (its house, or its rooms). */
+  onStyle: (style: TownHouseStyle) => void;
 }
 
 /**
@@ -34,6 +37,7 @@ export function BuildTray({
   onRetry,
   onDone,
   onChooseItems,
+  onStyle,
 }: BuildTrayProps) {
   const { t } = useTranslation('common');
   return (
@@ -56,6 +60,27 @@ export function BuildTray({
           </button>
         )}
       </div>
+      {view.style && (
+        <div
+          className={styles.items}
+          role="group"
+          aria-label={t(view.space === 'home' ? 'town.build.styleHome' : 'town.build.styleYard')}
+        >
+          {TOWN_HOUSE_STYLES.map((style) => (
+            <button
+              key={style}
+              type="button"
+              className={`${styles.item} ${style === view.style ? styles.selected : ''}`}
+              aria-pressed={style === view.style}
+              onClick={() => {
+                onStyle(style);
+              }}
+            >
+              {t(`town.build.styles.${style}`)}
+            </button>
+          ))}
+        </div>
+      )}
       <div className={styles.items} role="group" aria-label={t('town.build.pieces')}>
         {view.items.map((id) => (
           <button

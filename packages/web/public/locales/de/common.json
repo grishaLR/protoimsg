@@ -220,6 +220,96 @@
         "chip": "Spielhalle · alle",
         "enter": "Die Spielhalle. Hier können dich alle sehen, und du kannst reden, wenn ihr nah beieinander seid.",
         "chipFof": "Spielhalle · Freunde von Freunden"
+      },
+      "theater": {
+        "chip": "Theater · alle",
+        "chipFof": "Theater · Freunde von Freunden",
+        "enter": "Theater. Hier können dich alle sehen, und du kannst reden, wenn ihr nah beieinander seid."
+      },
+      "homeGoods": {
+        "chip": "Wohnen & Einrichten · alle",
+        "chipFof": "Wohnen & Einrichten · Freunde von Freunden",
+        "enter": "Wohnen & Einrichten. Hier können dich alle sehen, und du kannst reden, wenn ihr nah beieinander seid."
+      },
+      "gallery": {
+        "chip": "Kunstgalerie · alle",
+        "chipFof": "Kunstgalerie · Freunde von Freunden",
+        "enter": "Kunstgalerie. Hier können dich alle sehen, und du kannst reden, wenn ihr nah beieinander seid."
+      },
+      "grocery": {
+        "chip": "Lebensmittel · alle",
+        "chipFof": "Lebensmittel · Freunde von Freunden",
+        "enter": "Lebensmittel. Hier können dich alle sehen, und du kannst reden, wenn ihr nah beieinander seid."
+      },
+      "petStore": {
+        "chip": "Zoohandlung · alle",
+        "chipFof": "Zoohandlung · Freunde von Freunden",
+        "enter": "Zoohandlung. Hier können dich alle sehen, und du kannst reden, wenn ihr nah beieinander seid."
+      },
+      "carDealer": {
+        "chip": "Autohaus · alle",
+        "chipFof": "Autohaus · Freunde von Freunden",
+        "enter": "Autohaus. Hier können dich alle sehen, und du kannst reden, wenn ihr nah beieinander seid."
+      },
+      "mechanic": {
+        "chip": "Werkstatt · alle",
+        "chipFof": "Werkstatt · Freunde von Freunden",
+        "enter": "Werkstatt. Hier können dich alle sehen, und du kannst reden, wenn ihr nah beieinander seid."
+      },
+      "nursery": {
+        "chip": "Garten- und Pflanzencenter · alle",
+        "chipFof": "Garten- und Pflanzencenter · Freunde von Freunden",
+        "enter": "Garten- und Pflanzencenter. Hier können dich alle sehen, und du kannst reden, wenn ihr nah beieinander seid."
+      },
+      "screen1": {
+        "chip": "Saal 1 · alle",
+        "chipFof": "Saal 1 · Freunde von Freunden",
+        "enter": "Saal 1. Hier können dich alle sehen, und du kannst reden, wenn ihr nah beieinander seid."
+      },
+      "screen2": {
+        "chip": "Saal 2 · alle",
+        "chipFof": "Saal 2 · Freunde von Freunden",
+        "enter": "Saal 2. Hier können dich alle sehen, und du kannst reden, wenn ihr nah beieinander seid."
+      },
+      "screen3": {
+        "chip": "Saal 3 · alle",
+        "chipFof": "Saal 3 · Freunde von Freunden",
+        "enter": "Saal 3. Hier können dich alle sehen, und du kannst reden, wenn ihr nah beieinander seid."
+      },
+      "theaterHall": {
+        "chip": "Theaterflur · alle",
+        "chipFof": "Theaterflur · Freunde von Freunden",
+        "enter": "Theaterflur. Hier können dich alle sehen, und du kannst reden, wenn ihr nah beieinander seid."
+      },
+      "screen4": {
+        "chip": "Saal 4 · alle",
+        "chipFof": "Saal 4 · Freunde von Freunden",
+        "enter": "Saal 4. Hier können dich alle sehen, und du kannst reden, wenn ihr nah beieinander seid."
+      },
+      "screen5": {
+        "chip": "Saal 5 · alle",
+        "chipFof": "Saal 5 · Freunde von Freunden",
+        "enter": "Saal 5. Hier können dich alle sehen, und du kannst reden, wenn ihr nah beieinander seid."
+      },
+      "screen6": {
+        "chip": "Saal 6 · alle",
+        "chipFof": "Saal 6 · Freunde von Freunden",
+        "enter": "Saal 6. Hier können dich alle sehen, und du kannst reden, wenn ihr nah beieinander seid."
+      },
+      "screen7": {
+        "chip": "Saal 7 · alle",
+        "chipFof": "Saal 7 · Freunde von Freunden",
+        "enter": "Saal 7. Hier können dich alle sehen, und du kannst reden, wenn ihr nah beieinander seid."
+      },
+      "screen8": {
+        "chip": "Saal 8 · alle",
+        "chipFof": "Saal 8 · Freunde von Freunden",
+        "enter": "Saal 8. Hier können dich alle sehen, und du kannst reden, wenn ihr nah beieinander seid."
+      },
+      "screen9": {
+        "chip": "Saal 9 · alle",
+        "chipFof": "Saal 9 · Freunde von Freunden",
+        "enter": "Saal 9. Hier können dich alle sehen, und du kannst reden, wenn ihr nah beieinander seid."
       }
     },
     "doors": {
@@ -251,6 +341,25 @@
       },
       "leaveArcade": {
         "tooltip": "Zurück auf den Marktplatz."
+      },
+      "lobby": {
+        "label": "Foyer",
+        "tooltip": "Zurück ins Foyer des Theaters."
+      },
+      "screen": {
+        "label": "Saal {{n}}",
+        "tooltip": "In Saal {{n}} gehen."
+      },
+      "screenShowing": {
+        "tooltip": "Saal {{n}}: {{title}} ({{handle}})"
+      },
+      "theaterHall": {
+        "label": "Weitere Säle",
+        "tooltip": "Den Flur entlang zu weiteren Sälen."
+      },
+      "hallway": {
+        "label": "Flur",
+        "tooltip": "Zurück in den Flur."
       }
     },
     "buildings": {
@@ -460,7 +569,8 @@
         "chest": "Truhe",
         "barrel": "Fass",
         "wildflowers": "Wildblumen",
-        "wardrobe": "Kleiderschrank"
+        "wardrobe": "Kleiderschrank",
+        "screen": "Stream-Leinwand"
       },
       "consent": {
         "title": "Speichere deine Designs",
@@ -483,6 +593,14 @@
         "look": "So wird {{title}} gezeigt",
         "lookIcon": "Symbol",
         "lookWorn": "Getragen"
+      },
+      "styleYard": "Hausstil",
+      "styleHome": "Raumstil",
+      "styles": {
+        "suburb": "Vorstadthaus",
+        "georgian": "Georgianisch",
+        "villa": "Moderne Villa",
+        "cottage": "Landhaus"
       }
     },
     "sprite": {
@@ -584,7 +702,70 @@
         "nameRejected": "Dieser Name ist nicht erlaubt. Versuch einen anderen.",
         "openRack": "{{name}} hat noch nicht aufgebaut – jetzt darf jeder am Tisch."
       }
-    }
+    },
+    "screen": {
+      "title": "Leinwand von {{name}}",
+      "titleYours": "Deine Leinwand",
+      "soundOn": "Ton an",
+      "soundOff": "Stumm",
+      "liveBadge": "LIVE",
+      "watchLive": "Live ansehen",
+      "past": "Frühere Streams",
+      "untitled": "Stream ohne Titel",
+      "nothing": "Noch nichts zu sehen. Streams von stream.place erscheinen hier.",
+      "credit": "Streams von stream.place"
+    },
+    "theater": {
+      "room": "Saal {{n}}",
+      "pastBadge": "FRÜHERER STREAM",
+      "by": "von {{handle}} auf stream.place",
+      "open": "Auf stream.place öffnen",
+      "chatLabel": "Stream-Chat von {{handle}}",
+      "chatEmpty": "Noch keine Nachrichten. Sag hallo!",
+      "chatPlaceholder": "Mit {{handle}} chatten…",
+      "chatSend": "Senden",
+      "chatAllow": "Chat einschalten",
+      "chatAllowHint": "Um hier zu chatten, erlaubt dein Konto protoimsg, für dich im stream.place-Chat zu schreiben. Du meldest dich erneut an.",
+      "chatFailed": "Senden fehlgeschlagen. Versuch es noch mal.",
+      "chatPublic": "Der Chat ist auf stream.place öffentlich.",
+      "loading": "lädt von stream.place",
+      "chatShow": "Chat",
+      "chatHide": "Chat ausblenden",
+      "someone": "jemand",
+      "remoteYours": "Du hast die Fernbedienung.",
+      "remoteFree": "Die Fernbedienung ist frei.",
+      "remoteHeld": "{{name}} hat die Fernbedienung.",
+      "freeEmpty": "Noch läuft nichts.",
+      "offeredYou": "{{name}} gibt dir die Fernbedienung.",
+      "offerAccept": "Nehmen",
+      "offerDecline": "Nein danke",
+      "remoteTake": "Fernbedienung nehmen",
+      "choose": "Stream auswählen",
+      "play": "Abspielen",
+      "pause": "Pause",
+      "scrub": "Ab wo abspielen",
+      "offerWaiting": "Warte, bis {{name}} die Fernbedienung nimmt…",
+      "pass": "Fernbedienung weitergeben an…",
+      "pickTitle": "Früheren Stream auswählen",
+      "pickClose": "Schließen",
+      "pickSearch": "Jemanden per Handle finden",
+      "pickFind": "Suchen",
+      "pickBack": "← Alle",
+      "pickLoading": "Lädt…",
+      "pickNobody": "Keine früheren Streams gefunden.",
+      "pickNone": "Noch keine früheren Streams.",
+      "pickFollowing": "Leute, denen du folgst",
+      "pickEveryone": "Alle",
+      "pickEmpty": "Gerade keine früheren Streams zur Auswahl.",
+      "pickCount": "Frühere Streams: {{count}}",
+      "freeTitle": "Leinwand frei!",
+      "freeHint": "Wähle ein VOD zum Abspielen",
+      "freeDoor": "Saal frei",
+      "freeHintYours": "Du hast die Fernbedienung: wähle ein VOD für alle hier.",
+      "freeHintTake": "Nimm die Fernbedienung und wähle ein VOD.",
+      "freeHintHeld": "{{name}} hat die Fernbedienung und wählt aus."
+    },
+    "loading": "Stadt wird geöffnet…"
   },
   "atmochi": {
     "meet": "{{name}} kennenlernen",

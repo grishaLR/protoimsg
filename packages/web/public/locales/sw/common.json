@@ -218,6 +218,96 @@
         "chip": "Ukumbi wa Michezo · wote",
         "enter": "Ukumbi wa michezo. Mtu yeyote anaweza kukuona hapa, na unaweza kuongea ukiwa karibu.",
         "chipFof": "Ukumbi wa Michezo · marafiki wa marafiki"
+      },
+      "theater": {
+        "chip": "Ukumbi wa Maonyesho · kila mtu",
+        "chipFof": "Ukumbi wa Maonyesho · marafiki wa marafiki",
+        "enter": "Ukumbi wa Maonyesho. Mtu yeyote anaweza kukuona hapa, na unaweza kuongea ukiwa karibu."
+      },
+      "homeGoods": {
+        "chip": "Vifaa vya Nyumbani · kila mtu",
+        "chipFof": "Vifaa vya Nyumbani · marafiki wa marafiki",
+        "enter": "Vifaa vya Nyumbani. Mtu yeyote anaweza kukuona hapa, na unaweza kuongea ukiwa karibu."
+      },
+      "gallery": {
+        "chip": "Jumba la Sanaa · kila mtu",
+        "chipFof": "Jumba la Sanaa · marafiki wa marafiki",
+        "enter": "Jumba la Sanaa. Mtu yeyote anaweza kukuona hapa, na unaweza kuongea ukiwa karibu."
+      },
+      "grocery": {
+        "chip": "Duka la Vyakula · kila mtu",
+        "chipFof": "Duka la Vyakula · marafiki wa marafiki",
+        "enter": "Duka la Vyakula. Mtu yeyote anaweza kukuona hapa, na unaweza kuongea ukiwa karibu."
+      },
+      "petStore": {
+        "chip": "Duka la Wanyama · kila mtu",
+        "chipFof": "Duka la Wanyama · marafiki wa marafiki",
+        "enter": "Duka la Wanyama. Mtu yeyote anaweza kukuona hapa, na unaweza kuongea ukiwa karibu."
+      },
+      "carDealer": {
+        "chip": "Muuzaji wa Magari · kila mtu",
+        "chipFof": "Muuzaji wa Magari · marafiki wa marafiki",
+        "enter": "Muuzaji wa Magari. Mtu yeyote anaweza kukuona hapa, na unaweza kuongea ukiwa karibu."
+      },
+      "mechanic": {
+        "chip": "Fundi Magari · kila mtu",
+        "chipFof": "Fundi Magari · marafiki wa marafiki",
+        "enter": "Fundi Magari. Mtu yeyote anaweza kukuona hapa, na unaweza kuongea ukiwa karibu."
+      },
+      "nursery": {
+        "chip": "Bustani na Kitalu · kila mtu",
+        "chipFof": "Bustani na Kitalu · marafiki wa marafiki",
+        "enter": "Bustani na Kitalu. Mtu yeyote anaweza kukuona hapa, na unaweza kuongea ukiwa karibu."
+      },
+      "screen1": {
+        "chip": "Ukumbi 1 · kila mtu",
+        "chipFof": "Ukumbi 1 · marafiki wa marafiki",
+        "enter": "Ukumbi 1. Mtu yeyote anaweza kukuona hapa, na unaweza kuongea ukiwa karibu."
+      },
+      "screen2": {
+        "chip": "Ukumbi 2 · kila mtu",
+        "chipFof": "Ukumbi 2 · marafiki wa marafiki",
+        "enter": "Ukumbi 2. Mtu yeyote anaweza kukuona hapa, na unaweza kuongea ukiwa karibu."
+      },
+      "screen3": {
+        "chip": "Ukumbi 3 · kila mtu",
+        "chipFof": "Ukumbi 3 · marafiki wa marafiki",
+        "enter": "Ukumbi 3. Mtu yeyote anaweza kukuona hapa, na unaweza kuongea ukiwa karibu."
+      },
+      "theaterHall": {
+        "chip": "Ushoroba wa ukumbi · kila mtu",
+        "chipFof": "Ushoroba wa ukumbi · marafiki wa marafiki",
+        "enter": "Ushoroba wa ukumbi. Mtu yeyote anaweza kukuona hapa, na unaweza kuongea ukiwa karibu."
+      },
+      "screen4": {
+        "chip": "Ukumbi 4 · kila mtu",
+        "chipFof": "Ukumbi 4 · marafiki wa marafiki",
+        "enter": "Ukumbi 4. Mtu yeyote anaweza kukuona hapa, na unaweza kuongea ukiwa karibu."
+      },
+      "screen5": {
+        "chip": "Ukumbi 5 · kila mtu",
+        "chipFof": "Ukumbi 5 · marafiki wa marafiki",
+        "enter": "Ukumbi 5. Mtu yeyote anaweza kukuona hapa, na unaweza kuongea ukiwa karibu."
+      },
+      "screen6": {
+        "chip": "Ukumbi 6 · kila mtu",
+        "chipFof": "Ukumbi 6 · marafiki wa marafiki",
+        "enter": "Ukumbi 6. Mtu yeyote anaweza kukuona hapa, na unaweza kuongea ukiwa karibu."
+      },
+      "screen7": {
+        "chip": "Ukumbi 7 · kila mtu",
+        "chipFof": "Ukumbi 7 · marafiki wa marafiki",
+        "enter": "Ukumbi 7. Mtu yeyote anaweza kukuona hapa, na unaweza kuongea ukiwa karibu."
+      },
+      "screen8": {
+        "chip": "Ukumbi 8 · kila mtu",
+        "chipFof": "Ukumbi 8 · marafiki wa marafiki",
+        "enter": "Ukumbi 8. Mtu yeyote anaweza kukuona hapa, na unaweza kuongea ukiwa karibu."
+      },
+      "screen9": {
+        "chip": "Ukumbi 9 · kila mtu",
+        "chipFof": "Ukumbi 9 · marafiki wa marafiki",
+        "enter": "Ukumbi 9. Mtu yeyote anaweza kukuona hapa, na unaweza kuongea ukiwa karibu."
       }
     },
     "doors": {
@@ -249,6 +339,25 @@
       },
       "leaveArcade": {
         "tooltip": "Rudi kwenye uwanja wa mji."
+      },
+      "lobby": {
+        "label": "Ukumbi wa kuingilia",
+        "tooltip": "Rudi kwenye ukumbi wa kuingilia wa sinema."
+      },
+      "screen": {
+        "label": "Ukumbi {{n}}",
+        "tooltip": "Ingia ukumbi {{n}}."
+      },
+      "screenShowing": {
+        "tooltip": "Skrini {{n}}: {{title}} ({{handle}})"
+      },
+      "theaterHall": {
+        "label": "Skrini zaidi",
+        "tooltip": "Fuata ushoroba kwenda skrini zaidi."
+      },
+      "hallway": {
+        "label": "Ushoroba",
+        "tooltip": "Rudi kwenye ushoroba."
       }
     },
     "buildings": {
@@ -458,7 +567,8 @@
         "chest": "Sanduku",
         "barrel": "Pipa",
         "wildflowers": "Maua ya porini",
-        "wardrobe": "Kabati la nguo"
+        "wardrobe": "Kabati la nguo",
+        "screen": "Skrini ya matangazo"
       },
       "consent": {
         "title": "Hifadhi mipangilio yako",
@@ -481,6 +591,14 @@
         "look": "Jinsi {{title}} inavyoonekana",
         "lookIcon": "Ikoni",
         "lookWorn": "Imevaliwa"
+      },
+      "styleYard": "Mtindo wa nyumba",
+      "styleHome": "Mtindo wa vyumba",
+      "styles": {
+        "suburb": "Kitongoji",
+        "georgian": "Kijojia",
+        "villa": "Villa ya kisasa",
+        "cottage": "Kibanda cha shamba"
       }
     },
     "sprite": {
@@ -582,7 +700,70 @@
         "nameRejected": "Jina hilo haliruhusiwi. Jaribu jingine.",
         "openRack": "{{name}} bado hajapanga mipira, kwa hiyo yeyote mezani anaweza."
       }
-    }
+    },
+    "screen": {
+      "title": "Skrini ya {{name}}",
+      "titleYours": "Skrini yako",
+      "soundOn": "Washa sauti",
+      "soundOff": "Zima sauti",
+      "liveBadge": "MUBASHARA",
+      "watchLive": "Tazama mubashara",
+      "past": "Matangazo yaliyopita",
+      "untitled": "Tangazo lisilo na jina",
+      "nothing": "Hakuna cha kuonyesha bado. Matangazo ya stream.place yanaonekana hapa.",
+      "credit": "Matangazo kutoka stream.place"
+    },
+    "theater": {
+      "room": "Skrini {{n}}",
+      "pastBadge": "TANGAZO LILILOPITA",
+      "by": "kutoka kwa {{handle}} kwenye stream.place",
+      "open": "Fungua kwenye stream.place",
+      "chatLabel": "Gumzo la matangazo ya {{handle}}",
+      "chatEmpty": "Hakuna ujumbe bado. Sema salamu!",
+      "chatPlaceholder": "Ongea na {{handle}}…",
+      "chatSend": "Tuma",
+      "chatAllow": "Washa gumzo",
+      "chatAllowHint": "Ili kuongea hapa, akaunti yako inaipa protoimsg ruhusa ya kuandika kwenye gumzo la stream.place kwa niaba yako. Utaingia tena.",
+      "chatFailed": "Imeshindwa kutuma. Jaribu tena.",
+      "chatPublic": "Gumzo ni la wazi kwenye stream.place.",
+      "loading": "inapakia kutoka stream.place",
+      "chatShow": "Gumzo",
+      "chatHide": "Ficha gumzo",
+      "someone": "mtu fulani",
+      "remoteYours": "Una rimoti.",
+      "remoteFree": "Rimoti iko wazi kwa yeyote.",
+      "remoteHeld": "{{name}} ana rimoti.",
+      "freeEmpty": "Hakuna kinachochezwa bado.",
+      "offeredYou": "{{name}} anakupa rimoti.",
+      "offerAccept": "Ichukue",
+      "offerDecline": "Hapana, asante",
+      "remoteTake": "Chukua rimoti",
+      "choose": "Chagua tangazo",
+      "play": "Cheza",
+      "pause": "Simamisha",
+      "scrub": "Cheza kuanzia wapi",
+      "offerWaiting": "Inasubiri {{name}} achukue rimoti…",
+      "pass": "Mpe rimoti…",
+      "pickTitle": "Chagua tangazo lililopita",
+      "pickClose": "Funga",
+      "pickSearch": "Tafuta mtu kwa jina la mtumiaji",
+      "pickFind": "Tafuta",
+      "pickBack": "← Kila mtu",
+      "pickLoading": "Inapakia…",
+      "pickNobody": "Hatukupata matangazo yao yaliyopita.",
+      "pickNone": "Hakuna matangazo yaliyopita bado.",
+      "pickFollowing": "Unaowafuata",
+      "pickEveryone": "Kila mtu",
+      "pickEmpty": "Hakuna matangazo yaliyopita ya kuchagua sasa.",
+      "pickCount": "Matangazo yaliyopita: {{count}}",
+      "freeTitle": "Skrini iko wazi!",
+      "freeHint": "Chagua rekodi ya kucheza",
+      "freeDoor": "Iko wazi",
+      "freeHintYours": "Una rimoti: chagua rekodi kwa kila mtu hapa.",
+      "freeHintTake": "Chukua rimoti na uchague rekodi.",
+      "freeHintHeld": "{{name}} ana rimoti na anachagua cha kucheza."
+    },
+    "loading": "Inafungua mji…"
   },
   "atmochi": {
     "meet": "Meet {{name}}",
