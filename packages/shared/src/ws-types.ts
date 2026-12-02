@@ -1,5 +1,11 @@
 /** WebSocket message types — shared contract between server and client */
 import type { PoolCloth, PoolShotWire, PoolTableView } from './pool.js';
+import type {
+  BasketballShotWire,
+  BasketballView,
+  SkeeBallRollWire,
+  SkeeBallView,
+} from './arcadeRace.js';
 import type { TownGate, TownTheaterScreenView } from './town.js';
 import type { TownHouseStyle, TownPlacement, TownSpace } from './town-build.js';
 
@@ -179,6 +185,32 @@ export type PoolMessage = WsMessageBase & { type: 'pool' } & (
     | { action: 'cloth'; cloth: PoolCloth }
     | { action: 'team'; name: string }
     | { action: 'shot'; seq: number; shot: PoolShotWire }
+  );
+
+// Race machines (the arcade's skee-ball lanes and basketball hoops) Client → Server messages
+
+/**
+ * Ask something of the arcade's skee-ball lanes. Only from inside the arcade.
+ * `look` asks how they stand (opening the game), `join` steps up to a free
+ * lane (or onto the waitlist), `leave` steps away (or off the list), `start`
+ * counts down to a round (anyone at a lane, between rounds), `roll` rolls
+ * your next ball (in the round you're playing; `round` is its number).
+ */
+export type SkeeBallMessage = WsMessageBase & { type: 'skee_ball' } & (
+    | { action: 'look' }
+    | { action: 'join' }
+    | { action: 'leave' }
+    | { action: 'start' }
+    | { action: 'roll'; round: number; roll: SkeeBallRollWire }
+  );
+
+/** The arcade's basketball hoops, as SkeeBallMessage; `shot` takes a shot. */
+export type BasketballMessage = WsMessageBase & { type: 'basketball' } & (
+    | { action: 'look' }
+    | { action: 'join' }
+    | { action: 'leave' }
+    | { action: 'start' }
+    | { action: 'shot'; round: number; shot: BasketballShotWire }
   );
 
 /**
@@ -376,6 +408,8 @@ export type ClientMessage =
   | TownJoinAnswerMessage
   | TownLayoutSavedMessage
   | PoolMessage
+  | SkeeBallMessage
+  | BasketballMessage
   | TheaterMessage;
 
 // Server → Client messages
@@ -678,6 +712,18 @@ export interface PoolStateEvent extends WsMessageBase {
   data: PoolTableView;
 }
 
+/** The arcade's skee-ball lanes as you see them — sent to everyone in the arcade when they change. */
+export interface SkeeBallStateEvent extends WsMessageBase {
+  type: 'skee_ball_state';
+  data: SkeeBallView;
+}
+
+/** The arcade's basketball hoops as you see them — sent to everyone in the arcade when they change. */
+export interface BasketballStateEvent extends WsMessageBase {
+  type: 'basketball_state';
+  data: BasketballView;
+}
+
 /** A free screen's state — sent to everyone in that screening room when it changes. */
 export interface TheaterScreenEvent extends WsMessageBase {
   type: 'theater_screen';
@@ -819,6 +865,8 @@ export type ServerMessage =
   | TownDeniedEvent
   | TownGatesEvent
   | PoolStateEvent
+  | SkeeBallStateEvent
+  | BasketballStateEvent
   | TheaterScreenEvent
   | TownKnockRequestEvent
   | TownKnockEndEvent

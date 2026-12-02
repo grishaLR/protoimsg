@@ -1,6 +1,12 @@
 import type { WebSocket } from 'ws';
 import { ERROR_CODES } from '@protoimsg/shared';
-import { toPoolMessage, toTheaterMessage, type ValidatedClientMessage } from './validation.js';
+import {
+  toBasketballMessage,
+  toPoolMessage,
+  toSkeeBallMessage,
+  toTheaterMessage,
+  type ValidatedClientMessage,
+} from './validation.js';
 import type { DmSubscriptions } from '../dms/subscriptions.js';
 import type { UserSockets } from './server.js';
 import type { CommunityWatchers } from './buddy-watchers.js';
@@ -68,8 +74,11 @@ export async function handleClientMessage(
   // Rate limit: per-socket for tab fairness, per-DID to cap total throughput.
   // town_move is exempt from this generic limiter — it is high-frequency by
   // design — but TownRoom.move applies its own per-socket token bucket so the
-  // exemption can't be weaponised.
-  if (data.type !== 'town_move') {
+  // exemption can't be weaponised. Basketball shots are exempt too — a
+  // shootout runs faster than the limit — and the hoops refuse a player's
+  // shot that comes sooner than BASKETBALL_SHOT_GAP_MS after their last, at
+  // no cost and without a reply.
+  if (data.type !== 'town_move' && !(data.type === 'basketball' && data.action === 'shot')) {
     const socketId = (ws as WebSocket & { socketId?: string }).socketId ?? did;
     if (
       !(await rateLimiter.check(`ws:socket:${socketId}`)) ||
@@ -831,6 +840,18 @@ export async function handleClientMessage(
     case 'pool': {
       const msg = toPoolMessage(data);
       if (msg) townRoom.pool(ws, msg);
+      break;
+    }
+
+    case 'skee_ball': {
+      const msg = toSkeeBallMessage(data);
+      if (msg) townRoom.skeeBall(ws, msg);
+      break;
+    }
+
+    case 'basketball': {
+      const msg = toBasketballMessage(data);
+      if (msg) townRoom.basketball(ws, msg);
       break;
     }
 

@@ -97,6 +97,10 @@ export type {
   TownGatesEvent,
   PoolStateEvent,
   PoolMessage,
+  SkeeBallMessage,
+  SkeeBallStateEvent,
+  BasketballMessage,
+  BasketballStateEvent,
   TheaterMessage,
   TheaterScreenEvent,
   TownKnockRequestEvent,
@@ -136,6 +140,7 @@ export {
   townInteriorOut,
   TOWN_SHOP_DOORS,
   TOWN_STATION_STAIRS,
+  TOWN_ARCADE_RESTROOM_DOOR,
   TOWN_STATION_BOARDING,
   TOWN_STATION_PLATFORM,
   TOWN_OLD_TOWN_LAYOUT,
@@ -226,3 +231,26 @@ export {
   POOL_RECONNECT_MS,
 } from './pool.js';
 export type { PoolCloth, PoolBallWire, PoolShotWire, PoolGameWire, PoolTableView } from './pool.js';
+export {
+  ARCADE_RACE_LANES,
+  ARCADE_RACE_MAX_QUEUE,
+  ARCADE_RACE_COUNTDOWN_MS,
+  ARCADE_RACE_SETTLE_MS,
+  ARCADE_RACE_RECONNECT_MS,
+  SKEE_BALL_BALLS,
+  SKEE_BALL_ROUND_MS,
+  SKEE_BALL_ROLL_GAP_MS,
+  BASKETBALL_ROUND_MS,
+  BASKETBALL_SHOT_GAP_MS,
+  BASKETBALL_HOT_MS,
+} from './arcadeRace.js';
+export type {
+  ArcadeRaceGame,
+  ArcadeRaceView,
+  ArcadeLaneWire,
+  ArcadeThrowWire,
+  SkeeBallRollWire,
+  BasketballShotWire,
+  SkeeBallView,
+  BasketballView,
+} from './arcadeRace.js';

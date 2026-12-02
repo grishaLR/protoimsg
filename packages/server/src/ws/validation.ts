@@ -1,6 +1,19 @@
 import { z } from 'zod';
 import { LIMITS, BOT } from '@protoimsg/shared';
-import type { IceCandidateInit, PoolMessage, TheaterMessage } from '@protoimsg/shared';
+import type {
+  BasketballMessage,
+  IceCandidateInit,
+  PoolMessage,
+  SkeeBallMessage,
+  TheaterMessage,
+} from '@protoimsg/shared';
+import {
+  BB_ANGLE_MAX,
+  BB_ANGLE_MIN,
+  BB_MAX_POWER,
+  SKEE_AIM_MAX,
+  SKEE_MAX_POWER,
+} from '@protoimsg/game-sim';
 
 const MAX_BLOCK_LIST_SIZE = 10_000;
 
@@ -231,6 +244,53 @@ const pool = z.object({
 });
 
 /**
+ * The arcade's race machines (skee-ball lanes, basketball hoops). Bounded
+ * here; `toSkeeBallMessage` / `toBasketballMessage` check each action carries
+ * what it needs, and the machine checks it's yours to do.
+ */
+const raceRound = z.number().int().min(0).max(1_000_000_000).optional();
+
+const skeeBall = z.object({
+  type: z.literal('skee_ball'),
+  action: z.enum(['look', 'join', 'leave', 'start', 'roll']),
+  round: raceRound,
+  roll: z
+    .object({
+      aim: z.number().int().min(-SKEE_AIM_MAX).max(SKEE_AIM_MAX),
+      power: z.number().int().min(1).max(SKEE_MAX_POWER),
+    })
+    .optional(),
+});
+
+const basketball = z.object({
+  type: z.literal('basketball'),
+  action: z.enum(['look', 'join', 'leave', 'start', 'shot']),
+  round: raceRound,
+  shot: z
+    .object({
+      angle: z.number().int().min(BB_ANGLE_MIN).max(BB_ANGLE_MAX),
+      power: z.number().int().min(1).max(BB_MAX_POWER),
+    })
+    .optional(),
+});
+
+/** A validated skee-ball message as its typed action, or null if it's missing a part. */
+export function toSkeeBallMessage(m: z.infer<typeof skeeBall>): SkeeBallMessage | null {
+  if (m.action !== 'roll') return { type: 'skee_ball', action: m.action };
+  return m.roll && m.round !== undefined
+    ? { type: 'skee_ball', action: 'roll', round: m.round, roll: m.roll }
+    : null;
+}
+
+/** A validated basketball message as its typed action, or null if it's missing a part. */
+export function toBasketballMessage(m: z.infer<typeof basketball>): BasketballMessage | null {
+  if (m.action !== 'shot') return { type: 'basketball', action: m.action };
+  return m.shot && m.round !== undefined
+    ? { type: 'basketball', action: 'shot', round: m.round, shot: m.shot }
+    : null;
+}
+
+/**
  * A free screen's remote (the theater). Bounded here; `toTheaterMessage`
  * checks each action carries what it needs, and the screens check it's yours.
  */
@@ -281,6 +341,8 @@ export function toPoolMessage(m: z.infer<typeof pool>): PoolMessage | null {
 
 const clientMessage = z.discriminatedUnion('type', [
   pool,
+  skeeBall,
+  basketball,
   theater,
   statusChange,
   ping,

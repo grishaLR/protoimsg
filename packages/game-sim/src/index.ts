@@ -65,3 +65,37 @@ export {
   poolGroupBalls,
 } from './poolRules.js';
 export type { PoolGame, PoolGroup, PoolMode, PoolFoul, PoolShotFacts } from './poolRules.js';
+export {
+  playSkeeRoll,
+  skeeScoreAt,
+  SKEE_LANE_HALF,
+  SKEE_RAMP_Y,
+  SKEE_BOARD_Y,
+  SKEE_TOP_Y,
+  SKEE_RING_CENTER,
+  SKEE_RINGS,
+  SKEE_POCKETS,
+  SKEE_POCKET_R,
+  SKEE_POCKET_POINTS,
+  SKEE_GUTTER_POINTS,
+  SKEE_AIM_MAX,
+  SKEE_MAX_POWER,
+  SKEE_MAX_TICKS,
+  SKEE_BALL_R,
+} from './skeeBall.js';
+export type { SkeeRoll, SkeePoint, SkeeResult } from './skeeBall.js';
+export {
+  playBasketballShot,
+  BB_HOOP_X,
+  BB_HOOP_Y,
+  BB_RIM,
+  BB_BALL_R,
+  BB_BOARD_X,
+  BB_BOARD_TOP,
+  BB_BOARD_BOTTOM,
+  BB_ANGLE_MIN,
+  BB_ANGLE_MAX,
+  BB_MAX_POWER,
+  BB_MAX_TICKS,
+} from './basketball.js';
+export type { BasketballShot, BasketballResult } from './basketball.js';
