@@ -74,9 +74,14 @@ describe('gamesRouter', () => {
   beforeEach(() => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date('2026-01-01T00:00:00Z'));
+    // The same seed every run (the server mixes Math.random with the clock):
+    // some seeds let an idle Hopper player stand until MAX_TICKS, longer than
+    // a run ticket lives, which made the replay test fail now and then.
+    vi.spyOn(Math, 'random').mockReturnValue(0.42);
   });
   afterEach(() => {
     vi.useRealTimers();
+    vi.restoreAllMocks();
   });
 
   describe('POST /start', () => {
@@ -142,6 +147,8 @@ describe('gamesRouter', () => {
       const { start, score, submitScore } = setup();
       const run = await startRun(start, 'hopper_fast');
       const expected = simulate(run.seed, 'fast', HOPPER_LOG);
+      // A run that ends, well inside a ticket's life (see the seed above).
+      expect(expected.died).toBe(true);
       vi.advanceTimersByTime(expected.ticks * 17);
 
       const res = await call(score, { runId: run.runId, inputLog: HOPPER_LOG });
