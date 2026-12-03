@@ -1,8 +1,8 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import type { NextFunction, Request, RequestHandler, Response } from 'express';
-import { simulate, simulateHurdles } from '@protoimsg/game-sim';
+import { MAX_TICKS, simulate, simulateHurdles } from '@protoimsg/game-sim';
 import { gamesRouter } from './router.js';
-import { RunStore } from './run-store.js';
+import { RUN_TTL_SECONDS, RunStore } from './run-store.js';
 import type { GameService } from './service.js';
 
 // These lock the anti-cheat contract of the games endpoints: the score that
@@ -75,8 +75,8 @@ describe('gamesRouter', () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date('2026-01-01T00:00:00Z'));
     // The same seed every run (the server mixes Math.random with the clock):
-    // some seeds let an idle Hopper player stand until MAX_TICKS, longer than
-    // a run ticket lives, which made the replay test fail now and then.
+    // with some seeds an idle Hopper player stands until MAX_TICKS, and how
+    // long a test's run lasts shouldn't depend on the luck of the draw.
     vi.spyOn(Math, 'random').mockReturnValue(0.42);
   });
   afterEach(() => {
@@ -141,6 +141,19 @@ describe('gamesRouter', () => {
 
       expect(res.body.score).toBe(expected.score);
       expect(submitScore).toHaveBeenCalledExactlyOnceWith(DID, 'hurdles_faster', expected.score);
+    });
+
+    it('takes a run played right up to the longest a game can go', async () => {
+      // The ticket outlives the longest run (MAX_TICKS), with time to submit.
+      expect(RUN_TTL_SECONDS * 1000).toBeGreaterThan((MAX_TICKS * 1000) / 60);
+      const { start, score, submitScore } = setup();
+      const run = await startRun(start, 'hurdles_fast');
+      vi.advanceTimersByTime(Math.ceil((MAX_TICKS * 1000) / 60) + 1000);
+
+      const res = await call(score, { runId: run.runId, inputLog: [] });
+
+      expect(res.status).toBe(200);
+      expect(submitScore).toHaveBeenCalledOnce();
     });
 
     it('still replays hopper runs', async () => {
