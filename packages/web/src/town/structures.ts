@@ -25,6 +25,7 @@ import type {
 import {
   ARCADE_DECOR,
   ARCADE_SHEET_ART,
+  arcadeStationLabelled,
   POOL_CHALKBOARD,
   STATION_PACK,
   stationPackHeight,
@@ -778,6 +779,8 @@ export function sceneSigns(
       },
     ];
     for (const id of TOWN_ARCADE_STATION_IDS) {
+      // Only what you can play or use is labelled.
+      if (!arcadeStationLabelled(id)) continue;
       const r = A.stations[id];
       const packHeight = stationHeightOf ? stationHeightOf(id) : stationPackHeight(id);
       const drawn = STATION_ART[id];

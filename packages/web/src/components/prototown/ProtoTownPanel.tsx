@@ -45,6 +45,7 @@ import {
   setTownVisibilityCap,
 } from '../../lib/presence-state';
 import { useWebSocket } from '../../contexts/WebSocketContext';
+import { ARCADE_PLAYABLE } from '../../town/arcade';
 import {
   WorldEngine,
   type SignId,
@@ -81,7 +82,7 @@ import { TownTheater, type FreeScreenState } from './TownTheater';
 import styles from './ProtoTownPanel.module.css';
 
 /** Arcade stations with something to play so far (the rest are coming soon). */
-const PLAYABLE: ReadonlySet<TownArcadeStationId> = new Set(['pool', 'skeeBall', 'basketball']);
+const PLAYABLE = ARCADE_PLAYABLE;
 
 /** How often to look again at what's on in the theater. */
 const THEATER_POLL_MS = 60_000;

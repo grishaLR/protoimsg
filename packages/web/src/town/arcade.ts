@@ -60,6 +60,21 @@ export interface ArcadeDecor {
 const STOOLS = ['stoolRed', 'stoolGreen'] as const;
 
 /** The pool waitlist's easel: two tiles between the pool table and the air hockey. */
+/**
+ * The arcade's games you can play from the town (walk up, press E). The rest
+ * are scenery for now: skee-ball and basketball are being reworked.
+ */
+export const ARCADE_PLAYABLE: ReadonlySet<TownArcadeStationId> = new Set(['pool']);
+
+/**
+ * Stations that get a label over them: the games you can play, and the
+ * places you use (the restrooms' door, the counters). A game that isn't
+ * playable yet is left unlabelled until it is.
+ */
+export function arcadeStationLabelled(id: TownArcadeStationId): boolean {
+  return ARCADE_PLAYABLE.has(id) || id === 'restrooms' || id === 'concessions' || id === 'prizes';
+}
+
 export const POOL_CHALKBOARD = { x: 7, y: 9, w: 2, h: 1 } as const;
 /** The board's writing area, in px from the easel art's top-left. */
 export const CHALKBOARD_TEXT = { x: 6, y: 4, w: 52, h: 32 } as const;
