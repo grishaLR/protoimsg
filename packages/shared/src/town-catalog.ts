@@ -73,6 +73,14 @@ export const TOWN_ITEM_SOLID = 1;
 export const TOWN_ITEM_FLAT = 2;
 export const TOWN_ITEM_HOME = 4;
 export const TOWN_ITEM_YARD = 8;
+/** Hangs on the home's back wall. */
+export const TOWN_ITEM_WALL = 16;
+/** Small: stands on a surface (or the floor). */
+export const TOWN_ITEM_TABLETOP = 32;
+/** Its top takes tabletop items. */
+export const TOWN_ITEM_SURFACE = 64;
+/** Stands up, but you walk through it (an arch, an arbor, a pergola). */
+export const TOWN_ITEM_THROUGH = 128;
 
 const registry = new Map<string, TownBuiltin & { category: TownItemCategory }>();
 
@@ -85,17 +93,28 @@ function category(raw: string): TownItemCategory {
 /** What the rules need of an item: its footprint, whether it's solid, where it goes. */
 export function townItemDef(entry: TownItemEntry): TownBuiltin & { category: TownItemCategory } {
   const [, , , , , w, h, flags, cat] = entry;
+  const wall = (flags & TOWN_ITEM_WALL) !== 0;
+  const table = !wall && (flags & TOWN_ITEM_TABLETOP) !== 0;
+  const through = !wall && !table && (flags & TOWN_ITEM_THROUGH) !== 0;
   const spaces: ('home' | 'yard')[] = [];
   if (flags & TOWN_ITEM_HOME) spaces.push('home');
+  // Hung in the yard: on the house's front.
   if (flags & TOWN_ITEM_YARD) spaces.push('yard');
   return {
-    w: Math.max(1, Math.min(8, Math.trunc(w))),
-    h: Math.max(1, Math.min(8, Math.trunc(h))),
-    solid: (flags & TOWN_ITEM_SOLID) !== 0,
+    // Hung, it fits the back wall's two rows; on a table, one tile.
+    w: table ? 1 : Math.max(1, Math.min(8, Math.trunc(w))),
+    h: table ? 1 : Math.max(1, Math.min(wall ? 2 : 8, Math.trunc(h))),
+    // Hung or on a table: never in your way.
+    solid: !wall && !table && !through && (flags & TOWN_ITEM_SOLID) !== 0,
     spaces,
-    // Drawn from above and in front: turned, it would lie on its side.
+    // Drawn from above and in front: turned, it would lie on its side; it
+    // mirrors instead (faces the other way).
     rotates: false,
+    mirrors: true,
     category: category(cat),
+    ...(wall ? { mount: 'wall' as const } : table ? { mount: 'table' as const } : {}),
+    ...((flags & TOWN_ITEM_SURFACE) !== 0 ? { surface: true } : {}),
+    ...(through ? { through: true } : {}),
   };
 }
 

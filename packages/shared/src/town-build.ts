@@ -100,16 +100,34 @@ export interface TownBuiltin {
    * (one per tile, under everything); `structure` is a wall, or a door in one.
    */
   kind?: 'floor' | 'structure';
+  /**
+   * Where it goes besides the floor: `wall`, hung on the home's back wall
+   * (its top two rows: a tapestry, a painting, a sconce); `table`, small
+   * enough to stand on a surface (a globe on a counter) or the floor.
+   */
+  mount?: 'wall' | 'table';
+  /** Its top takes `table` pieces (a counter, a table, a nightstand). */
+  surface?: boolean;
+  /**
+   * Turns by mirroring instead (art drawn from above and in front: a
+   * quarter turn would lay it on its side). Kept as rotation 2, mirrored.
+   */
+  mirrors?: boolean;
+  /**
+   * Stands up (drawn with whoever's near) but you walk through it: an
+   * arch, an arbor, a pergola.
+   */
+  through?: boolean;
 }
 
 /** Starter objects every space can use, until rpg.actor world objects arrive. */
 export const TOWN_BUILTINS = {
   // Drawn from OpenPixels (Silveira Neto, CC BY-SA 4.0); footprints match the art.
   bed: { w: 2, h: 2, solid: true, spaces: ['home'], rotates: true },
-  nightstand: { w: 1, h: 1, solid: true, spaces: ['home'], rotates: true },
+  nightstand: { w: 1, h: 1, solid: true, spaces: ['home'], rotates: true, surface: true },
   couch: { w: 2, h: 1, solid: true, spaces: ['home'], rotates: true },
   armchair: { w: 1, h: 1, solid: true, spaces: ['home'], rotates: true },
-  table: { w: 2, h: 2, solid: true, spaces: ['home', 'yard'], rotates: true },
+  table: { w: 2, h: 2, solid: true, spaces: ['home', 'yard'], rotates: true, surface: true },
   bookshelf: { w: 2, h: 2, solid: true, spaces: ['home'], rotates: true },
   plant: { w: 1, h: 1, solid: true, spaces: ['home', 'yard'], rotates: true },
   rug: { w: 4, h: 3, solid: false, spaces: ['home'], rotates: true },
@@ -130,12 +148,12 @@ export const TOWN_BUILTINS = {
   // Hand-drawn display piece: shows the rpg.actor items its owner picks.
   wardrobe: { w: 2, h: 1, solid: true, spaces: ['home'], rotates: false, display: 7, max: 1 },
   // The open-plan home's rooms (Cute SCKR house interior): kitchen, dining, bathroom, library.
-  kitchenCounter: { w: 2, h: 1, solid: true, spaces: ['home'], rotates: true },
+  kitchenCounter: { w: 2, h: 1, solid: true, spaces: ['home'], rotates: true, surface: true },
   stove: { w: 2, h: 1, solid: true, spaces: ['home'], rotates: true },
   fridge: { w: 2, h: 1, solid: true, spaces: ['home'], rotates: true },
   kitchenSink: { w: 2, h: 1, solid: true, spaces: ['home'], rotates: true },
-  kitchenIsland: { w: 3, h: 1, solid: true, spaces: ['home'], rotates: true },
-  diningTable: { w: 2, h: 2, solid: true, spaces: ['home'], rotates: true },
+  kitchenIsland: { w: 3, h: 1, solid: true, spaces: ['home'], rotates: true, surface: true },
+  diningTable: { w: 2, h: 2, solid: true, spaces: ['home'], rotates: true, surface: true },
   diningChair: { w: 1, h: 1, solid: true, spaces: ['home'], rotates: true },
   bathtub: { w: 2, h: 1, solid: true, spaces: ['home'], rotates: true },
   toilet: { w: 1, h: 1, solid: true, spaces: ['home'], rotates: true },
@@ -228,8 +246,10 @@ interface Rect {
 /** A placement's quarter turns, as the rules see it (0 for pieces that don't turn). */
 export function townRotation(p: Pick<TownPlacement, 'builtin' | 'rotation'>): number {
   const def = townBuiltin(p.builtin);
-  if (!def?.rotates || !Number.isInteger(p.rotation)) return 0;
-  return (((p.rotation ?? 0) % 4) + 4) % 4;
+  if (!def || !Number.isInteger(p.rotation)) return 0;
+  const turns = (((p.rotation ?? 0) % 4) + 4) % 4;
+  if (def.mirrors) return turns === 2 ? 2 : 0;
+  return def.rotates ? turns : 0;
 }
 
 /** Tiles a placement covers, turned: a quarter turn swaps width and height. */
@@ -271,6 +291,11 @@ function rectTiles(r: Rect): Array<[number, number]> {
 }
 
 const key = (x: number, y: number) => `${String(x)},${String(y)}`;
+
+/** The house's front door, from the yard: nothing hangs over it. */
+const HOUSE_DOOR = new Set(
+  rectTiles({ x: N.door.x, y: N.door.y, w: N.door.w, h: N.door.h }).map(([x, y]) => key(x, y)),
+);
 
 /**
  * Tiles that must stay walkable: in a home, the floor just inside the door;
@@ -509,6 +534,12 @@ function keepPlacements(
   const kept: TownPlacement[] = [];
   /** Doors are checked once every wall is in; until then, held in their place in `kept`. */
   const doors = new Set<TownPlacement>();
+  /** Pieces standing on a surface or the floor: checked once every surface is in. */
+  const tabletop = new Set<TownPlacement>();
+  /** Tiles under a surface (a counter's, a table's top). */
+  const surfaces = new Set<string>();
+  /** Back-wall tiles something hangs on (one thing each). */
+  const hung = new Set<string>();
   const counts = new Map<string, number>();
   const perKind = { furniture: 0, structure: 0, floor: 0 };
   let shown = 0;
@@ -527,6 +558,28 @@ function keepPlacements(
     if (perKind[kind] >= KIND_MAX[kind]) continue;
     const count = counts.get(builtin) ?? 0;
     if ('max' in def && def.max !== undefined && count >= def.max) continue;
+    if (def.mount === 'wall') {
+      // Indoors on the back wall (its two rows, inside the outer walls); in
+      // the yard on the house's front, clear of its door. One thing a tile.
+      const wallTiles = rectTiles({ x: px, y: py, w: def.w, h: def.h }).map(([tx, ty]) =>
+        key(tx, ty),
+      );
+      const onWall =
+        space === 'home'
+          ? px >= 1 && py >= 0 && px + def.w <= H.w - 1 && py + def.h <= 2
+          : px >= N.house.x &&
+            py >= N.house.y &&
+            px + def.w <= N.house.x + N.house.w &&
+            py + def.h <= N.house.y + N.house.h &&
+            !wallTiles.some((t) => HOUSE_DOOR.has(t));
+      if (!onWall || wallTiles.some((t) => hung.has(t))) continue;
+      for (const t of wallTiles) hung.add(t);
+      counts.set(builtin, count + 1);
+      perKind[kind]++;
+      const flipped = townRotation({ builtin, rotation: p.rotation as number | undefined });
+      kept.push({ builtin, x: px, y: py, ...(flipped ? { rotation: flipped } : {}) });
+      continue;
+    }
     const rotation = townRotation({ builtin, rotation: p.rotation as number | undefined });
     const fp = rotation % 2 === 1 ? { w: def.h, h: def.w } : { w: def.w, h: def.h };
     if (px < area.x || py < area.y || px + fp.w > area.x + area.w || py + fp.h > area.y + area.h) {
@@ -550,6 +603,15 @@ function keepPlacements(
       kept.push(door);
       continue;
     }
+    if (def.mount === 'table') {
+      // On the floor or a surface: which, once every surface is in.
+      const piece = { builtin, x: px, y: py, ...(rotation ? { rotation } : {}) };
+      tabletop.add(piece);
+      counts.set(builtin, count + 1);
+      perKind[kind]++;
+      kept.push(piece);
+      continue;
+    }
     if (def.solid) {
       if (tiles.some((t) => solid.has(t))) continue;
       if (eachReachable) {
@@ -559,6 +621,7 @@ function keepPlacements(
       }
       for (const t of tiles) solid.add(t);
       if (builtin === 'wall') for (const t of tiles) walls.add(t);
+      if (def.surface) for (const t of tiles) surfaces.add(t);
     }
     counts.set(builtin, count + 1);
     perKind[kind]++;
@@ -578,7 +641,15 @@ function keepPlacements(
   const isWall = (x: number, y: number) =>
     walls.has(key(x, y)) || doorAt.has(key(x, y)) || (space === 'home' && !townHomeFloor(x, y));
   const doorTiles = new Set<string>();
+  const onTop = new Set<string>();
   const result = kept.filter((p) => {
+    if (tabletop.has(p)) {
+      // Over something solid only if it's a surface; one a tile.
+      const t = key(p.x, p.y);
+      if ((solid.has(t) && !surfaces.has(t)) || onTop.has(t)) return false;
+      onTop.add(t);
+      return true;
+    }
     if (!doors.has(p)) return true;
     const t = key(p.x, p.y);
     if (perKind.structure >= KIND_MAX.structure || doorTiles.has(t) || solid.has(t)) return false;

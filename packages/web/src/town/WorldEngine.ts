@@ -273,6 +273,8 @@ const SCREEN_PICTURE_MAX = 1280;
 /** How near a yard's screen you are to get its controls (and let go a little further out). */
 const SCREEN_NEAR = TILE * 4;
 const SCREEN_FAR = TILE * 5;
+/** How far a piece standing on a surface (a globe on a counter) is raised onto its top. */
+const TABLETOP_LIFT = TILE * 0.55;
 const STATION_NEAR = TILE * 0.9;
 const STATION_FAR = TILE * 1.4;
 const GUIDE_FAR = TILE * 2.25;
@@ -302,6 +304,11 @@ function buildKeysApply(target: EventTarget | null): boolean {
 }
 
 /** The starter pieces that fit a space, in catalog order (a streamer's screen only for streamers). */
+/** A piece you can turn (or, collected art, mirror). */
+function turnable(def: TownBuiltin | null | undefined): boolean {
+  return !!def && (def.rotates || !!def.mirrors);
+}
+
 function buildItems(space: TownSpace, streamer: boolean, owned: ReadonlySet<string>): string[] {
   const starters = (Object.keys(TOWN_BUILTINS) as TownBuiltinId[]).filter((id) => {
     const def: TownBuiltin = TOWN_BUILTINS[id];
@@ -1099,8 +1106,10 @@ export class WorldEngine {
       return;
     }
     const build = this.build;
-    if (!build || !townBuiltin(build.items[build.index])?.rotates) return;
-    build.rotation = (build.rotation + 1) % 4;
+    const def = townBuiltin(build?.items[build.index]);
+    if (!build || !turnable(def)) return;
+    // Mirroring pieces flip between their two ways; the rest turn a quarter.
+    build.rotation = def?.mirrors ? (build.rotation === 2 ? 0 : 2) : (build.rotation + 1) % 4;
     this.updateGhost();
     this.onBuildAction?.('rotated');
   }
@@ -1131,7 +1140,13 @@ export class WorldEngine {
     const id = build.items[build.index];
     const def = townBuiltin(id);
     if (!id || !def) return null;
-    const rotation = def.rotates ? build.rotation : 0;
+    const rotation = def.mirrors
+      ? build.rotation === 2
+        ? 2
+        : 0
+      : def.rotates
+        ? build.rotation
+        : 0;
     // A wardrobe you're moving keeps what's on it.
     const display = build.carrying?.piece.display;
     const piece = {
@@ -1580,7 +1595,7 @@ export class WorldEngine {
       items: build.items,
       item,
       canPlace: ok,
-      canRotate: townBuiltin(item)?.rotates ?? false,
+      canRotate: turnable(townBuiltin(item)),
       canPickUp: !build.carrying && aimed >= 0,
       canRemove: !!build.carrying || aimed >= 0,
       carrying: !!build.carrying,
@@ -1595,6 +1610,8 @@ export class WorldEngine {
     const last = this.lastView;
     if (
       last?.space === view.space &&
+      // The pieces on offer too: your collection's arrive once their packs load.
+      last.items === view.items &&
       last.item === view.item &&
       last.canPlace === view.canPlace &&
       last.canRotate === view.canRotate &&
@@ -1674,11 +1691,41 @@ export class WorldEngine {
     const s = new Sprite(tex);
     s.anchor.set(0.5, 1);
     s.scale.set(SCKR_SCALE);
-    const feet = def.solid
+    // Mirrored: facing the other way.
+    if (townRotation(p) === 2) s.scale.x = -SCKR_SCALE;
+    const x = this.snap((p.x + def.w / 2) * TILE);
+    if (def.mount === 'wall') {
+      // Hung: centred on its wall tiles, over the wall (indoors the back
+      // wall, in the yard the house's front).
+      s.position.set(x, this.snap((p.y + def.h / 2) * TILE + s.height / 2));
+      const N = TOWN_NEIGHBORHOOD_LAYOUT;
+      s.zIndex = sceneSpace(this.map.kind) === 'yard' ? (N.house.y + N.house.h) * TILE : -9600;
+      return s;
+    }
+    if (def.mount === 'table') {
+      const under = this.layout.find(
+        (q) => q !== p && !!townBuiltin(q.builtin)?.surface && covers(q, p.x, p.y),
+      );
+      if (under) {
+        // On its surface: raised onto the top, just in front of it.
+        const ufp = townFootprint(under);
+        const front = (under.y + (ufp?.h ?? 1)) * TILE;
+        s.position.set(x, this.snap((p.y + 1) * TILE - TABLETOP_LIFT));
+        s.zIndex = front;
+        return s;
+      }
+    }
+    // Standing (solid, or an arch you walk through) on its bottom row; else lying flat.
+    const upright = def.solid || !!def.through;
+    const feet = upright
       ? (p.y + def.h) * TILE - 2
       : (p.y + def.h) * TILE - (def.h * TILE - s.height) / 2;
-    s.position.set(this.snap((p.x + def.w / 2) * TILE), this.snap(feet));
-    s.zIndex = def.solid ? (p.y + def.h) * TILE - 1 : -9500;
+    s.position.set(x, this.snap(feet));
+    s.zIndex = upright
+      ? (p.y + def.h) * TILE - 1
+      : def.mount === 'table'
+        ? (p.y + 1) * TILE - 1
+        : -9500;
     return s;
   }
 
@@ -2301,9 +2348,7 @@ export class WorldEngine {
     this.updateGhost();
     const def = piece ? townBuiltin(piece.builtin) : undefined;
     this.onBuildSelect?.(
-      piece?.builtin && def
-        ? { builtin: piece.builtin as TownBuiltinId, canRotate: def.rotates }
-        : null,
+      piece?.builtin && def ? { builtin: piece.builtin, canRotate: turnable(def) } : null,
     );
   }
 
@@ -2335,8 +2380,11 @@ export class WorldEngine {
     const build = this.build;
     const p = this.selected;
     const i = p ? this.layout.indexOf(p) : -1;
-    if (!build || !p || i < 0 || !townBuiltin(p.builtin)?.rotates) return;
-    for (let turn = 1; turn < 4; turn++) {
+    const def = townBuiltin(p?.builtin);
+    if (!build || !p || i < 0 || !turnable(def)) return;
+    // Mirroring pieces have one other way to face; the rest, three more turns.
+    const turns = def?.mirrors ? [2] : [1, 2, 3];
+    for (const turn of turns) {
       const rotation = ((p.rotation ?? 0) + turn) % 4;
       const { rotation: _old, ...rest } = p;
       const turned: TownPlacement = rotation ? { ...rest, rotation } : rest;
