@@ -8,6 +8,9 @@ repo and are copied here at build time:
 pnpm assets:paid   # needs read access to the private art repo
 ```
 
+The private repo also keeps full source sheets under `sources/`; the fetch
+skips them, so only the packed sheets the app uses are ever deployed.
+
 Deploys fetch them automatically (the `PAID_ASSETS_TOKEN` secret). Without
 them the app still runs: the town draws no parked or moving cars, and the
 arcade and pool fall back to plain shapes where the art would be.
@@ -17,6 +20,7 @@ arcade and pool fall back to plain shapes where the art would be.
 | `arcade-room/` | Arcade Game room                                 | Maru          |
 | `pool/`        | SMS 8-Ball Pool Asset Pack (Premium)             | chasersgaming |
 | `cars/`        | Top-down pixel art vehicles (the ones town uses) | Seveneves.ai  |
+| `sckr-town/`   | Town (homes, yards, square) and rooms sheets     | Cute SCKR     |
 
 Each folder has the creator's credit beside the art. In-app credits are in
 the town's "What works" notice.

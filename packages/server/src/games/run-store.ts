@@ -1,9 +1,19 @@
 import { randomInt, randomUUID } from 'node:crypto';
+import { MAX_TICKS } from '@protoimsg/game-sim';
 import type { Redis } from '../redis/client.js';
 
-// A run ticket is short-lived: it only needs to outlive a single play
-// session. 30 minutes is a generous ceiling on one game.
-const TTL_SECONDS = 1800;
+/** The longest a run can be played (the sims stop at MAX_TICKS, 60 a second). */
+const LONGEST_RUN_SECONDS = Math.ceil(MAX_TICKS / 60);
+/** Time to submit once a run ends (slow networks, a tab left in the background). */
+const SUBMIT_GRACE_SECONDS = 600;
+
+/**
+ * A run ticket is short-lived, but it must outlive the longest game anyone
+ * can play, or a long run couldn't be submitted: the longest run, then
+ * time to submit it.
+ */
+export const RUN_TTL_SECONDS = LONGEST_RUN_SECONDS + SUBMIT_GRACE_SECONDS;
+const TTL_SECONDS = RUN_TTL_SECONDS;
 const KEY_PREFIX = 'game:run:';
 
 export interface PendingRun {

@@ -1,0 +1,26 @@
+/* The race machines (skee-ball, basketball): the window, sidebar and
+   chalkboard are the pool table's (PoolGame.module.css); these are the bits
+   only a race has. */
+
+/* A lane's score this round, and how many balls or shots it took. */
+.score {
+  font-size: var(--cm-text-2xs);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Basketball's last seconds (baskets worth three): framed and bold, not colour alone. */
+.hot {
+  padding-inline: var(--cm-space-2);
+  font-weight: 700;
+  border: var(--cm-space-0-5) solid var(--color-base-content);
+  border-radius: var(--cm-radius-sm);
+}
+
+/* What your aim reads as, beside the aim buttons. */
+.aim {
+  align-self: center;
+  font-size: var(--cm-text-xs);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}

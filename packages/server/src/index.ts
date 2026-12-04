@@ -1,3 +1,4 @@
+import { TheaterService } from './town/theater.js';
 import { createServer } from 'http';
 import { createApp } from './app.js';
 import { loadConfig } from './config.js';
@@ -158,6 +159,10 @@ async function main() {
     log.info({ url: config.LIVEKIT_URL }, 'Group call service enabled (LiveKit)');
   }
 
+  // The theater (stream.place): its lineup and catalog over HTTP, its free
+  // screens in the town — one service, so both agree on which rooms are live.
+  const theater = new TheaterService(globalBans);
+
   const app = createApp(
     config,
     db,
@@ -183,6 +188,7 @@ async function main() {
     groupCallService,
     gameService,
     runStore,
+    theater,
   );
   const httpServer = createServer(app);
 
@@ -203,6 +209,8 @@ async function main() {
     notificationService,
     groupCallService,
     townVoice,
+    theater,
+    runStore,
   );
   log.info('WebSocket server attached');
 

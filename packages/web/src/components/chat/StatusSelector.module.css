@@ -6,7 +6,7 @@
   display: flex;
   align-items: center;
   gap: var(--cm-space-2);
-  padding: var(--cm-space-0.5) var(--cm-space-3);
+  padding: var(--cm-space-0-5) var(--cm-space-3);
   background: var(--cm-surface);
   border: none;
   border-radius: var(--cm-radius-sm);
@@ -68,7 +68,7 @@
 
 .awaySection {
   padding: var(--cm-space-2) var(--cm-space-3);
-  border-top: var(--cm-space-0.5) solid var(--cm-border-dark);
+  border-top: var(--cm-space-0-5) solid var(--cm-border-dark);
 }
 
 .awayLabel {
@@ -96,7 +96,7 @@
 
 .visibilitySection {
   padding: var(--cm-space-2) var(--cm-space-3);
-  border-top: var(--cm-space-0.5) solid var(--cm-border-dark);
+  border-top: var(--cm-space-0-5) solid var(--cm-border-dark);
 }
 
 .visibilityLabel {

@@ -358,7 +358,7 @@
     },
     "scenes": {
       "home": {
-        "chip": "Your home · inner circle sees you online",
+        "chip": "Your home · private",
         "enter": "You're home. Nobody comes in unless you let them."
       },
       "neighborhood": {
@@ -393,6 +393,126 @@
         "chip": "Arcade · everyone",
         "enter": "The arcade. Anyone can see you here, and you can talk when you're close.",
         "chipFof": "Arcade · friends of friends"
+      },
+      "theater": {
+        "chip": "Theater · everyone",
+        "chipFof": "Theater · friends of friends",
+        "enter": "Theater. Anyone can see you here, and you can talk when you're close."
+      },
+      "homeGoods": {
+        "chip": "Home Goods · everyone",
+        "chipFof": "Home Goods · friends of friends",
+        "enter": "Home Goods. Anyone can see you here, and you can talk when you're close."
+      },
+      "gallery": {
+        "chip": "Art Gallery · everyone",
+        "chipFof": "Art Gallery · friends of friends",
+        "enter": "Art Gallery. Anyone can see you here, and you can talk when you're close."
+      },
+      "grocery": {
+        "chip": "Grocery · everyone",
+        "chipFof": "Grocery · friends of friends",
+        "enter": "Grocery. Anyone can see you here, and you can talk when you're close."
+      },
+      "petStore": {
+        "chip": "Pet Store · everyone",
+        "chipFof": "Pet Store · friends of friends",
+        "enter": "Pet Store. Anyone can see you here, and you can talk when you're close."
+      },
+      "carDealer": {
+        "chip": "Car Dealer · everyone",
+        "chipFof": "Car Dealer · friends of friends",
+        "enter": "Car Dealer. Anyone can see you here, and you can talk when you're close."
+      },
+      "mechanic": {
+        "chip": "Mechanic · everyone",
+        "chipFof": "Mechanic · friends of friends",
+        "enter": "Mechanic. Anyone can see you here, and you can talk when you're close."
+      },
+      "nursery": {
+        "chip": "Landscaping & Nursery · everyone",
+        "chipFof": "Landscaping & Nursery · friends of friends",
+        "enter": "Landscaping & Nursery. Anyone can see you here, and you can talk when you're close."
+      },
+      "screen1": {
+        "chip": "Screen 1 · everyone",
+        "chipFof": "Screen 1 · friends of friends",
+        "enter": "Screen 1. Anyone can see you here, and you can talk when you're close."
+      },
+      "screen2": {
+        "chip": "Screen 2 · everyone",
+        "chipFof": "Screen 2 · friends of friends",
+        "enter": "Screen 2. Anyone can see you here, and you can talk when you're close."
+      },
+      "screen3": {
+        "chip": "Screen 3 · everyone",
+        "chipFof": "Screen 3 · friends of friends",
+        "enter": "Screen 3. Anyone can see you here, and you can talk when you're close."
+      },
+      "theaterHall": {
+        "chip": "Theater hallway · everyone",
+        "chipFof": "Theater hallway · friends of friends",
+        "enter": "Theater hallway. Anyone can see you here, and you can talk when you're close."
+      },
+      "screen4": {
+        "chip": "Screen 4 · everyone",
+        "chipFof": "Screen 4 · friends of friends",
+        "enter": "Screen 4. Anyone can see you here, and you can talk when you're close."
+      },
+      "screen5": {
+        "chip": "Screen 5 · everyone",
+        "chipFof": "Screen 5 · friends of friends",
+        "enter": "Screen 5. Anyone can see you here, and you can talk when you're close."
+      },
+      "screen6": {
+        "chip": "Screen 6 · everyone",
+        "chipFof": "Screen 6 · friends of friends",
+        "enter": "Screen 6. Anyone can see you here, and you can talk when you're close."
+      },
+      "screen7": {
+        "chip": "Screen 7 · everyone",
+        "chipFof": "Screen 7 · friends of friends",
+        "enter": "Screen 7. Anyone can see you here, and you can talk when you're close."
+      },
+      "screen8": {
+        "chip": "Screen 8 · everyone",
+        "chipFof": "Screen 8 · friends of friends",
+        "enter": "Screen 8. Anyone can see you here, and you can talk when you're close."
+      },
+      "screen9": {
+        "chip": "Screen 9 · everyone",
+        "chipFof": "Screen 9 · friends of friends",
+        "enter": "Screen 9. Anyone can see you here, and you can talk when you're close."
+      },
+      "greenhouse": {
+        "chip": "Greenhouse · everyone",
+        "chipFof": "Greenhouse · friends of friends",
+        "enter": "Greenhouse. Anyone can see you here, and you can talk when you're close."
+      },
+      "station": {
+        "chip": "Downtown Station · everyone",
+        "chipFof": "Downtown Station · friends of friends",
+        "enter": "Downtown Station. Anyone can see you here, and you can talk when you're close."
+      },
+      "oldTown": {
+        "chip": "Old Town · everyone",
+        "chipFof": "Old Town · friends of friends",
+        "enter": "Old Town. Anyone can see you here, and you can talk when you're close."
+      },
+      "arcadeRestroom": {
+        "chip": "Restrooms · everyone",
+        "chipFof": "Restrooms · friends of friends",
+        "enter": "Restrooms. Anyone can see you here, and you can talk when you're close."
+      },
+      "otAntiques": {
+        "chip": "Old Town Antiques · everyone",
+        "chipFof": "Old Town Antiques · friends of friends",
+        "enter": "Old Town Antiques. Anyone can see you here, and you can talk when you're close."
+      },
+      "otGarden": {
+        "chip": "Old Town Garden Centre · everyone",
+        "chipFof": "Old Town Garden Centre · friends of friends",
+        "enter": "Old Town Garden Centre. Anyone can see you here, and you can talk when you're close."
       }
     },
     "doors": {
@@ -424,6 +544,29 @@
       },
       "leaveArcade": {
         "tooltip": "Back out to the town square."
+      },
+      "lobby": {
+        "label": "Lobby",
+        "tooltip": "Back out to the theater lobby."
+      },
+      "screen": {
+        "label": "Screen {{n}}",
+        "tooltip": "Step into screen {{n}}."
+      },
+      "screenShowing": {
+        "tooltip": "Screen {{n}}: {{title}} ({{handle}})"
+      },
+      "theaterHall": {
+        "label": "More screens",
+        "tooltip": "Down the hall to more screens."
+      },
+      "hallway": {
+        "label": "Hallway",
+        "tooltip": "Back out to the hallway."
+      },
+      "oldTown": {
+        "label": "Old Town",
+        "tooltip": "Back out onto Old Town's street."
       }
     },
     "buildings": {
@@ -451,8 +594,8 @@
         "jukebox": "Jukebox",
         "pool": "Pool",
         "airHockey": "Air hockey",
-        "pingPong": "Ping pong",
-        "foosball": "Foosball",
+        "skeeBall": "Skee-ball",
+        "basketball": "Basketball",
         "concessions": "Concessions",
         "prizes": "Prize counter",
         "restrooms": "Restrooms"
@@ -460,7 +603,18 @@
       "soon": "Coming soon.",
       "restrooms": "All-gender restrooms.",
       "play": "Play {{name}}",
-      "playHint": "Press E or tap"
+      "playHint": "Press E or tap",
+      "close": "Close",
+      "watch": {
+        "live": "Live",
+        "last": "Last: {{name}} · {{score}}",
+        "top": "High scores",
+        "noScores": "No scores yet",
+        "gameOver": "Game over",
+        "prompt": "Watch {{name}} play {{game}}",
+        "title": "Watching {{game}}",
+        "notice": "Everyone in the arcade can walk up and watch your run."
+      }
     },
     "signpost": {
       "label": "More neighborhoods",
@@ -593,7 +747,7 @@
       "remove": "Remove",
       "done": "Done",
       "retry": "Try again",
-      "hint": "Click to place, or click a piece to move it. Right-click removes. Keys: R turns, E picks up, Enter places, Delete removes, [ ] switches pieces.",
+      "hint": "Click to place. Click a piece to select it; drag it to move it. Keys: R turns, E moves, Enter places, Delete removes, [ ] switches pieces.",
       "hintCarrying": "Click where it goes (or press Enter). R turns it, Delete removes it, Escape puts it back.",
       "full": "That's as many pieces as a space can hold. Remove one to place another.",
       "saving": "Saving…",
@@ -633,7 +787,38 @@
         "chest": "Chest",
         "barrel": "Barrel",
         "wildflowers": "Wildflowers",
-        "wardrobe": "Wardrobe"
+        "wardrobe": "Wardrobe",
+        "screen": "Stream screen",
+        "kitchenCounter": "Kitchen counter",
+        "stove": "Stove",
+        "fridge": "Fridge",
+        "kitchenSink": "Kitchen sink",
+        "kitchenIsland": "Kitchen island",
+        "diningChair": "Dining chair",
+        "bathtub": "Bathtub",
+        "toilet": "Toilet",
+        "bathSink": "Bathroom sink",
+        "shower": "Shower",
+        "washer": "Washing machine",
+        "tallBookcase": "Tall bookcase",
+        "readingChair": "Reading chair",
+        "floorLamp": "Floor lamp",
+        "fireplace": "Fireplace",
+        "bigPlant": "Big plant",
+        "diningTable": "Dining table",
+        "wall": "Wall",
+        "door": "Door",
+        "floorOak": "Oak floor",
+        "floorParquet": "Parquet",
+        "floorWalnut": "Walnut floor",
+        "floorCherry": "Cherry floor",
+        "floorBoards": "Dark boards",
+        "floorGrey": "Grey boards",
+        "floorChecker": "Checkerboard",
+        "floorBath": "Bathroom tiles",
+        "floorMosaic": "Mosaic tiles",
+        "floorMarble": "Marble",
+        "floorStone": "Stone floor"
       },
       "consent": {
         "title": "Save your designs",
@@ -656,7 +841,31 @@
         "look": "How {{title}} shows",
         "lookIcon": "Icon",
         "lookWorn": "Worn"
-      }
+      },
+      "styleYard": "House style",
+      "styleHome": "Room style",
+      "styles": {
+        "suburb": "Suburban",
+        "georgian": "Georgian",
+        "villa": "Modern villa",
+        "cottage": "Cottage"
+      },
+      "hintPaint": "Click and drag to paint · right-click (or Remove) to take away",
+      "categories": {
+        "collected": "Your collection",
+        "living": "Living room",
+        "kitchen": "Kitchen & dining",
+        "bedroom": "Bedroom",
+        "bath": "Bathroom",
+        "plants": "Plants",
+        "storage": "Shelves & storage",
+        "outdoor": "Outdoors",
+        "floors": "Floors",
+        "structure": "Walls & doors"
+      },
+      "search": "Search pieces",
+      "noResults": "Nothing matches that.",
+      "selected": "Selected: {{name}}"
     },
     "sprite": {
       "borrowed": "Right now you're borrowing a default sprite for your character.",
@@ -756,6 +965,182 @@
         "teamSave": "Name it",
         "nameRejected": "That name isn't allowed. Try another.",
         "openRack": "{{name}} hasn't racked yet, so anyone at the table can."
+      }
+    },
+    "race": {
+      "someone": "Someone",
+      "you": "You",
+      "close": "Close",
+      "free": "Free",
+      "waitlist": "Waitlist",
+      "nobodyWaiting": "Nobody's waiting.",
+      "join": "Take a lane",
+      "joinList": "Join the waitlist",
+      "leave": "Step away",
+      "leaveList": "Leave the list",
+      "start": "Start",
+      "power": "Power (Space)",
+      "clock": "{{s}}s",
+      "points": "{{score}} pts",
+      "nextUp": "Plays next round",
+      "open": "Step up to a lane to play.",
+      "ready": "Press Start when you're ready. Anyone at a lane can.",
+      "readyOther": "Waiting for someone at a lane to press Start.",
+      "queued": "You're number {{n}} on the waitlist.",
+      "countdown": "Starting in {{s}}…",
+      "nextRound": "A round's under way. You're in the next one.",
+      "watching": "A round's under way.",
+      "won": "{{names}} won with {{score}}! Winner stays on.",
+      "scored": "You scored {{points}} ({{total}} in all).",
+      "missed": "No points that time ({{total}} in all)."
+    },
+    "skeeBall": {
+      "title": "Skee-ball",
+      "canvasLabel": "Three skee-ball lanes",
+      "lanes": "Lanes",
+      "lane": "Lane {{n}}",
+      "balls": "Balls: {{n}}/{{total}}",
+      "yourTurn": "Roll! Balls left: {{left}}.",
+      "done": "All nine rolled. Waiting for the others.",
+      "throw": "Roll (Space)",
+      "aimLeft": "Aim left",
+      "aimRight": "Aim right",
+      "help": "Take a lane, then press Start (anyone at a lane can). Everyone rolls nine balls at once, and the best score wins. Aim with the arrow keys or by moving over your lane; Space starts the power gauge, Space again rolls — or press and hold on your lane and let go. The rings score 10 to 50, the corner pockets 100."
+    },
+    "basketball": {
+      "title": "Basketball",
+      "canvasLabel": "Three basketball hoops",
+      "lanes": "Hoops",
+      "lane": "Hoop {{n}}",
+      "shots": "Shots: {{n}}",
+      "yourTurn": "Shoot! Baskets are worth 2.",
+      "hot": "Last seconds! Baskets are worth 3.",
+      "throw": "Shoot (Space)",
+      "flatter": "Flatter",
+      "steeper": "Steeper",
+      "angle": "Angle {{n}}°",
+      "help": "Take a hoop, then press Start (anyone at a hoop can). Everyone shoots at once for 45 seconds, and the most points wins; baskets in the last 10 seconds are worth 3. The up and down arrows (or moving up and down your hoop) set the angle; Space starts the power gauge, Space again shoots — or press and hold on your hoop and let go."
+    },
+    "screen": {
+      "title": "{{name}}'s screen",
+      "titleYours": "Your screen",
+      "soundOn": "Sound on",
+      "soundOff": "Mute",
+      "liveBadge": "LIVE",
+      "watchLive": "Watch live",
+      "past": "Past streams",
+      "untitled": "Untitled stream",
+      "nothing": "Nothing to show yet. Streams from stream.place appear here.",
+      "credit": "Streams from stream.place",
+      "privacy": "Streams and their chat come straight from stream.place, which sees your IP address while you watch."
+    },
+    "theater": {
+      "room": "Screen {{n}}",
+      "pastBadge": "PAST STREAM",
+      "by": "from {{handle}} on stream.place",
+      "open": "Open on stream.place",
+      "chatLabel": "{{handle}}'s stream chat",
+      "chatEmpty": "No messages yet. Say hi!",
+      "chatPlaceholder": "Chat with {{handle}}…",
+      "chatSend": "Send",
+      "chatAllow": "Turn on chatting",
+      "chatAllowHint": "To chat here, your account gives protoimsg permission to post stream.place chat for you. You'll sign in again.",
+      "chatFailed": "Couldn't send that. Try again.",
+      "chatPublic": "Chat is public on stream.place.",
+      "loading": "loading from stream.place",
+      "chatShow": "Chat",
+      "chatHide": "Hide chat",
+      "someone": "someone",
+      "remoteYours": "You have the remote.",
+      "remoteFree": "The remote's up for grabs.",
+      "remoteHeld": "{{name}} has the remote.",
+      "freeEmpty": "Nothing's playing yet.",
+      "offeredYou": "{{name}} is passing you the remote.",
+      "offerAccept": "Take it",
+      "offerDecline": "No thanks",
+      "remoteTake": "Take the remote",
+      "choose": "Choose a stream",
+      "play": "Play",
+      "pause": "Pause",
+      "scrub": "Where to play from",
+      "offerWaiting": "Waiting for {{name}} to take the remote…",
+      "pass": "Pass the remote to…",
+      "pickTitle": "Choose a past stream",
+      "pickClose": "Close",
+      "pickSearch": "Find a streamer by handle",
+      "pickFind": "Find",
+      "pickBack": "← Everyone",
+      "pickLoading": "Loading…",
+      "pickNobody": "Couldn't find past streams for them.",
+      "pickNone": "No past streams yet.",
+      "pickFollowing": "People you follow",
+      "pickEveryone": "Everyone",
+      "pickEmpty": "No past streams to choose from right now.",
+      "pickCount": "Past streams: {{count}}",
+      "freeTitle": "Screen's free!",
+      "freeHint": "Choose a VOD to play",
+      "freeDoor": "Free screen",
+      "freeHintYours": "You have the remote: choose a VOD to play for everyone here.",
+      "freeHintTake": "Take the remote and choose a VOD to play.",
+      "freeHintHeld": "{{name}} has the remote and is choosing what to play.",
+      "failedTitle": "Couldn't load this stream",
+      "failedHint": "stream.place didn't answer. Try again in a moment.",
+      "retry": "Try again"
+    },
+    "loading": "Opening town…",
+    "station": {
+      "title": "Where to?",
+      "hint": "Pick a stop and ride there.",
+      "downtown": "Downtown",
+      "home": "Your neighborhood",
+      "homeHint": "Straight to your gate",
+      "close": "Close",
+      "riding": "Next stop: {{stop}}",
+      "downtownHint": "The square, the shops and the theater",
+      "oldTown": "Old Town",
+      "oldTownHint": "Townhouses and the Green",
+      "chinatown": "Chinatown",
+      "waterfront": "Waterfront",
+      "park": "The Park",
+      "here": "You are here",
+      "soonTag": "Coming soon"
+    },
+    "collect": {
+      "kinds": {
+        "furniture": "Furniture",
+        "lighting": "Lamp",
+        "plants": "Plant",
+        "decor": "Ornament",
+        "rugs": "Rug",
+        "garden": "Garden piece",
+        "fences": "Fence",
+        "paving": "Paving"
+      },
+      "shops": {
+        "antiques": "Old Town Antiques",
+        "garden": "Old Town Garden Centre"
+      },
+      "prompt": "Browse {{shop}}",
+      "close": "Close",
+      "collect": "Collect",
+      "collected": "Collected",
+      "remove": "Remove from your collection",
+      "count": "{{count}} of {{max}} collected",
+      "nearlyFull": "Your collection is nearly full. Make room by removing things you don't use.",
+      "full": "Your collection is full. Remove something to collect more.",
+      "all": "Everything",
+      "mine": "Your collection",
+      "loading": "Opening the shop…",
+      "failed": "The shop couldn't open. Try again in a moment.",
+      "saveFailed": "Couldn't save your collection. Try again.",
+      "placed": "This is placed in your home or yard. Removing it takes it out of there too.",
+      "confirmRemove": "Remove it",
+      "keep": "Keep it",
+      "empty": "Nothing here yet.",
+      "consent": {
+        "body": "Collecting saves to your account, and needs a permission this sign-in doesn't have yet. Sign in again to allow it.",
+        "allow": "Sign in again",
+        "notNow": "Not now"
       }
     }
   },

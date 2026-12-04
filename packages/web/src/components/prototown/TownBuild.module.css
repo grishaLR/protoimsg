@@ -16,7 +16,7 @@
   padding: var(--cm-space-3) var(--cm-space-5) var(--cm-space-4);
   color: var(--color-base-content);
   background: var(--color-base-100);
-  border: var(--cm-space-0.5) solid var(--color-base-300);
+  border: var(--cm-space-0-5) solid var(--color-base-300);
   border-radius: var(--cm-radius-md);
   box-shadow: var(--cm-raised);
 }
@@ -62,7 +62,7 @@
   font-size: var(--cm-text-xs);
   color: var(--color-base-content);
   background: var(--cm-surface-button);
-  border: var(--cm-space-0.5) solid var(--color-base-300);
+  border: var(--cm-space-0-5) solid var(--color-base-300);
   border-radius: var(--cm-radius-sm);
   box-shadow: var(--cm-raised);
   cursor: pointer;
@@ -114,10 +114,253 @@
   font-size: var(--cm-text-xs);
 }
 
+/* ── The Decorator: build mode's panel down the right of the world. ── */
+.decorator {
+  position: absolute;
+  z-index: var(--cm-z-local-top);
+  /* Below the top bar (its voice controls stay reachable: you can always
+     mute), which the town panel measures into --town-hud-bottom. */
+  inset-block: calc(var(--town-hud-bottom, var(--cm-space-6)) + var(--cm-space-4))
+    calc(var(--cm-space-6) + var(--cm-space-16));
+  inset-inline-end: var(--cm-space-6);
+  inline-size: var(--cm-panel-width-thread);
+  display: flex;
+  flex-direction: column;
+  gap: var(--cm-space-3);
+  padding: var(--cm-space-4) var(--cm-space-5);
+  overflow-y: auto;
+  color: var(--color-base-content);
+  background: var(--color-base-100);
+  border: var(--cm-space-0-5) solid var(--color-base-300);
+  border-radius: var(--cm-radius-md);
+  box-shadow: var(--cm-raised);
+}
+
+/* Phones: a sheet along the bottom, half the height at most. */
+@media (max-width: 767px) {
+  .decorator {
+    /* Above the chat bar (you can still talk while you build). */
+    inset-block: auto calc(var(--cm-space-6) + var(--cm-space-16));
+    inset-inline: var(--cm-space-0);
+    inline-size: auto;
+    max-block-size: 50%;
+  }
+}
+
+.decorator .header {
+  align-items: center;
+}
+
+.search {
+  inline-size: 100%;
+  padding: var(--cm-space-2) var(--cm-space-4);
+  font-size: var(--cm-text-sm);
+  color: var(--color-base-content);
+  background: var(--color-base-100);
+  border: var(--cm-space-0-5) solid var(--color-base-300);
+  border-radius: var(--cm-radius-sm);
+  box-shadow: var(--cm-sunken);
+}
+
+.search:focus-visible {
+  outline: var(--cm-focus-thin) solid var(--cm-focus);
+  outline-offset: var(--cm-focus-offset);
+}
+
+/* The shelves: one button a category, its first piece as its picture. */
+.shelves {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--cm-space-2);
+}
+
+.shelf {
+  display: grid;
+  place-items: center;
+  inline-size: calc(var(--cm-space-16) + var(--cm-space-4));
+  block-size: calc(var(--cm-space-16) + var(--cm-space-4));
+  padding: var(--cm-space-1);
+  color: var(--color-base-content);
+  background: var(--cm-surface-button);
+  border: var(--cm-space-0-5) solid var(--color-base-300);
+  border-radius: var(--cm-radius-sm);
+  cursor: pointer;
+}
+
+.shelf:hover {
+  background: var(--color-base-200);
+}
+
+.shelfPic {
+  inline-size: var(--cm-space-16);
+  block-size: var(--cm-space-16);
+  image-rendering: pixelated;
+}
+
+.shelfName {
+  font-size: var(--cm-text-2xs);
+  overflow-wrap: anywhere;
+}
+
+.shelfTitle {
+  margin: var(--cm-space-0);
+  font-size: var(--cm-text-xs);
+  font-weight: 700;
+}
+
+/* The pieces on a shelf: as they look, with their names. */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--cm-thumb-sm), 1fr));
+  gap: var(--cm-space-2);
+}
+
+.tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--cm-space-1);
+  min-inline-size: 0;
+  padding: var(--cm-space-2) var(--cm-space-1);
+  font-size: var(--cm-text-2xs);
+  color: var(--color-base-content);
+  background: var(--cm-surface-button);
+  border: var(--cm-space-0-5) solid var(--color-base-300);
+  border-radius: var(--cm-radius-sm);
+  cursor: pointer;
+}
+
+.tile:hover {
+  background: var(--color-base-200);
+}
+
+.tilePic {
+  inline-size: var(--cm-thumb-sm);
+  block-size: var(--cm-thumb-sm);
+  max-inline-size: 100%;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.tileName {
+  text-align: center;
+  overflow-wrap: anywhere;
+  line-height: var(--cm-leading-tight);
+}
+
+/* Selected: after .shelf and .tile, or their own background and border win. */
+.shelf.selected,
+.tile.selected {
+  background: var(--color-base-100);
+  border: var(--cm-space-1) solid var(--color-base-content);
+}
+
+.shelf:focus-visible,
+.tile:focus-visible {
+  outline: var(--cm-focus-thin) solid var(--cm-focus);
+  outline-offset: var(--cm-focus-offset);
+}
+
+/* ── The selected piece's toolbar, floating just above it. ── */
+.toolbar {
+  position: absolute;
+  z-index: var(--cm-z-local-top);
+  /* Physical on purpose: the world reports where the piece is in canvas px
+     from the top left, whatever the text direction. Moved by translate (no
+     layout per frame); hidden until it's been placed. */
+  left: var(--cm-space-0);
+  top: var(--cm-space-0);
+  translate: calc(var(--sel-x, var(--cm-space-0)) - 50%)
+    calc(var(--sel-y, var(--cm-space-0)) - 100% - var(--cm-space-4));
+  visibility: hidden;
+  display: flex;
+  align-items: center;
+  gap: var(--cm-space-1);
+  padding: var(--cm-space-1) var(--cm-space-2);
+  color: var(--color-base-content);
+  background: var(--color-base-100);
+  border: var(--cm-space-0-5) solid var(--color-base-300);
+  border-radius: var(--cm-radius-md);
+  box-shadow: var(--cm-raised);
+}
+
+.toolbarPiece {
+  display: flex;
+  align-items: center;
+  gap: var(--cm-space-2);
+  padding-inline-end: var(--cm-space-3);
+  border-inline-end: var(--cm-space-0-5) solid var(--color-base-300);
+  font-size: var(--cm-text-xs);
+  white-space: nowrap;
+}
+
+.toolbar[data-placed] {
+  visibility: visible;
+}
+
+/* Under the piece (no room above it). */
+.toolbar[data-below] {
+  translate: calc(var(--sel-x, var(--cm-space-0)) - 50%)
+    calc(var(--sel-y, var(--cm-space-0)) + var(--cm-space-4));
+}
+
+.toolbarName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-inline-size: var(--cm-tooltip-max-w);
+}
+
+.toolbarPic {
+  inline-size: var(--cm-avatar-md);
+  block-size: var(--cm-avatar-md);
+  image-rendering: pixelated;
+}
+
+.toolbarButton {
+  display: grid;
+  place-items: center;
+  inline-size: calc(var(--cm-space-16) - var(--cm-space-2));
+  block-size: calc(var(--cm-space-16) - var(--cm-space-2));
+  padding: var(--cm-space-0);
+  color: var(--color-base-content);
+  background: transparent;
+  border: none;
+  border-radius: var(--cm-radius-sm);
+  cursor: pointer;
+}
+
+.toolbarButton:hover {
+  background: var(--color-base-200);
+}
+
+.toolbarButton:focus-visible {
+  outline: var(--cm-focus-thin) solid var(--cm-focus);
+  outline-offset: var(--cm-focus-offset);
+}
+
+.icon {
+  inline-size: var(--cm-icon-md);
+  block-size: var(--cm-icon-md);
+  fill: currentColor;
+}
+
 /* 44px touch targets on phones and tablets. */
 @media (pointer: coarse) {
+  .shelf,
+  .toolbarButton {
+    min-inline-size: calc(var(--cm-space-16) + var(--cm-space-6));
+  }
+
+  .search {
+    min-block-size: calc(var(--cm-space-16) + var(--cm-space-6));
+    /* Smaller, and iOS zooms the whole town in when you tap it. */
+    font-size: var(--cm-text-input-touch);
+  }
+
   .item,
-  .button {
+  .button,
+  .shelf,
+  .toolbarButton {
     min-block-size: calc(var(--cm-space-16) + var(--cm-space-6));
   }
 }
@@ -156,7 +399,7 @@
   padding: var(--cm-space-2) var(--cm-space-3);
   color: var(--color-base-content);
   background: var(--cm-surface-button);
-  border: var(--cm-space-0.5) solid var(--color-base-300);
+  border: var(--cm-space-0-5) solid var(--color-base-300);
   border-radius: var(--cm-radius-sm);
 }
 

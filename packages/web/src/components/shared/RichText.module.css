@@ -44,7 +44,7 @@
 }
 
 .codeInline {
-  padding: var(--cm-space-0.5) var(--cm-space-2);
+  padding: var(--cm-space-0-5) var(--cm-space-2);
 }
 
 .codeBlock {

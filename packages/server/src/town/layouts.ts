@@ -1,7 +1,14 @@
 import {
   TOWN_DEFAULT_LAYOUT,
+  TOWN_DEFAULT_STYLE,
   TOWN_LAYOUT_COLLECTION,
+  isTownItemId,
+  townHouseStyle,
   validateTownLayout,
+  upgradeTownLayout,
+  townLayoutVersion,
+  TOWN_LAYOUT_VERSION,
+  type TownHouseStyle,
   type TownPlacement,
   type TownSpace,
 } from '@protoimsg/shared';
@@ -9,6 +16,7 @@ import type { Sql } from '../db/client.js';
 import { resolvePdsEndpoint } from '../auth/verify.js';
 import { createLogger } from '../logger.js';
 import { deleteTownLayout, getTownLayout, upsertTownLayout } from './queries.js';
+import { emptyTownCollections, type TownCollections } from './collections.js';
 
 const log = createLogger('town-layouts');
 
@@ -21,12 +29,16 @@ const log = createLogger('town-layouts');
 export interface TownLayouts {
   /** What to show for `owner`'s space: their layout if known, else the default. */
   get(owner: string, space: TownSpace): TownPlacement[];
+  /** How `owner`'s space looks (their chosen style, else the default). */
+  styleOf(owner: string, space: TownSpace): TownHouseStyle;
   /** Make sure `owner`'s layout is cached before their space is shown. */
   load(owner: string, space: TownSpace): Promise<void>;
   /** A record arrived (firehose): validate, index, cache. `null` = deleted. */
   apply(owner: string, space: TownSpace, record: unknown, cid: string | null): Promise<void>;
   /** The owner just saved: read their record from their own PDS now. */
   refresh(owner: string, space: TownSpace): Promise<void>;
+  /** The owner just saved their collection: read it from their PDS now. */
+  refreshCollection(owner: string): Promise<void>;
   /** Called after a cached layout changes, so open scenes can redraw. */
   onChange?: (owner: string, space: TownSpace) => void;
 }
@@ -35,9 +47,11 @@ export interface TownLayouts {
 export function defaultTownLayouts(): TownLayouts {
   return {
     get: (_owner, space) => TOWN_DEFAULT_LAYOUT[space],
+    styleOf: () => TOWN_DEFAULT_STYLE,
     load: () => Promise.resolve(),
     apply: () => Promise.resolve(),
     refresh: () => Promise.resolve(),
+    refreshCollection: () => Promise.resolve(),
   };
 }
 
@@ -49,16 +63,51 @@ const MAX_RECORD_BYTES = 64 * 1024;
 // the owner's clock only this far.
 const MAX_CLOCK_SKEW_MS = 5 * 60_000;
 
-/** The placements `owner`'s record may show in `space` (wrong space, malformed → none). */
+/**
+ * Stored and cached layouts keep every collected item that fits: whether
+ * its owner still has it is asked when the layout is shown (their
+ * collection may load later, or change). Taking pieces out never walls
+ * anything off, so what's kept stays valid.
+ */
+const ANY_OWNED = { has: () => true };
+
+/**
+ * The placements `owner`'s record may hold in `space` (wrong space,
+ * malformed → none), collected items included: see `ANY_OWNED`.
+ */
 export function placementsFromRecord(
   owner: string,
   space: TownSpace,
   record: unknown,
 ): TownPlacement[] {
   if (!record || typeof record !== 'object') return [];
-  const r = record as { space?: unknown; placements?: unknown };
+  const r = record as {
+    space?: unknown;
+    placements?: unknown;
+    version?: unknown;
+    updatedAt?: unknown;
+  };
   if (r.space !== space) return [];
-  return validateTownLayout(space, r.placements, owner);
+  // A home saved before open plan gets the new rooms' starter furniture (once:
+  // it's stored brought up to date, and the owner's next save is current).
+  const placements = upgradeTownLayout(
+    space,
+    r.placements,
+    townLayoutVersion(r.version),
+    r.updatedAt,
+  );
+  return validateTownLayout(space, placements, owner, ANY_OWNED);
+}
+
+/** The style `owner`'s record chose for this space (unknown or none → the default). */
+export function styleFromRecord(record: unknown): TownHouseStyle {
+  return townHouseStyle((record as { style?: unknown } | null)?.style);
+}
+
+/** A space as cached: its validated placements and its style. */
+interface CachedLayout {
+  placements: TownPlacement[];
+  style: TownHouseStyle;
 }
 
 /** When the owner says they saved it (clamped), for ordering writes. */
@@ -74,8 +123,8 @@ export type LayoutFetcher = (
 ) => Promise<{ record: unknown; cid: string | null } | null>;
 
 export class IndexedTownLayouts implements TownLayouts {
-  /** `${did}|${space}` → validated placements (null = never designed). */
-  private cache = new Map<string, TownPlacement[] | null>();
+  /** `${did}|${space}` → validated placements and style (null = never designed). */
+  private cache = new Map<string, CachedLayout | null>();
   /** Keys being loaded in the background (someone was shown the default). */
   private loading = new Set<string>();
   /** Refreshes per key: one in flight, plus at most one more after it. */
@@ -85,7 +134,15 @@ export class IndexedTownLayouts implements TownLayouts {
   constructor(
     private sql: Sql,
     private fetchRecord: LayoutFetcher = fetchLayoutRecord,
-  ) {}
+    private collections: TownCollections = emptyTownCollections(),
+  ) {
+    // What someone has collected changed (or just loaded): their spaces redraw.
+    collections.onChange = (owner) => {
+      for (const space of ['home', 'yard'] as const) {
+        if (this.cache.get(cacheKey(owner, space))) this.onChange?.(owner, space);
+      }
+    };
+  }
 
   /**
    * What to show now. A space nobody has loaded (someone was moved into it
@@ -101,7 +158,19 @@ export class IndexedTownLayouts implements TownLayouts {
         if (this.cache.get(k)) this.onChange?.(owner, space);
       });
     }
-    return this.cache.get(k) ?? TOWN_DEFAULT_LAYOUT[space];
+    const placements = this.cache.get(k)?.placements;
+    return placements ? this.owned(owner, placements) : TOWN_DEFAULT_LAYOUT[space];
+  }
+
+  /** A layout as it shows: collected items only while their owner has them. */
+  private owned(owner: string, placements: TownPlacement[]): TownPlacement[] {
+    if (!placements.some((p) => isTownItemId(p.builtin))) return placements;
+    const has = this.collections.owned(owner);
+    return placements.filter((p) => !isTownItemId(p.builtin) || !!has?.has(p.builtin ?? ''));
+  }
+
+  styleOf(owner: string, space: TownSpace): TownHouseStyle {
+    return this.cache.get(cacheKey(owner, space))?.style ?? TOWN_DEFAULT_STYLE;
   }
 
   async load(owner: string, space: TownSpace): Promise<void> {
@@ -112,7 +181,21 @@ export class IndexedTownLayouts implements TownLayouts {
       // A save landed while we read: it's newer than what we read.
       if (this.cache.has(k)) return;
       // Re-validate on the way out too: the rules may have changed since.
-      this.remember(k, stored ? validateTownLayout(space, stored, owner) : null);
+      // Stored before open-plan homes: bring it up to date the same way.
+      this.remember(
+        k,
+        stored
+          ? {
+              placements: validateTownLayout(
+                space,
+                upgradeTownLayout(space, stored.placements, stored.version, stored.updatedAt),
+                owner,
+                ANY_OWNED,
+              ),
+              style: stored.style,
+            }
+          : null,
+      );
     } catch (err) {
       log.error({ err, owner, space }, 'Could not load a town layout; showing the default');
     }
@@ -128,12 +211,25 @@ export class IndexedTownLayouts implements TownLayouts {
       return;
     }
     const placements = placementsFromRecord(owner, space, record);
+    const style = styleFromRecord(record);
     const updatedAt = recordTime(record);
     // Older than what's stored (a late firehose event): keep the newer one.
-    if (!(await upsertTownLayout(this.sql, { did: owner, space, placements, cid, updatedAt }))) {
+    // What's stored is up to date (any upgrade's starter furniture included).
+    const version = TOWN_LAYOUT_VERSION;
+    if (
+      !(await upsertTownLayout(this.sql, {
+        did: owner,
+        space,
+        placements,
+        style,
+        version,
+        cid,
+        updatedAt,
+      }))
+    ) {
       return;
     }
-    this.update(owner, space, placements);
+    this.update(owner, space, { placements, style });
   }
 
   /**
@@ -165,14 +261,18 @@ export class IndexedTownLayouts implements TownLayouts {
     return entry.done;
   }
 
-  private update(owner: string, space: TownSpace, placements: TownPlacement[] | null): void {
-    this.remember(cacheKey(owner, space), placements);
+  refreshCollection(owner: string): Promise<void> {
+    return this.collections.refresh(owner);
+  }
+
+  private update(owner: string, space: TownSpace, layout: CachedLayout | null): void {
+    this.remember(cacheKey(owner, space), layout);
     this.onChange?.(owner, space);
   }
 
-  private remember(k: string, placements: TownPlacement[] | null): void {
+  private remember(k: string, layout: CachedLayout | null): void {
     this.cache.delete(k);
-    this.cache.set(k, placements);
+    this.cache.set(k, layout);
     if (this.cache.size > MAX_CACHED) {
       const oldest = this.cache.keys().next().value;
       if (oldest !== undefined) this.cache.delete(oldest);
@@ -205,27 +305,38 @@ async function readJsonCapped(res: Response, max: number): Promise<unknown> {
   return JSON.parse(Buffer.concat(chunks).toString('utf8')) as unknown;
 }
 
+/** Read `owner`'s layout record for a space straight from their PDS. */
+function fetchLayoutRecord(
+  owner: string,
+  space: TownSpace,
+): Promise<{ record: unknown; cid: string | null } | null> {
+  return fetchRepoRecord(owner, TOWN_LAYOUT_COLLECTION, space);
+}
+
 /**
- * Read `owner`'s layout record straight from their PDS (public). `null` =
+ * Read one of `owner`'s records straight from their PDS (public). `null` =
  * there is none; throws on anything else (the caller keeps what it has).
  * No redirects: the PDS host was checked, wherever it points next was not.
  */
-async function fetchLayoutRecord(
+export async function fetchRepoRecord(
   owner: string,
-  space: TownSpace,
+  collection: string,
+  rkey: string,
+  /** The most of the response to read (a hostile PDS could stream forever). */
+  maxBytes = MAX_RECORD_BYTES,
 ): Promise<{ record: unknown; cid: string | null } | null> {
   const pds = await resolvePdsEndpoint(owner);
   if (!pds) throw new Error('No PDS for DID');
   const url = new URL('/xrpc/com.atproto.repo.getRecord', pds);
   url.searchParams.set('repo', owner);
-  url.searchParams.set('collection', TOWN_LAYOUT_COLLECTION);
-  url.searchParams.set('rkey', space);
+  url.searchParams.set('collection', collection);
+  url.searchParams.set('rkey', rkey);
   const res = await fetch(url, {
     redirect: 'error',
     signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
   });
   if (res.status === 404) return null;
-  const body = (await readJsonCapped(res, MAX_RECORD_BYTES)) as {
+  const body = (await readJsonCapped(res, maxBytes)) as {
     value?: unknown;
     cid?: string;
     error?: string;

@@ -1,7 +1,9 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useQuery } from '@tanstack/react-query';
 import {
   TOWN_DEFAULT_LAYOUT,
+  TOWN_DEFAULT_STYLE,
   TOWN_JOIN_ASK_MS,
   TOWN_LAYOUT_COLLECTION,
   TOWN_KNOCK_MS,
@@ -13,10 +15,18 @@ import {
   townDoorwayTarget,
   townSceneId,
   townScenePublic,
+  townHouseStyle,
+  townShopIn,
+  isTownItemId,
   validateTownLayout,
+  upgradeTownLayout,
+  townLayoutVersion,
   townDisplaySlots,
+  mergeCabinetView,
 } from '@protoimsg/shared';
 import type {
+  ArcadeCabinetId,
+  ArcadeCabinetView,
   PresenceVisibility,
   ServerMessage,
   TownGate,
@@ -28,25 +38,42 @@ import type {
   TownBuildingId,
   TownSceneKind,
   TownSpace,
+  TownShopId,
+  TownHouseStyle,
 } from '@protoimsg/shared';
 import { useAuth } from '../../hooks/useAuth';
+import { useActorCollections } from '../../hooks/useActorRecords';
+import { isStreamer } from '../../town/streamPlace';
+import { fetchTheaterShows } from '../../lib/api';
 import {
   effectiveVisibility,
   getCurrentStatus,
   setTownVisibilityCap,
 } from '../../lib/presence-state';
 import { useWebSocket } from '../../contexts/WebSocketContext';
-import { WorldEngine, type SignId, type TownBuildView } from '../../town/WorldEngine';
+import { ARCADE_PLAYABLE } from '../../town/arcade';
+import {
+  WorldEngine,
+  type SignId,
+  type TownBuildSelection,
+  type TownBuildView,
+} from '../../town/WorldEngine';
 import { sceneSpace } from '../../town/map';
-import { BuildConsent, BuildTray } from './TownBuild';
+import { BuildConsent, BuildTray, SelectionToolbar } from './TownBuild';
+import { TownRouteMap, type TownRouteStop } from './TownRouteMap';
 import { WardrobePicker } from './TownWardrobe';
 import { loadWardrobeItems } from '../../town/wardrobeItems';
 import { canSaveLayouts, useLayoutSaver } from './useLayoutSaver';
+import { pieceName } from './pieceName';
+import { canSaveCollection, useTownCollection } from './useTownCollection';
+import { townCatalog } from '../../town/catalog';
 import { useProfiles } from '../../contexts/ProfileContext';
 import { TownHere } from './TownHere';
 import { TownPublicNotice } from './TownPublicNotice';
 import { TownGuide, TownGuidePrompt } from './TownGuide';
 import { PoolGame } from '../games/PoolGame';
+import { SkeeBallGame } from '../games/SkeeBallGame';
+import { BasketballGame } from '../games/BasketballGame';
 import { TownSignpost } from './TownSignpost';
 import { GuestList, KnockPrompt, RequestCards, type PendingRequest } from './TownKnock';
 import { playDoorOpen, playImNotify } from '../../lib/sounds';
@@ -59,18 +86,50 @@ import {
 import { TownVideoWindow } from './TownVideoWindow';
 import { TownBetaNotice } from './TownBetaNotice';
 import { TownJoystick } from './TownJoystick';
+import { TownScreen } from './TownScreen';
+import { TownTheater, type FreeScreenState } from './TownTheater';
 import styles from './ProtoTownPanel.module.css';
 
+/** The cabinets' games load when you step up to one, not with the town. */
+const TownCabinet = lazy(() => import('./TownCabinet').then((m) => ({ default: m.TownCabinet })));
+const TownShop = lazy(() => import('./TownShop').then((m) => ({ default: m.TownShop })));
+const TownCabinetWatch = lazy(() =>
+  import('./TownCabinetWatch').then((m) => ({ default: m.TownCabinetWatch })),
+);
+
+/** Read through a ref: who else is playing at a cabinet (undefined: free, or you, or not a cabinet). */
+function cabinetPlayerIn(
+  players: Partial<Record<ArcadeCabinetId, string | null>>,
+  station: TownArcadeStationId,
+): string | null | undefined {
+  return station === 'hopper' || station === 'hurdles' ? players[station] : undefined;
+}
+
 /** Arcade stations with something to play so far (the rest are coming soon). */
-const PLAYABLE: ReadonlySet<TownArcadeStationId> = new Set(['pool']);
+const PLAYABLE = ARCADE_PLAYABLE;
+
+/** How often to look again at what's on in the theater. */
+const THEATER_POLL_MS = 60_000;
+
+/** Which screening room a scene is (1–9), if it's one of the theater's. */
+function screenRoom(kind: TownSceneKind): number | null {
+  const m = /^screen([1-9])$/.exec(kind);
+  return m ? Number(m[1]) : null;
+}
+
+/** Which screening room a door sign leads to (1–9), if it's one of the theater's. */
+function screenNumber(id: SignId): number | null {
+  const m = /^door:screen([1-9])$/.exec(id);
+  return m ? Number(m[1]) : null;
+}
 
 // Visibility-IS-location: the scene you're in decides who sees you online.
-const SCENE_VISIBILITY: Record<TownSceneKind, PresenceVisibility> = {
-  home: 'inner-circle',
-  neighborhood: 'community',
-  square: 'everyone',
-  arcade: 'everyone',
-};
+// Your own home doesn't narrow it — the town opens there, so it would hide
+// everyone who's just signed in — your yard shows you to your community, and
+// every public scene (the square and the buildings on it) is open to everyone.
+function sceneCap(kind: TownSceneKind): PresenceVisibility {
+  return kind === 'neighborhood' ? 'community' : 'everyone';
+}
 
 /**
  * Where you stand caps who sees you online; your own narrower setting still
@@ -79,7 +138,7 @@ const SCENE_VISIBILITY: Record<TownSceneKind, PresenceVisibility> = {
  */
 function sceneVisibility(kind: TownSceneKind, fof: boolean): PresenceVisibility {
   // Friends-of-friends narrows the public scenes; buddy-list presence follows suit.
-  setTownVisibilityCap(townScenePublic(kind) && fof ? 'community' : SCENE_VISIBILITY[kind]);
+  setTownVisibilityCap(townScenePublic(kind) && fof ? 'community' : sceneCap(kind));
   return effectiveVisibility();
 }
 
@@ -334,9 +393,30 @@ export function ProtoTownPanel() {
   const [guideOpen, setGuideOpen] = useState(false);
   /** The arcade station you're standing beside, and the game you've opened. */
   const [stationNear, setStationNear] = useState<TownArcadeStationId | null>(null);
+  /** The district shop whose door you're at, and the one you're browsing. */
+  const [shopNear, setShopNear] = useState<TownShopId | null>(null);
+  const [shopOpen, setShopOpen] = useState<TownShopId | null>(null);
+  // A streamer's screen in the yard here, and whether you're beside it.
+  const [screenPresent, setScreenPresent] = useState(false);
+  const [screenNear, setScreenNear] = useState(false);
   const [playing, setPlaying] = useState<TownArcadeStationId | null>(null);
+  /** Watching someone play at a cabinet, on its screen made big. */
+  const [watching, setWatching] = useState<ArcadeCabinetId | null>(null);
+  /** Each cabinet as it stands (its whole log so far), and who's watching it. */
+  const cabinetViewsRef = useRef(new Map<ArcadeCabinetId, ArcadeCabinetView>());
+  const cabinetSubsRef = useRef(new Set<(view: ArcadeCabinetView) => void>());
+  /** Who else is playing at each cabinet, for its prompt (changes only when a run starts or ends). */
+  const [cabinetPlayers, setCabinetPlayers] = useState<
+    Partial<Record<ArcadeCabinetId, string | null>>
+  >({});
+  const cabinetPlayersRef = useRef(cabinetPlayers);
+  cabinetPlayersRef.current = cabinetPlayers;
+  const cabinetPlayerAt = (station: TownArcadeStationId) =>
+    cabinetPlayerIn(cabinetPlayersRef.current, station);
   /** The arcade's pool table as the server shows it to you (while you're in the arcade). */
   const [poolTable, setPoolTable] = useState<PoolTableView | null>(null);
+  /** The screening room's free screen (its remote, and what's playing), as the server last said. */
+  const [freeScreen, setFreeScreen] = useState<FreeScreenState | null>(null);
   // He keeps you company in your own yard too, unless you sent him off.
   const [guideInYard, setGuideInYard] = useState(readGuideYardPref);
   const [fof, setFof] = useState(readFofPref);
@@ -373,7 +453,9 @@ export function ProtoTownPanel() {
   fofRef.current = fof;
   // Doorway hand-off: the fade is up and we're waiting to be let in.
   // The colour stays put while it fades back out, so it never flips mid-fade.
-  const [fade, setFade] = useState<{ to: TownSceneKind; on: boolean } | null>(null);
+  /** The hand-off's fade (`ride`: what it says over the fade, riding a train there). */
+  const [fade, setFade] = useState<{ to: TownSceneKind; on: boolean; ride?: string } | null>(null);
+  const [routeOpen, setRouteOpen] = useState(false);
   const transitionTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   /** Scene id the current doorway hand-off is heading to. */
   const pendingSceneRef = useRef<string | null>(null);
@@ -395,6 +477,50 @@ export function ProtoTownPanel() {
   // Designing your own home or yard: the tray's state, and the permission
   // prompt for sessions that can't save designs yet.
   const [buildView, setBuildView] = useState<TownBuildView | null>(null);
+  const [buildSelection, setBuildSelection] = useState<TownBuildSelection | null>(null);
+  // Where the selected piece's toolbar goes: the world says as the piece
+  // moves on screen, straight onto the element (no render per frame).
+  const selectionAt = useRef<{ x: number; y: number; below: boolean } | null>(null);
+  const toolbarEl = useRef<HTMLDivElement | null>(null);
+  const placeToolbar = useCallback(() => {
+    const el = toolbarEl.current;
+    const at = selectionAt.current;
+    if (!el || !at) return;
+    el.style.setProperty('--sel-x', `${String(at.x)}px`);
+    el.style.setProperty('--sel-y', `${String(at.y)}px`);
+    el.dataset.placed = '';
+    if (at.below) el.dataset.below = '';
+    else delete el.dataset.below;
+  }, []);
+  const toolbarRef = useCallback(
+    (el: HTMLDivElement | null) => {
+      toolbarEl.current = el;
+      placeToolbar();
+    },
+    [placeToolbar],
+  );
+  // Where the top bar (scene chip, voice controls) ends, for panels that
+  // must stay below it (the Decorator mustn't cover mute): a CSS variable on
+  // the town's panel, kept up to date as the bar wraps or the banner moves it.
+  const topBarRef = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    const bar = topBarRef.current;
+    const panel = bar?.parentElement;
+    if (!bar || !panel) return;
+    const measure = () => {
+      panel.style.setProperty('--town-hud-bottom', `${String(bar.offsetTop + bar.offsetHeight)}px`);
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(bar);
+    return () => {
+      observer.disconnect();
+    };
+  }, [bannerShown]);
+  const setViewInset = useCallback((right: number, bottom: number) => {
+    engineRef.current?.setViewInset(right, bottom);
+  }, []);
+  const thumbnail = useCallback((id: string) => engineRef.current?.thumbnail(id) ?? null, []);
   const [consentOpen, setConsentOpen] = useState(false);
   // The items on this space's wardrobes, read from its owner's PDS (like the
   // items tab on their profile). A newer layout cancels an older read.
@@ -512,12 +638,29 @@ export function ProtoTownPanel() {
       }
       if (id === 'door:neighborhood') return tt('town.doors.neighborhood.label');
       if (id === 'door:square') return tt('town.doors.square.label');
+      // Out of an Old Town shop: back onto its street.
+      if (id === 'door:oldTown') return tt('town.doors.oldTown.label');
+      // Out of the arcade's restrooms: back into the arcade.
+      if (id === 'door:arcade') return tt('town.buildings.names.arcade');
+      // Inside the theater: the lobby's doors to its screening rooms, and the way back.
+      if (id === 'door:theater') return tt('town.doors.lobby.label');
+      // From the lobby it's the way on to more screens; from a room off the hallway, the way back.
+      if (id === 'door:theaterHall') {
+        return here?.kind === 'theater'
+          ? tt('town.doors.theaterHall.label')
+          : tt('town.doors.hallway.label');
+      }
+      const screen = screenNumber(id);
+      if (screen) return tt('town.doors.screen.label', { n: screen });
       if (id === 'signpost') return tt('town.signpost.label');
       if (id.startsWith('marquee:')) {
         return tt(`town.buildings.names.${id.slice('marquee:'.length) as TownBuildingId}`);
       }
       if (id.startsWith('station:')) {
         return tt(`town.arcade.stations.${id.slice('station:'.length) as TownArcadeStationId}`);
+      }
+      if (id.startsWith('shop:')) {
+        return tt(`town.collect.shops.${id.slice('shop:'.length) as TownShopId}`);
       }
       // Over the roof: how it's coming along (its name is on the marquee).
       return tt('town.buildings.underConstruction');
@@ -529,6 +672,8 @@ export function ProtoTownPanel() {
     (d: string | null) => (d ? nameOf(d) : t('town.pool.live.someone')),
     [nameOf, t],
   );
+  const cabinetNameOfRef = useRef(poolNameOf);
+  cabinetNameOfRef.current = poolNameOf;
 
   const signTextRef = useRef(signText);
   signTextRef.current = signText;
@@ -551,16 +696,17 @@ export function ProtoTownPanel() {
    * The swap happens when town_state for that scene arrives.
    */
   const startTransition = useCallback(
-    (target: TownScene) => {
+    (target: TownScene, ride?: string): boolean => {
       const from = sceneRef.current;
-      if (!from || transitioningRef.current) return;
+      if (!from || transitioningRef.current) return false;
       const spawn = townArrival(target.kind, from.kind);
       transitioningRef.current = true;
       pendingSceneRef.current = townSceneId(target);
-      setFade({ to: target.kind, on: true });
+      setFade({ to: target.kind, on: true, ...(ride ? { ride } : {}) });
       setSceneNote(null);
       setSceneError(null);
       setSignpostOpen(false);
+      setRouteOpen(false);
       setGuideNear(false);
       setGuideOpen(false);
       playDoorOpen();
@@ -586,6 +732,7 @@ export function ProtoTownPanel() {
         },
         prefersReducedMotion() ? 0 : FADE_MS,
       );
+      return true;
     },
     [endTransition],
   );
@@ -631,6 +778,46 @@ export function ProtoTownPanel() {
   // Bumped when an engine finishes initialising — gates the WS-join effect so
   // it runs once the engine is ready, and re-runs when the engine is recreated.
   const [engineEpoch, setEngineEpoch] = useState(0);
+  // Stream on stream.place? Then the builder offers you a screen for your yard.
+  const ownCollections = useActorCollections(did ?? undefined);
+  const streamer = isStreamer(ownCollections.data?.collections);
+  useEffect(() => {
+    if (engineEpoch > 0) engineRef.current?.setStreamer(streamer);
+  }, [streamer, engineEpoch]);
+  // What you've collected in the shops: the builder offers it, the rules allow it.
+  const collection = useTownCollection(agent, did, send);
+  const collectionRef = useRef(collection);
+  collectionRef.current = collection;
+  const canCollect = canSaveCollection(grantedScopes);
+  useEffect(() => {
+    if (engineEpoch > 0) engineRef.current?.setCollection(collection.ids);
+  }, [collection.ids, engineEpoch]);
+
+  // What's on in the square's theater (the server picks, for everyone), while
+  // you're in it: the lobby shows each room's still, each room plays its show.
+  const inTheater =
+    !!scene &&
+    (scene.kind === 'theater' || scene.kind === 'theaterHall' || screenRoom(scene.kind) !== null);
+  const theater = useQuery({
+    queryKey: ['town', 'theater'],
+    queryFn: ({ signal }) => fetchTheaterShows(signal),
+    enabled: inTheater,
+    staleTime: THEATER_POLL_MS / 2,
+    refetchInterval: THEATER_POLL_MS,
+  });
+  const theaterShows = inTheater ? theater.data : undefined;
+  useEffect(() => {
+    if (engineEpoch > 0) engineRef.current?.setTheaterShows(theaterShows ?? []);
+  }, [theaterShows, engineEpoch]);
+  // How a free screen invites you in, beside its door and on its sign.
+  useEffect(() => {
+    if (engineEpoch === 0) return;
+    engineRef.current?.setFreeScreenText({
+      title: t('town.theater.freeTitle'),
+      hint: t('town.theater.freeHint'),
+      door: t('town.theater.freeDoor'),
+    });
+  }, [t, engineEpoch]);
 
   // Engine lifecycle — tied to the authenticated DID. town_leave is sent here
   // (real unmount / DID change), never on a transient reconnect.
@@ -645,7 +832,7 @@ export function ProtoTownPanel() {
     setScene(home);
     // Capped from the first moment — before the socket or engine is ready, so
     // a buddy-list resend can't widen it in between.
-    setTownVisibilityCap(SCENE_VISIBILITY.home);
+    setTownVisibilityCap(sceneCap('home'));
 
     const voice = new ProximityVoice(audioHost, did, readMicPref());
     voiceRef.current = voice;
@@ -761,6 +948,10 @@ export function ProtoTownPanel() {
       }
       startTransition(target);
     };
+    engine.onPlatformEdge = (on) => {
+      setRouteOpen(on);
+      if (on) announce(tRef.current('town.station.title'));
+    };
     engine.onSignpost = (on) => {
       setSignpostOpen(on);
       if (on) announce(tRef.current('town.signpost.title'));
@@ -782,11 +973,39 @@ export function ProtoTownPanel() {
       if (station && PLAYABLE.has(station)) {
         const tr = tRef.current;
         const name = tr(`town.arcade.stations.${station}`);
-        announce(`${tr('town.arcade.play', { name })}. ${tr('town.arcade.playHint')}`);
+        const player = cabinetPlayerAt(station);
+        const prompt =
+          player === undefined
+            ? tr('town.arcade.play', { name })
+            : tr('town.arcade.watch.prompt', {
+                name: cabinetNameOfRef.current(player),
+                game: name,
+              });
+        announce(`${prompt}. ${tr('town.arcade.playHint')}`);
       }
     };
+    engine.onScreenPresent = setScreenPresent;
+    engine.onScreenNear = setScreenNear;
+    engine.onShopNear = (shop) => {
+      setShopNear(shop);
+      if (shop) {
+        const tr = tRef.current;
+        announce(
+          `${tr('town.collect.prompt', { shop: tr(`town.collect.shops.${shop}`) })}. ${tr('town.arcade.playHint')}`,
+        );
+      }
+    };
+    engine.onShopUse = (shop) => {
+      setShopOpen(shop);
+    };
     engine.onStationUse = (station) => {
-      if (PLAYABLE.has(station)) setPlaying(station);
+      if (!PLAYABLE.has(station)) return;
+      if (
+        cabinetPlayerAt(station) !== undefined &&
+        (station === 'hopper' || station === 'hurdles')
+      ) {
+        setWatching(station);
+      } else setPlaying(station);
     };
     let building = false;
     let heldItem: string | null = null;
@@ -796,7 +1015,7 @@ export function ProtoTownPanel() {
         announce(tRef.current(view ? 'town.build.announceOn' : 'town.build.announceOff'));
       } else if (view && view.item !== heldItem) {
         // Switched pieces: say which one is in hand now.
-        announce(tRef.current(`town.build.items.${view.item}`));
+        announce(pieceName(tRef.current, view.item));
       }
       heldItem = view?.item ?? null;
       setBuildView(view);
@@ -808,6 +1027,20 @@ export function ProtoTownPanel() {
         requestAnimationFrame(() => designButtonRef.current?.focus());
       }
     };
+    engine.onBuildSelect = (sel) => {
+      selectionAt.current = null;
+      setBuildSelection(sel);
+      if (sel)
+        announce(
+          tRef.current('town.build.selected', {
+            name: pieceName(tRef.current, sel.builtin),
+          }),
+        );
+    };
+    engine.onBuildSelectMove = (x, y, below) => {
+      selectionAt.current = { x, y, below };
+      placeToolbar();
+    };
     engine.onBuildRequest = () => {
       void startBuildingRef.current();
     };
@@ -818,7 +1051,7 @@ export function ProtoTownPanel() {
       setWardrobeEdit(piece);
     };
     engine.onLayoutEdit = (space, placements) => {
-      saverRef.current.queue(space, placements);
+      saverRef.current.queue(space, placements, engine.getHouseStyle());
       // Your own edits: your wardrobe's picks show as you make them.
       const here = sceneRef.current;
       if (here) dressRef.current(here, placements);
@@ -966,7 +1199,12 @@ export function ProtoTownPanel() {
             const left = cur && 'owner' in cur ? cur.owner : null;
             e.setWindowLit(msg.data.windowLit ?? false);
             arriveIn(next); // first, so the new scene's signs read right
-            e.enterScene(next.kind, msg.data.self, layoutFor(next.kind, msg.data.layout));
+            e.enterScene(
+              next.kind,
+              msg.data.self,
+              layoutFor(next.kind, msg.data.layout),
+              msg.data.style,
+            );
             dressRef.current(next, layoutFor(next.kind, msg.data.layout));
             endTransition();
             if (msg.data.reason === 'visitOver') setSceneError('visitOver');
@@ -978,7 +1216,12 @@ export function ProtoTownPanel() {
             // Let in: swap scenes behind the fade, then lift it.
             e.setWindowLit(msg.data.windowLit ?? false);
             arriveIn(next);
-            e.enterScene(next.kind, msg.data.self, layoutFor(next.kind, msg.data.layout));
+            e.enterScene(
+              next.kind,
+              msg.data.self,
+              layoutFor(next.kind, msg.data.layout),
+              msg.data.style,
+            );
             dressRef.current(next, layoutFor(next.kind, msg.data.layout));
             endTransition();
             pendingSceneRef.current = null;
@@ -993,7 +1236,7 @@ export function ProtoTownPanel() {
           // leave any doorway hand-off in flight alone.
           e.setWindowLit(msg.data.windowLit ?? false);
           if (next && !('owner' in next && next.owner === did && saverRef.current.busy())) {
-            e.setLayout(layoutFor(next.kind, msg.data.layout));
+            e.setLayout(layoutFor(next.kind, msg.data.layout), msg.data.style);
             dressRef.current(next, layoutFor(next.kind, msg.data.layout));
           }
           e.setPeers(msg.data.peers);
@@ -1010,6 +1253,31 @@ export function ProtoTownPanel() {
           break;
         case 'pool_state':
           setPoolTable(msg.data);
+          break;
+        case 'arcade_cabinet_state':
+          // The cabinet's wall screen replays the run (the town's engine draws it).
+          {
+            // Only what's new comes each time: missed one, so ask for the whole run.
+            const station = msg.data.station;
+            const view = mergeCabinetView(cabinetViewsRef.current.get(station), msg.data);
+            if (!view) {
+              sendRef.current({ type: 'arcade_cabinet', action: 'look', station });
+              break;
+            }
+            cabinetViewsRef.current.set(station, view);
+            for (const fn of cabinetSubsRef.current) fn(view);
+            // Someone else playing: walking up offers to watch (nobody, or you: to play).
+            const player = view.playing && view.player !== did ? view.player : undefined;
+            if (cabinetPlayersRef.current[station] !== player) {
+              setCabinetPlayers((p) => ({ ...p, [station]: player }));
+            }
+          }
+          break;
+        case 'theater_screen':
+          // Only for the room you're in (a late one from the last room is dropped).
+          if (sceneRef.current?.kind === msg.data.screen) {
+            setFreeScreen({ view: msg.data, receivedAt: performance.now() });
+          }
           break;
         case 'town_knock_request': {
           playImNotify();
@@ -1051,7 +1319,7 @@ export function ProtoTownPanel() {
           // Your own space with a save still to land: this echo is older
           // than what you see. The last save's echo brings it in line.
           if ('owner' in here && here.owner === did && saverRef.current.busy()) break;
-          e.setLayout(msg.data.placements);
+          e.setLayout(msg.data.placements, msg.data.style);
           dressRef.current(here, msg.data.placements);
           break;
         }
@@ -1353,7 +1621,19 @@ export function ProtoTownPanel() {
     if (scene?.kind === 'arcade') return;
     setPoolTable(null);
     setPlaying(null);
+    setWatching(null);
   }, [scene]);
+
+  // Out of a shop: its window closes with it.
+  useEffect(() => {
+    if (!townShopIn(scene?.kind ?? 'square')) setShopOpen(null);
+  }, [scene]);
+
+  // Out of a screening room: its remote's no longer yours to see.
+  const sceneKind = scene?.kind;
+  useEffect(() => {
+    setFreeScreen((f) => (f && f.view.screen === sceneKind ? f : null));
+  }, [sceneKind]);
 
   // The chalkboard by the pool table: the waitlist, or who's playing, or "open".
   useEffect(() => {
@@ -1377,14 +1657,15 @@ export function ProtoTownPanel() {
   }, [poolTable, poolNameOf, t, engineEpoch]);
 
   // At a game, the town sits still: its keys (arrows, E) belong to the game.
+  const atGame = playing !== null || watching !== null || shopOpen !== null;
   useEffect(() => {
-    if (!playing) return;
+    if (!atGame) return;
     const engine = engineRef.current;
     engine?.setGamePaused(true);
     return () => {
       engine?.setGamePaused(false);
     };
-  }, [playing, engineEpoch]);
+  }, [atGame, engineEpoch]);
 
   const showPublicNotice =
     !!scene && townScenePublic(scene.kind) && !publicNoticeSeen && !signpostOpen && !guideOpen;
@@ -1537,6 +1818,32 @@ export function ProtoTownPanel() {
     };
   }, [knocks.length, t]);
 
+  /** Ride the train from Downtown Station to a stop. */
+  const rideFromStation = useCallback(
+    (stop: TownRouteStop) => {
+      if (!did) return;
+      const riding = t('town.station.riding', { stop: t(`town.station.${stop}`) });
+      const engine = engineRef.current;
+      if (!engine) return;
+      setRouteOpen(false);
+      announce(riding);
+      const target: TownScene =
+        stop === 'downtown'
+          ? { kind: 'station' }
+          : stop === 'oldTown'
+            ? { kind: 'oldTown' }
+            : { kind: 'neighborhood', owner: did };
+      // You step aboard and the train pulls out; then the ride itself. At a
+      // stop with a platform the train pulls in (home, you walk in at your
+      // gate). If the ride can't start after all, you step back off.
+      engine.departByTrain(() => {
+        if (target.kind !== 'neighborhood') engine.expectTrainArrival();
+        if (!startTransition(target, riding)) engine.leaveDoorway();
+      });
+    },
+    [did, t, announce, startTransition],
+  );
+
   const visitFromSignpost = useCallback(
     (owner: string) => {
       engineRef.current?.freeze();
@@ -1572,25 +1879,64 @@ export function ProtoTownPanel() {
     }
     buildLoadingRef.current = true;
     try {
-      let placements = saver.pendingFor(space);
-      if (!placements) {
+      let design = saver.pendingFor(space);
+      if (!design) {
         try {
           const res = await agent.com.atproto.repo.getRecord({
             repo: did,
             collection: TOWN_LAYOUT_COLLECTION,
             rkey: space,
           });
-          const value = res.data.value as { space?: unknown; placements?: unknown };
-          placements =
+          // What you've collected, and the packs your design uses, before the
+          // rules read it: otherwise your items would look unknown, be left
+          // out, and your next save would lose them.
+          // Couldn't read it: don't guess (a save would drop what's placed).
+          const owned = await collectionRef.current.whenLoaded();
+          if (!owned) throw new Error('collection');
+          // The engine knows what you own before your first edit is checked.
+          engineRef.current?.setCollection(owned);
+          const placed = Array.isArray((res.data.value as { placements?: unknown }).placements)
+            ? ((res.data.value as { placements: unknown[] }).placements as { builtin?: unknown }[])
+            : [];
+          const ids = placed.map((p) => (typeof p.builtin === 'string' ? p.builtin : undefined));
+          await townCatalog.ensure(ids);
+          // A pack that didn't load: its items would be left out, and lost.
+          if (ids.some((id) => isTownItemId(id) && !townCatalog.ready(id))) {
+            throw new Error('packs');
+          }
+          const value = res.data.value as {
+            space?: unknown;
+            placements?: unknown;
+            style?: unknown;
+            version?: unknown;
+            updatedAt?: unknown;
+          };
+          // A home saved before open plan gets the new rooms' starter
+          // furniture (once: your next save is current).
+          design =
             value.space === space
-              ? validateTownLayout(space, value.placements, did)
-              : TOWN_DEFAULT_LAYOUT[space];
+              ? {
+                  placements: validateTownLayout(
+                    space,
+                    upgradeTownLayout(
+                      space,
+                      value.placements,
+                      townLayoutVersion(value.version),
+                      value.updatedAt,
+                    ),
+                    did,
+                    new Set(owned),
+                  ),
+                  style: townHouseStyle(value.style),
+                }
+              : { placements: TOWN_DEFAULT_LAYOUT[space], style: TOWN_DEFAULT_STYLE };
         } catch (err: unknown) {
           // Never designed: start from the default. Anything else: don't guess.
           if ((err as { error?: unknown }).error !== 'RecordNotFound') throw err;
-          placements = TOWN_DEFAULT_LAYOUT[space];
+          design = { placements: TOWN_DEFAULT_LAYOUT[space], style: TOWN_DEFAULT_STYLE };
         }
       }
+      const { placements } = design;
       // You may have walked out while it loaded.
       if (
         engineRef.current !== engine ||
@@ -1598,7 +1944,7 @@ export function ProtoTownPanel() {
       ) {
         return;
       }
-      engine.beginBuild(placements);
+      engine.beginBuild(placements, design.style);
       const here = sceneRef.current;
       if (here) dressRef.current(here, placements);
     } catch {
@@ -1640,6 +1986,72 @@ export function ProtoTownPanel() {
     else if (!canSave) setConsentOpen((open) => !open);
     else void startBuilding();
   }, [canSave, startBuilding]);
+
+  /**
+   * Your own design of a space as your repo has it (or a save of yours still
+   * on its way), as written: nothing dropped, so writing it back keeps it.
+   */
+  const ownDesign = useCallback(
+    async (
+      space: TownSpace,
+    ): Promise<{ placements: TownPlacement[]; style: TownHouseStyle } | null> => {
+      const pending = saver.pendingFor(space);
+      if (pending) return pending;
+      if (!agent || !did) return null;
+      try {
+        const res = await agent.com.atproto.repo.getRecord({
+          repo: did,
+          collection: TOWN_LAYOUT_COLLECTION,
+          rkey: space,
+        });
+        const value = res.data.value as { space?: unknown; placements?: unknown; style?: unknown };
+        if (value.space !== space || !Array.isArray(value.placements)) return null;
+        return {
+          placements: value.placements as TownPlacement[],
+          style: townHouseStyle(value.style),
+        };
+      } catch (err: unknown) {
+        // Never designed: nothing placed. Anything else: the caller can't know.
+        if ((err as { error?: unknown }).error === 'RecordNotFound') return null;
+        throw err;
+      }
+    },
+    [agent, did, saver],
+  );
+
+  /** Whether you've placed an item in your home or yard. */
+  const isPlaced = useCallback(
+    async (id: string): Promise<boolean> => {
+      try {
+        for (const space of ['home', 'yard'] as const) {
+          if ((await ownDesign(space))?.placements.some((p) => p.builtin === id)) return true;
+        }
+        return false;
+      } catch {
+        // Couldn't tell: ask first, as if it were.
+        return true;
+      }
+    },
+    [ownDesign],
+  );
+
+  /** Take an item out of your collection, and out of your home and yard where it's placed. */
+  const removeCollected = useCallback(
+    async (id: string): Promise<void> => {
+      collectionRef.current.remove(id);
+      for (const space of ['home', 'yard'] as const) {
+        // Couldn't read it: it stays placed, hidden (not yours any more) until re-collected.
+        const design = await ownDesign(space).catch(() => null);
+        if (!design?.placements.some((p) => p.builtin === id)) continue;
+        saverRef.current.queue(
+          space,
+          design.placements.filter((p) => p.builtin !== id),
+          design.style,
+        );
+      }
+    },
+    [ownDesign],
+  );
 
   const allowSaving = useCallback(() => {
     void requestScopes().catch(() => {
@@ -1694,13 +2106,42 @@ export function ProtoTownPanel() {
     if (id === 'door:home' && visitingName) {
       return { label, tip: t('town.doors.houseOf.tooltip', { name: visitingName }) };
     }
-    if (id === 'door:square' && scene?.kind === 'arcade') {
+    if (id === 'door:square' && scene && scene.kind !== 'neighborhood') {
       return { label, tip: t('town.doors.leaveArcade.tooltip') };
     }
+    if (id === 'door:arcade') return { label, tip: t('town.doors.arcade.tooltip') };
+    if (id === 'door:oldTown') return { label, tip: t('town.doors.oldTown.tooltip') };
+    if (id === 'door:theater') return { label, tip: t('town.doors.lobby.tooltip') };
+    if (id === 'door:theaterHall' && scene?.kind !== 'theater') {
+      return { label, tip: t('town.doors.hallway.tooltip') };
+    }
+    const screen = screenNumber(id);
+    if (screen) {
+      const show = theaterShows?.find((s) => s.screen === `screen${String(screen)}`);
+      return {
+        label,
+        tip: show
+          ? t('town.doors.screenShowing.tooltip', {
+              n: screen,
+              title: show.title || t('town.screen.untitled'),
+              handle: show.handle,
+            })
+          : t('town.doors.screen.tooltip', { n: screen }),
+      };
+    }
     if (id.startsWith('door:')) {
-      return { label, tip: t(`town.doors.${id.slice('door:'.length) as TownSceneKind}.tooltip`) };
+      const to = id.slice('door:'.length) as
+        | 'home'
+        | 'neighborhood'
+        | 'square'
+        | 'arcade'
+        | 'theaterHall';
+      return { label, tip: t(`town.doors.${to}.tooltip`) };
     }
     if (id === 'signpost') return { label, tip: t('town.signpost.tooltip') };
+    if (id.startsWith('shop:')) {
+      return { label, tip: t('town.collect.prompt', { shop: label }) };
+    }
     if (id.startsWith('station:')) {
       return {
         label,
@@ -1740,9 +2181,11 @@ export function ProtoTownPanel() {
         {announcement}
       </div>
       <div
-        className={`${styles.fade} ${fade?.to === 'home' || fade?.to === 'arcade' ? styles.fadeIndoors : ''} ${fade?.on ? styles.fadeOn : ''}`}
+        className={`${styles.fade} ${fade?.to && fade.to !== 'neighborhood' && fade.to !== 'square' ? styles.fadeIndoors : ''} ${fade?.ride ? styles.fadeRide : ''} ${fade?.on ? styles.fadeOn : ''}`}
         aria-hidden="true"
-      />
+      >
+        {fade?.ride && <span className={styles.rideNote}>{fade.ride}</span>}
+      </div>
       <TownBetaNotice onBannerChange={setBannerShown} />
       {signTip && (
         <div className={styles.areaTip} role="tooltip" style={{ left: signTip.x, top: signTip.y }}>
@@ -1754,7 +2197,7 @@ export function ProtoTownPanel() {
       <div className={noteText ? styles.zoneNote : styles.srOnly} role="status">
         {noteText}
       </div>
-      <div className={`${styles.topBar} ${bannerShown ? styles.belowBanner : ''}`}>
+      <div ref={topBarRef} className={`${styles.topBar} ${bannerShown ? styles.belowBanner : ''}`}>
         <div className={styles.hudGroup}>
           {scene && <div className={styles.sceneChip}>{chipText}</div>}
           {scene && (
@@ -2033,6 +2476,15 @@ export function ProtoTownPanel() {
           onDismiss={dismissPublicNotice}
         />
       )}
+      {routeOpen && (scene?.kind === 'station' || scene?.kind === 'oldTown') && (
+        <TownRouteMap
+          here={scene.kind === 'station' ? 'downtown' : 'oldTown'}
+          onRide={rideFromStation}
+          onClose={() => {
+            setRouteOpen(false);
+          }}
+        />
+      )}
       {signpostOpen && moreGates.length > 0 && (
         <TownSignpost
           owners={moreGates}
@@ -2069,14 +2521,122 @@ export function ProtoTownPanel() {
           />
         )
       )}
-      {stationNear && PLAYABLE.has(stationNear) && !playing && !guideNear && (
+      {screenPresent && scene?.kind === 'neighborhood' && engineRef.current && (
+        <TownScreen
+          key={scene.owner}
+          engine={engineRef.current}
+          owner={scene.owner}
+          ownerName={nameOf(scene.owner)}
+          mine={scene.owner === did}
+          near={screenNear && !buildView && !guideNear}
+        />
+      )}
+      {scene && screenRoom(scene.kind) !== null && engineRef.current && (
+        <TownTheater
+          engine={engineRef.current}
+          room={screenRoom(scene.kind) ?? 1}
+          show={
+            theater.data
+              ? (theater.data.find((s) => s.screen === scene.kind) ?? null)
+              : theater.isError
+                ? null
+                : undefined
+          }
+          free={freeScreen}
+          onRemote={(m) => {
+            send(m);
+          }}
+          others={(here?.dids ?? []).filter((d) => d !== did)}
+          nameOf={nameOf}
+        />
+      )}
+      {shopNear && !shopOpen && !guideNear && (
         <TownGuidePrompt
-          label={t('town.arcade.play', { name: t(`town.arcade.stations.${stationNear}`) })}
+          label={t('town.collect.prompt', { shop: t(`town.collect.shops.${shopNear}`) })}
           hint={t('town.arcade.playHint')}
           onTalk={() => {
-            setPlaying(stationNear);
+            setShopOpen(shopNear);
           }}
         />
+      )}
+      {shopOpen && (
+        <Suspense fallback={null}>
+          <TownShop
+            shop={shopOpen}
+            owned={collection.ids}
+            saveFailed={collection.status === 'error'}
+            collectionReady={collection.status !== 'loading' && collection.status !== 'unreadable'}
+            collectionUnreadable={collection.status === 'unreadable'}
+            needsConsent={!canCollect}
+            onCollect={(id) => {
+              collection.add(id, `oldTown.${shopOpen}`);
+            }}
+            onRemove={(id) => {
+              void removeCollected(id);
+            }}
+            isPlaced={isPlaced}
+            onConsent={allowSaving}
+            onClose={() => {
+              setShopOpen(null);
+            }}
+          />
+        </Suspense>
+      )}
+      {stationNear && PLAYABLE.has(stationNear) && !atGame && !guideNear && (
+        <TownGuidePrompt
+          label={
+            cabinetPlayerIn(cabinetPlayers, stationNear) === undefined
+              ? t('town.arcade.play', { name: t(`town.arcade.stations.${stationNear}`) })
+              : t('town.arcade.watch.prompt', {
+                  name: poolNameOf(cabinetPlayerIn(cabinetPlayers, stationNear) ?? null),
+                  game: t(`town.arcade.stations.${stationNear}`),
+                })
+          }
+          hint={t('town.arcade.playHint')}
+          onTalk={() => {
+            if (
+              cabinetPlayerIn(cabinetPlayers, stationNear) !== undefined &&
+              (stationNear === 'hopper' || stationNear === 'hurdles')
+            ) {
+              setWatching(stationNear);
+            } else setPlaying(stationNear);
+          }}
+        />
+      )}
+      {watching && (
+        <Suspense fallback={null}>
+          <TownCabinetWatch
+            key={watching}
+            game={watching}
+            current={() => cabinetViewsRef.current.get(watching) ?? null}
+            subscribe={(fn) => {
+              const subs = cabinetSubsRef.current;
+              const only = (view: ArcadeCabinetView) => {
+                if (view.station === watching) fn(view);
+              };
+              subs.add(only);
+              return () => {
+                subs.delete(only);
+              };
+            }}
+            nameOf={poolNameOf}
+            onClose={() => {
+              setWatching(null);
+            }}
+          />
+        </Suspense>
+      )}
+      {(playing === 'hopper' || playing === 'hurdles') && did && (
+        <Suspense fallback={null}>
+          <TownCabinet
+            key={playing}
+            game={playing}
+            send={send}
+            onClose={() => {
+              setPlaying(null);
+            }}
+          />
+        </Suspense>
       )}
       {playing === 'pool' && did && (
         <PoolGame
@@ -2084,6 +2644,22 @@ export function ProtoTownPanel() {
           did={did}
           nameOf={poolNameOf}
           send={send}
+          onClose={() => {
+            setPlaying(null);
+          }}
+        />
+      )}
+      {playing === 'skeeBall' && did && (
+        <SkeeBallGame
+          did={did}
+          onClose={() => {
+            setPlaying(null);
+          }}
+        />
+      )}
+      {playing === 'basketball' && did && (
+        <BasketballGame
+          did={did}
           onClose={() => {
             setPlaying(null);
           }}
@@ -2106,6 +2682,8 @@ export function ProtoTownPanel() {
         <BuildTray
           view={buildView}
           status={saver.status}
+          thumbnail={thumbnail}
+          onInset={setViewInset}
           onSelect={(id) => engineRef.current?.selectBuildItem(id)}
           onPlace={() => engineRef.current?.placeAtCursor()}
           onRotate={() => engineRef.current?.rotateBuildItem()}
@@ -2114,6 +2692,17 @@ export function ProtoTownPanel() {
           onRetry={saver.flush}
           onDone={() => engineRef.current?.endBuild()}
           onChooseItems={chooseWardrobeItems}
+          onStyle={(style) => engineRef.current?.chooseHouseStyle(style)}
+        />
+      )}
+      {buildView && buildSelection && !buildView.carrying && (
+        <SelectionToolbar
+          selection={buildSelection}
+          thumbnail={thumbnail(buildSelection.builtin)}
+          toolbarRef={toolbarRef}
+          onMove={() => engineRef.current?.moveSelected()}
+          onRotate={() => engineRef.current?.rotateSelected()}
+          onRemove={() => engineRef.current?.removeSelected()}
         />
       )}
       {consentOpen && ownSpace && !canSave && (

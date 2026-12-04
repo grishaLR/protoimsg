@@ -1,0 +1,163 @@
+/* Sits where the signpost does: above the chat bar, centred. */
+.map {
+  position: absolute;
+  z-index: var(--cm-z-local-top);
+  inset-inline: var(--cm-space-0);
+  inset-block-end: calc(var(--cm-space-6) + var(--cm-space-16));
+  margin-inline: auto;
+  inline-size: min(calc(100% - var(--cm-space-12)), var(--cm-panel-width-dm));
+  max-block-size: 60%;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--cm-space-3);
+  padding-block-end: var(--cm-space-4);
+  color: var(--color-base-content);
+  background: var(--color-base-100);
+  border: var(--cm-space-0-5) solid var(--color-base-300);
+  border-radius: var(--cm-radius-md);
+  box-shadow: var(--cm-raised);
+}
+
+/* Focused programmatically so Escape and Tab work; no ring for the box itself. */
+.map:focus {
+  outline: none;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--cm-space-3);
+  padding: var(--cm-space-3) var(--cm-space-5);
+  border-block-end: var(--cm-space-0-5) solid var(--color-base-300);
+}
+
+.title {
+  margin: var(--cm-space-0);
+  font-size: var(--cm-text-sm);
+  font-weight: 700;
+}
+
+.close,
+.ride {
+  color: var(--color-base-content);
+  background: var(--cm-surface-button);
+  border: var(--cm-space-0-5) solid var(--color-base-300);
+  border-radius: var(--cm-radius-sm);
+  box-shadow: var(--cm-raised);
+  cursor: pointer;
+}
+
+.close {
+  padding: var(--cm-space-1) var(--cm-space-4);
+  font-size: var(--cm-text-xs);
+}
+
+.close:hover,
+.ride:hover {
+  background: var(--color-base-200);
+}
+
+.close:active,
+.ride:active {
+  box-shadow: var(--cm-pressed);
+}
+
+.close:focus-visible,
+.ride:focus-visible {
+  outline: var(--cm-focus-thin) solid var(--cm-focus);
+  outline-offset: var(--cm-focus-offset);
+}
+
+.hint {
+  margin: var(--cm-space-0);
+  padding-inline: var(--cm-space-5);
+  font-size: var(--cm-text-xs);
+}
+
+/* Still being built: on the map, greyed out. */
+.soon {
+  opacity: var(--cm-opacity-disabled);
+}
+
+.label {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cm-space-1);
+  padding-inline: var(--cm-space-4);
+}
+
+/* The line: stops down a coloured rail, a dot at each. */
+.line {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--cm-space-4);
+  margin: var(--cm-space-0);
+  padding-block: var(--cm-space-2);
+  padding-inline: calc(var(--cm-space-12) + var(--cm-space-2)) var(--cm-space-5);
+  list-style: none;
+}
+
+.line::before {
+  content: '';
+  position: absolute;
+  inset-block: var(--cm-space-6);
+  inset-inline-start: calc(var(--cm-space-8) + var(--cm-space-1));
+  inline-size: var(--cm-space-2);
+  background: var(--color-primary);
+  border-radius: var(--cm-radius-pill);
+}
+
+.stop {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-block-size: calc(var(--cm-space-16) + var(--cm-space-2));
+}
+
+.dot {
+  position: absolute;
+  inset-inline-start: calc(-1 * var(--cm-space-8));
+  inline-size: var(--cm-space-8);
+  block-size: var(--cm-space-8);
+  background: var(--color-base-100);
+  border: var(--cm-space-1) solid var(--color-primary);
+  border-radius: var(--cm-radius-pill);
+}
+
+/* You're here: a filled dot, and the stop's name in bold. */
+.here .dot {
+  background: var(--color-primary);
+}
+
+.here .name {
+  font-weight: 700;
+}
+
+.ride {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--cm-space-1);
+  inline-size: 100%;
+  padding: var(--cm-space-2) var(--cm-space-4);
+  text-align: start;
+}
+
+.name {
+  font-size: var(--cm-text-sm);
+}
+
+.detail {
+  font-size: var(--cm-text-xs);
+}
+
+/* 44px touch targets — you open this standing on a platform, often on a phone. */
+@media (pointer: coarse) {
+  .ride,
+  .close {
+    min-block-size: calc(var(--cm-space-16) + var(--cm-space-6));
+  }
+}

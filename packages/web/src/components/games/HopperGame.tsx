@@ -11,6 +11,7 @@ import { authFetch } from '../../lib/api';
 import { API_URL } from '../../lib/config';
 import { HopperEngine, type HopperDeathInfo, type HopperRun } from './HopperEngine';
 import { ShareStatusToggle } from './ShareStatusToggle';
+import { useCabinetStream, type CabinetLink } from './useCabinetStream';
 import styles from './HopperGame.module.css';
 
 interface HopperGameProps {
@@ -20,6 +21,8 @@ interface HopperGameProps {
   pds?: string;
   difficulty: Difficulty;
   practiceMode?: boolean;
+  /** Played at an arcade cabinet: the run goes out as it's played, for its wall screen. */
+  live?: CabinetLink;
 }
 
 interface RunTicket {
@@ -78,6 +81,7 @@ export function HopperGame({
   pds,
   difficulty,
   practiceMode,
+  live,
 }: HopperGameProps) {
   const { agent, did: viewerDid, refreshGifts } = useAuth();
   const status = useGameStatus('hopper', difficulty, practiceMode);
@@ -95,6 +99,13 @@ export function HopperGame({
   onCloseRef.current = onClose;
   const onScoreRef = useRef(onScore);
   onScoreRef.current = onScore;
+  const stream = useCabinetStream(
+    practiceMode ? undefined : live,
+    (inputs: HopperInputLog) => ({ station: 'hopper', inputs }),
+    () => engineRef.current?.ticks ?? null,
+  );
+  const streamRef = useRef(stream);
+  streamRef.current = stream;
 
   const [sfxMuted, setSfxMuted] = useState(
     () => localStorage.getItem('protoimsg:sfx-muted') === 'true',
@@ -166,7 +177,11 @@ export function HopperGame({
           setDeathInfo(info);
           setUiPhase('dead');
         };
+        engine.onInput = (ev) => {
+          streamRef.current.push(ev);
+        };
         engine.onScore = (score, diff) => {
+          streamRef.current.finish(score, engine?.ticks ?? 0);
           markRunEndedRef.current();
           onScoreRef.current?.(score, diff);
         };
@@ -290,6 +305,7 @@ export function HopperGame({
 
   const handlePlay = () => {
     engineRef.current?.startGame();
+    stream.begin(ticketRef.current?.runId);
     status.markPlaying();
     setUiPhase('playing');
   };
@@ -307,6 +323,7 @@ export function HopperGame({
         if (!mountedRef.current || !engineRef.current) return;
         ticketRef.current = ticket;
         engineRef.current.restart(ticket.seed);
+        stream.begin(ticket.runId);
         status.markPlaying();
         setUiPhase('playing');
       })

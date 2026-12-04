@@ -56,6 +56,8 @@ export class Marquee {
   constructor(
     readonly id: TownBuildingId,
     name: string,
+    /** Rows of roof above the front (the board stands on its edge). */
+    private roofRows: number = BUILDING_ART[id].roofRows,
   ) {
     const style = STYLES[id];
     this.label = new Text({
@@ -99,7 +101,7 @@ export class Marquee {
     // Across the top of the front, standing on the roof's edge so the
     // windows below stay clear.
     const cx = (r.x + r.w / 2) * T;
-    const eave = (r.y + BUILDING_ART[this.id].roofRows) * T;
+    const eave = (r.y + this.roofRows) * T;
     const x = Math.round(cx - w / 2);
     const y = eave - height - 1;
 

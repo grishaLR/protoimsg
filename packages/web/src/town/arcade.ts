@@ -60,6 +60,32 @@ export interface ArcadeDecor {
 const STOOLS = ['stoolRed', 'stoolGreen'] as const;
 
 /** The pool waitlist's easel: two tiles between the pool table and the air hockey. */
+/**
+ * The arcade's games you can play from the town (walk up, press E): pool,
+ * and the Hopper and Hurdles cabinets (Hurdles where it's switched on). The
+ * rest are scenery for now: skee-ball and basketball are being reworked.
+ */
+/**
+ * Hurdles is behind a flag (lib/config's HURDLES_ENABLED, read here directly:
+ * config also probes `window`, which the town's tests run without).
+ */
+const HURDLES_ENABLED = import.meta.env.VITE_RUNNER_ENABLED === 'true';
+
+export const ARCADE_PLAYABLE: ReadonlySet<TownArcadeStationId> = new Set<TownArcadeStationId>([
+  'pool',
+  'hopper',
+  ...(HURDLES_ENABLED ? (['hurdles'] as const) : []),
+]);
+
+/**
+ * Stations that get a label over them: the games you can play, and the
+ * places you use (the restrooms' door, the counters). A game that isn't
+ * playable yet is left unlabelled until it is.
+ */
+export function arcadeStationLabelled(id: TownArcadeStationId): boolean {
+  return ARCADE_PLAYABLE.has(id) || id === 'restrooms' || id === 'concessions' || id === 'prizes';
+}
+
 export const POOL_CHALKBOARD = { x: 7, y: 9, w: 2, h: 1 } as const;
 /** The board's writing area, in px from the easel art's top-left. */
 export const CHALKBOARD_TEXT = { x: 6, y: 4, w: 52, h: 32 } as const;
@@ -130,8 +156,12 @@ export function stationPackHeight(id: TownArcadeStationId): number | null {
   return Math.max(...pieces.map((p) => (p ? PACK[p][3] : 0))) * PACK_SCALE;
 }
 
-/** Tiles the arcade's stations and furniture stand on. */
-export function arcadeBlocks(): Set<string> {
+/**
+ * Tiles the arcade's stations and furniture stand on: its stations, the
+ * easel, and the furniture — the SCKR plan's (`planned`) when it has one,
+ * else the pack's.
+ */
+export function arcadeBlocks(planned: ReadonlySet<string> | null = null): Set<string> {
   const out = new Set<string>();
   const block = (r: TownRect) => {
     for (let dx = 0; dx < r.w; dx++) {
@@ -139,6 +169,8 @@ export function arcadeBlocks(): Set<string> {
     }
   };
   for (const r of Object.values(A.stations)) block(r);
-  for (const d of ARCADE_DECOR) if (!d.open) block(d);
+  block(POOL_CHALKBOARD);
+  if (planned) for (const k of planned) out.add(k);
+  else for (const d of ARCADE_DECOR) if (!d.open) block(d);
   return out;
 }

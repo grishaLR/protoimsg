@@ -5,15 +5,15 @@
   justify-content: center;
   width: 100%;
   height: 100%;
-  padding: var(--space-6);
-  gap: var(--space-6);
+  padding: var(--cm-space-6);
+  gap: var(--cm-space-6);
 }
 
 .heading {
-  font-size: 22px;
+  font-size: var(--cm-text-2xl);
   font-weight: 700;
-  color: var(--color-text);
-  margin: 0;
+  color: var(--color-base-content);
+  margin: var(--cm-space-0);
 }
 
 .loading {
@@ -56,16 +56,6 @@
   gap: var(--cm-space-4);
 }
 
-.lbHeading {
-  font-family: monospace;
-  font-size: 11px;
-  font-weight: 900;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: #4a7a00;
-  text-align: center;
-}
-
 .lbBelow {
   display: flex;
   flex-direction: column;
@@ -77,6 +67,21 @@
   display: flex;
   flex-direction: row;
   gap: var(--cm-space-4);
+}
+
+/* At a cabinet in the town: the game, and its scores under it, in the middle of the window. */
+.centered {
+  align-items: center;
+}
+
+.centered .lbRow {
+  /* Safe: a row wider than a phone stays scrollable from its start, not cut off. */
+  justify-content: safe center;
+}
+
+/* At a cabinet (the town's window scrolls, and holds the Close button). */
+.inCabinet {
+  position: static;
 }
 
 /* ── Hopper: leaderboards stacked to the side ───────────────────────────── */
@@ -104,14 +109,18 @@
   }
 
   .gameActive {
-    position: fixed;
-    inset: 0;
-    z-index: 999;
-    overflow-y: auto;
-    -webkit-overflow-scrolling: touch;
     padding: 0;
     justify-content: flex-start;
     gap: 0;
+  }
+
+  /* The games page's game takes the whole screen (a cabinet's window already does, with its own Close). */
+  .gameActive:not(.inCabinet) {
+    position: fixed;
+    inset: 0;
+    z-index: var(--cm-z-tab);
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
   }
 
   /* Nav bar: back button on left, page arrows on right */

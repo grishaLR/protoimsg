@@ -723,6 +723,59 @@ export const schemaDict = {
       },
     },
   },
+  AppProtoimsgTownCollection: {
+    lexicon: 1,
+    id: 'app.protoimsg.town.collection',
+    defs: {
+      main: {
+        type: 'record',
+        description:
+          "What you've collected in proto town's district shops, to place in your home and yard. One record, key 'self'. Public, like every record: it holds item ids only (the art is the app's).",
+        key: 'literal:self',
+        record: {
+          type: 'object',
+          required: ['items', 'updatedAt'],
+          properties: {
+            items: {
+              type: 'array',
+              description: 'Collected items, oldest first (at most 400).',
+              maxLength: 400,
+              items: {
+                type: 'ref',
+                ref: 'lex:app.protoimsg.town.collection#item',
+              },
+            },
+            updatedAt: {
+              type: 'string',
+              format: 'datetime',
+            },
+          },
+        },
+      },
+      item: {
+        type: 'object',
+        description: 'One collected item.',
+        required: ['id'],
+        properties: {
+          id: {
+            type: 'string',
+            maxLength: 64,
+            description:
+              "The item's id in the app's catalog: '<pack>/<item>' (e.g. 'georgianRow/2-4-7').",
+          },
+          from: {
+            type: 'string',
+            maxLength: 64,
+            description: "The shop it came from (e.g. 'oldTown.decor').",
+          },
+          addedAt: {
+            type: 'string',
+            format: 'datetime',
+          },
+        },
+      },
+    },
+  },
   AppProtoimsgTownLayout: {
     lexicon: 1,
     id: 'app.protoimsg.town.layout',
@@ -743,16 +796,30 @@ export const schemaDict = {
             },
             placements: {
               type: 'array',
-              description: 'Objects placed in the space.',
-              maxLength: 200,
+              description:
+                'Objects placed in the space: furniture (at most 200), walls and doors (at most 150) and painted floor tiles (at most 450).',
+              maxLength: 800,
               items: {
                 type: 'ref',
                 ref: 'lex:app.protoimsg.town.layout#placement',
               },
             },
+            style: {
+              type: 'string',
+              maxLength: 32,
+              description:
+                'How the space looks: the house in the yard, or the rooms inside the home. Unknown or missing values show the default.',
+              knownValues: ['suburb', 'georgian', 'villa', 'cottage'],
+            },
             updatedAt: {
               type: 'string',
               format: 'datetime',
+            },
+            version: {
+              type: 'integer',
+              minimum: 1,
+              description:
+                "Which version of the layout rules this record was saved under. 2: homes are open plan (a home saved before gets the new rooms' starter furniture once). 3: the front room is the living room (a bed there moves to the bedroom once). Missing means 1.",
             },
           },
         },
@@ -795,6 +862,37 @@ export const schemaDict = {
               'barrel',
               'wildflowers',
               'wardrobe',
+              'screen',
+              'kitchenCounter',
+              'stove',
+              'fridge',
+              'kitchenSink',
+              'kitchenIsland',
+              'diningTable',
+              'diningChair',
+              'bathtub',
+              'toilet',
+              'bathSink',
+              'shower',
+              'washer',
+              'tallBookcase',
+              'readingChair',
+              'floorLamp',
+              'fireplace',
+              'bigPlant',
+              'wall',
+              'door',
+              'floorOak',
+              'floorParquet',
+              'floorWalnut',
+              'floorCherry',
+              'floorBoards',
+              'floorGrey',
+              'floorChecker',
+              'floorBath',
+              'floorMosaic',
+              'floorMarble',
+              'floorStone',
             ],
           },
           x: {
@@ -864,5 +962,6 @@ export const ids = {
   AppProtoimsgChatRole: 'app.protoimsg.chat.role',
   AppProtoimsgChatRoom: 'app.protoimsg.chat.room',
   AppProtoimsgChatVote: 'app.protoimsg.chat.vote',
+  AppProtoimsgTownCollection: 'app.protoimsg.town.collection',
   AppProtoimsgTownLayout: 'app.protoimsg.town.layout',
 };

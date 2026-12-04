@@ -1,6 +1,13 @@
 import type { WebSocket } from 'ws';
 import { ERROR_CODES } from '@protoimsg/shared';
-import { toPoolMessage, type ValidatedClientMessage } from './validation.js';
+import {
+  toArcadeCabinetMessage,
+  toBasketballMessage,
+  toPoolMessage,
+  toSkeeBallMessage,
+  toTheaterMessage,
+  type ValidatedClientMessage,
+} from './validation.js';
 import type { DmSubscriptions } from '../dms/subscriptions.js';
 import type { UserSockets } from './server.js';
 import type { CommunityWatchers } from './buddy-watchers.js';
@@ -68,8 +75,24 @@ export async function handleClientMessage(
   // Rate limit: per-socket for tab fairness, per-DID to cap total throughput.
   // town_move is exempt from this generic limiter — it is high-frequency by
   // design — but TownRoom.move applies its own per-socket token bucket so the
-  // exemption can't be weaponised.
-  if (data.type !== 'town_move') {
+  // exemption can't be weaponised. Basketball shots are exempt too — a
+  // shootout runs faster than the limit — and the hoops refuse a player's
+  // shot that comes sooner than BASKETBALL_SHOT_GAP_MS after their last, at
+  // no cost and without a reply. A cabinet's input batches are exempt too —
+  // its player sends about four a second — but only from a socket in the
+  // arcade and within its own allowance: anything else is dropped here.
+  if (
+    data.type === 'arcade_cabinet' &&
+    data.action === 'input' &&
+    !townRoom.cabinetInputAllowed(ws)
+  ) {
+    return;
+  }
+  if (
+    data.type !== 'town_move' &&
+    !(data.type === 'basketball' && data.action === 'shot') &&
+    !(data.type === 'arcade_cabinet' && data.action === 'input')
+  ) {
     const socketId = (ws as WebSocket & { socketId?: string }).socketId ?? did;
     if (
       !(await rateLimiter.check(`ws:socket:${socketId}`)) ||
@@ -834,6 +857,30 @@ export async function handleClientMessage(
       break;
     }
 
+    case 'skee_ball': {
+      const msg = toSkeeBallMessage(data);
+      if (msg) townRoom.skeeBall(ws, msg);
+      break;
+    }
+
+    case 'basketball': {
+      const msg = toBasketballMessage(data);
+      if (msg) townRoom.basketball(ws, msg);
+      break;
+    }
+
+    case 'arcade_cabinet': {
+      const msg = toArcadeCabinetMessage(data);
+      if (msg) await townRoom.arcadeCabinet(ws, msg);
+      break;
+    }
+
+    case 'theater': {
+      const msg = toTheaterMessage(data);
+      if (msg) townRoom.theater(ws, msg);
+      break;
+    }
+
     case 'town_knock': {
       townRoom.knock(ws);
       break;
@@ -856,6 +903,11 @@ export async function handleClientMessage(
 
     case 'town_layout_saved': {
       townRoom.layoutSaved(ws, data.space);
+      break;
+    }
+
+    case 'town_collection_saved': {
+      townRoom.collectionSaved(ws);
       break;
     }
 

@@ -17,13 +17,27 @@
           },
           "placements": {
             "type": "array",
-            "description": "Objects placed in the space.",
-            "maxLength": 200,
-            "items": { "type": "ref", "ref": "#placement" }
+            "description": "Objects placed in the space: furniture (at most 200), walls and doors (at most 150) and painted floor tiles (at most 450).",
+            "maxLength": 800,
+            "items": {
+              "type": "ref",
+              "ref": "#placement"
+            }
+          },
+          "style": {
+            "type": "string",
+            "maxLength": 32,
+            "description": "How the space looks: the house in the yard, or the rooms inside the home. Unknown or missing values show the default.",
+            "knownValues": ["suburb", "georgian", "villa", "cottage"]
           },
           "updatedAt": {
             "type": "string",
             "format": "datetime"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Which version of the layout rules this record was saved under. 2: homes are open plan (a home saved before gets the new rooms' starter furniture once). 3: the front room is the living room (a bed there moves to the bedroom once). Missing means 1."
           }
         }
       }
@@ -63,7 +77,38 @@
             "chest",
             "barrel",
             "wildflowers",
-            "wardrobe"
+            "wardrobe",
+            "screen",
+            "kitchenCounter",
+            "stove",
+            "fridge",
+            "kitchenSink",
+            "kitchenIsland",
+            "diningTable",
+            "diningChair",
+            "bathtub",
+            "toilet",
+            "bathSink",
+            "shower",
+            "washer",
+            "tallBookcase",
+            "readingChair",
+            "floorLamp",
+            "fireplace",
+            "bigPlant",
+            "wall",
+            "door",
+            "floorOak",
+            "floorParquet",
+            "floorWalnut",
+            "floorCherry",
+            "floorBoards",
+            "floorGrey",
+            "floorChecker",
+            "floorBath",
+            "floorMosaic",
+            "floorMarble",
+            "floorStone"
           ]
         },
         "x": {
@@ -89,7 +134,10 @@
           "type": "array",
           "description": "Wardrobes only: the layout owner's rpg.actor items shown on this piece, in order.",
           "maxLength": 7,
-          "items": { "type": "ref", "ref": "#displayed" }
+          "items": {
+            "type": "ref",
+            "ref": "#displayed"
+          }
         }
       }
     },

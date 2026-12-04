@@ -7,7 +7,7 @@
   top: 100%;
   margin-top: var(--cm-space-1);
   background: var(--color-base-100);
-  border: var(--cm-space-0.5) solid var(--color-base-300);
+  border: var(--cm-space-0-5) solid var(--color-base-300);
   border-radius: var(--cm-radius-md);
   box-shadow: var(--cm-shadow-md);
   min-width: var(--cm-dropdown-min-w);

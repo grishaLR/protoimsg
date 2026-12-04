@@ -28,7 +28,7 @@
 
 .inputDefault {
   width: 100%;
-  padding: var(--cm-space-1.5) var(--cm-space-4);
+  padding: var(--cm-space-1-5) var(--cm-space-4);
   padding-inline-start: var(--cm-space-4);
   padding-inline-end: var(--cm-space-4);
   border: none;

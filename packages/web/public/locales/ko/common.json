@@ -185,7 +185,7 @@
     },
     "scenes": {
       "home": {
-        "chip": "내 집 · 친한 친구에게 온라인 표시",
+        "chip": "내 집 · 비공개",
         "enter": "집에 있어요. 내가 들여보내지 않으면 아무도 못 들어와요."
       },
       "neighborhood": {
@@ -220,6 +220,126 @@
         "chip": "오락실 · 모두",
         "enter": "오락실이에요. 여기서는 누구나 나를 볼 수 있고, 가까이 있으면 대화할 수 있어요.",
         "chipFof": "오락실 · 친구의 친구"
+      },
+      "theater": {
+        "chip": "극장 · 모두",
+        "chipFof": "극장 · 친구의 친구",
+        "enter": "극장. 여기서는 누구나 나를 볼 수 있고, 가까이 있으면 대화할 수 있어요."
+      },
+      "homeGoods": {
+        "chip": "생활용품점 · 모두",
+        "chipFof": "생활용품점 · 친구의 친구",
+        "enter": "생활용품점. 여기서는 누구나 나를 볼 수 있고, 가까이 있으면 대화할 수 있어요."
+      },
+      "gallery": {
+        "chip": "미술관 · 모두",
+        "chipFof": "미술관 · 친구의 친구",
+        "enter": "미술관. 여기서는 누구나 나를 볼 수 있고, 가까이 있으면 대화할 수 있어요."
+      },
+      "grocery": {
+        "chip": "식료품점 · 모두",
+        "chipFof": "식료품점 · 친구의 친구",
+        "enter": "식료품점. 여기서는 누구나 나를 볼 수 있고, 가까이 있으면 대화할 수 있어요."
+      },
+      "petStore": {
+        "chip": "펫숍 · 모두",
+        "chipFof": "펫숍 · 친구의 친구",
+        "enter": "펫숍. 여기서는 누구나 나를 볼 수 있고, 가까이 있으면 대화할 수 있어요."
+      },
+      "carDealer": {
+        "chip": "자동차 대리점 · 모두",
+        "chipFof": "자동차 대리점 · 친구의 친구",
+        "enter": "자동차 대리점. 여기서는 누구나 나를 볼 수 있고, 가까이 있으면 대화할 수 있어요."
+      },
+      "mechanic": {
+        "chip": "정비소 · 모두",
+        "chipFof": "정비소 · 친구의 친구",
+        "enter": "정비소. 여기서는 누구나 나를 볼 수 있고, 가까이 있으면 대화할 수 있어요."
+      },
+      "nursery": {
+        "chip": "조경·화원 · 모두",
+        "chipFof": "조경·화원 · 친구의 친구",
+        "enter": "조경·화원. 여기서는 누구나 나를 볼 수 있고, 가까이 있으면 대화할 수 있어요."
+      },
+      "screen1": {
+        "chip": "1관 · 모두",
+        "chipFof": "1관 · 친구의 친구",
+        "enter": "1관. 여기서는 누구나 나를 볼 수 있고, 가까이 있으면 대화할 수 있어요."
+      },
+      "screen2": {
+        "chip": "2관 · 모두",
+        "chipFof": "2관 · 친구의 친구",
+        "enter": "2관. 여기서는 누구나 나를 볼 수 있고, 가까이 있으면 대화할 수 있어요."
+      },
+      "screen3": {
+        "chip": "3관 · 모두",
+        "chipFof": "3관 · 친구의 친구",
+        "enter": "3관. 여기서는 누구나 나를 볼 수 있고, 가까이 있으면 대화할 수 있어요."
+      },
+      "theaterHall": {
+        "chip": "극장 복도 · 모두",
+        "chipFof": "극장 복도 · 친구의 친구",
+        "enter": "극장 복도. 여기서는 누구나 나를 볼 수 있고, 가까이 있으면 대화할 수 있어요."
+      },
+      "screen4": {
+        "chip": "4관 · 모두",
+        "chipFof": "4관 · 친구의 친구",
+        "enter": "4관. 여기서는 누구나 나를 볼 수 있고, 가까이 있으면 대화할 수 있어요."
+      },
+      "screen5": {
+        "chip": "5관 · 모두",
+        "chipFof": "5관 · 친구의 친구",
+        "enter": "5관. 여기서는 누구나 나를 볼 수 있고, 가까이 있으면 대화할 수 있어요."
+      },
+      "screen6": {
+        "chip": "6관 · 모두",
+        "chipFof": "6관 · 친구의 친구",
+        "enter": "6관. 여기서는 누구나 나를 볼 수 있고, 가까이 있으면 대화할 수 있어요."
+      },
+      "screen7": {
+        "chip": "7관 · 모두",
+        "chipFof": "7관 · 친구의 친구",
+        "enter": "7관. 여기서는 누구나 나를 볼 수 있고, 가까이 있으면 대화할 수 있어요."
+      },
+      "screen8": {
+        "chip": "8관 · 모두",
+        "chipFof": "8관 · 친구의 친구",
+        "enter": "8관. 여기서는 누구나 나를 볼 수 있고, 가까이 있으면 대화할 수 있어요."
+      },
+      "screen9": {
+        "chip": "9관 · 모두",
+        "chipFof": "9관 · 친구의 친구",
+        "enter": "9관. 여기서는 누구나 나를 볼 수 있고, 가까이 있으면 대화할 수 있어요."
+      },
+      "greenhouse": {
+        "chip": "온실 · 모두",
+        "chipFof": "온실 · 친구의 친구",
+        "enter": "온실. 여기서는 누구나 나를 볼 수 있고, 가까이 있으면 대화할 수 있어요."
+      },
+      "station": {
+        "chip": "다운타운역 · 모두",
+        "chipFof": "다운타운역 · 친구의 친구",
+        "enter": "다운타운역. 여기서는 누구나 나를 볼 수 있고, 가까이 있으면 대화할 수 있어요."
+      },
+      "oldTown": {
+        "chip": "올드타운 · 모두",
+        "chipFof": "올드타운 · 친구의 친구",
+        "enter": "올드타운. 여기서는 누구나 나를 볼 수 있고, 가까이 있으면 대화할 수 있어요."
+      },
+      "arcadeRestroom": {
+        "chip": "화장실 · 모두",
+        "chipFof": "화장실 · 친구의 친구",
+        "enter": "화장실. 여기서는 누구나 나를 볼 수 있고, 가까이 있으면 대화할 수 있어요."
+      },
+      "otAntiques": {
+        "chip": "올드타운 앤티크 · 모두",
+        "chipFof": "올드타운 앤티크 · 친구의 친구",
+        "enter": "올드타운 앤티크. 여기서는 누구나 나를 볼 수 있고, 가까이 있으면 대화할 수 있어요."
+      },
+      "otGarden": {
+        "chip": "올드타운 가든센터 · 모두",
+        "chipFof": "올드타운 가든센터 · 친구의 친구",
+        "enter": "올드타운 가든센터. 여기서는 누구나 나를 볼 수 있고, 가까이 있으면 대화할 수 있어요."
       }
     },
     "doors": {
@@ -251,6 +371,29 @@
       },
       "leaveArcade": {
         "tooltip": "타운 광장으로 돌아가기."
+      },
+      "lobby": {
+        "label": "로비",
+        "tooltip": "극장 로비로 돌아가요."
+      },
+      "screen": {
+        "label": "{{n}}관",
+        "tooltip": "{{n}}관으로 들어가요."
+      },
+      "screenShowing": {
+        "tooltip": "{{n}}관: {{title}} ({{handle}})"
+      },
+      "theaterHall": {
+        "label": "다른 상영관",
+        "tooltip": "복도를 따라가면 다른 상영관이 있어요."
+      },
+      "hallway": {
+        "label": "복도",
+        "tooltip": "복도로 돌아가기."
+      },
+      "oldTown": {
+        "label": "올드타운",
+        "tooltip": "올드타운 거리로 다시 나가요."
       }
     },
     "buildings": {
@@ -278,8 +421,8 @@
         "jukebox": "주크박스",
         "pool": "당구",
         "airHockey": "에어하키",
-        "pingPong": "탁구",
-        "foosball": "테이블 축구",
+        "skeeBall": "스키볼",
+        "basketball": "농구",
         "concessions": "매점",
         "prizes": "경품 카운터",
         "restrooms": "화장실"
@@ -287,7 +430,18 @@
       "soon": "곧 열려요.",
       "restrooms": "모든 성별을 위한 화장실.",
       "play": "{{name}} 하기",
-      "playHint": "E를 누르거나 탭하세요"
+      "playHint": "E를 누르거나 탭하세요",
+      "close": "닫기",
+      "watch": {
+        "live": "라이브",
+        "last": "최근: {{name}} · {{score}}",
+        "top": "최고 점수",
+        "noScores": "아직 점수가 없어요",
+        "gameOver": "게임 오버",
+        "prompt": "{{name}}님의 {{game}} 구경하기",
+        "title": "{{game}} 구경 중",
+        "notice": "오락실에 있는 누구나 다가와서 당신의 플레이를 볼 수 있어요."
+      }
     },
     "signpost": {
       "label": "다른 동네",
@@ -420,7 +574,7 @@
       "remove": "치우기",
       "done": "완료",
       "retry": "다시 시도",
-      "hint": "클릭해서 놓거나, 아이템을 클릭해서 옮기세요. 우클릭하면 치워요. 키: R 돌리기, E 들기, Enter 놓기, Delete 치우기, [ ] 아이템 바꾸기.",
+      "hint": "클릭해서 놓기. 아이템을 클릭해 선택하고, 끌어서 옮기기. 키: R 회전, E 들기, Enter 놓기, Delete 치우기, [ ] 아이템 바꾸기.",
       "hintCarrying": "놓을 곳을 클릭하세요(또는 Enter). R 돌리기, Delete 치우기, Esc 제자리로.",
       "full": "한 공간에 놓을 수 있는 아이템은 여기까지예요. 다른 걸 놓으려면 하나를 치워 주세요.",
       "saving": "저장하는 중…",
@@ -460,7 +614,38 @@
         "chest": "상자",
         "barrel": "통",
         "wildflowers": "들꽃",
-        "wardrobe": "옷장"
+        "wardrobe": "옷장",
+        "screen": "스트림 스크린",
+        "kitchenCounter": "주방 조리대",
+        "stove": "가스레인지",
+        "fridge": "냉장고",
+        "kitchenSink": "주방 싱크대",
+        "kitchenIsland": "아일랜드 식탁",
+        "diningChair": "식탁 의자",
+        "bathtub": "욕조",
+        "toilet": "변기",
+        "bathSink": "세면대",
+        "shower": "샤워부스",
+        "washer": "세탁기",
+        "tallBookcase": "높은 책장",
+        "readingChair": "독서 의자",
+        "floorLamp": "스탠드 조명",
+        "fireplace": "벽난로",
+        "bigPlant": "큰 화분",
+        "diningTable": "식탁",
+        "wall": "벽",
+        "door": "문",
+        "floorOak": "오크 바닥",
+        "floorParquet": "쪽모이 바닥",
+        "floorWalnut": "월넛 바닥",
+        "floorCherry": "체리 바닥",
+        "floorBoards": "어두운 마루",
+        "floorGrey": "회색 마루",
+        "floorChecker": "체크무늬",
+        "floorBath": "욕실 타일",
+        "floorMosaic": "모자이크 타일",
+        "floorMarble": "대리석",
+        "floorStone": "돌"
       },
       "consent": {
         "title": "디자인 저장하기",
@@ -483,7 +668,31 @@
         "look": "{{title}} 보여주는 방식",
         "lookIcon": "아이콘",
         "lookWorn": "착용"
-      }
+      },
+      "styleYard": "집 스타일",
+      "styleHome": "방 스타일",
+      "styles": {
+        "suburb": "교외",
+        "georgian": "조지안",
+        "villa": "모던 빌라",
+        "cottage": "코티지"
+      },
+      "hintPaint": "클릭하고 끌어서 칠하기 · 오른쪽 클릭(또는 치우기)으로 치우기",
+      "categories": {
+        "collected": "내 컬렉션",
+        "living": "거실",
+        "kitchen": "주방과 식당",
+        "bedroom": "침실",
+        "bath": "욕실",
+        "plants": "식물",
+        "storage": "선반과 수납",
+        "outdoor": "야외",
+        "floors": "바닥",
+        "structure": "벽과 문"
+      },
+      "search": "아이템 검색",
+      "noResults": "일치하는 것이 없어요.",
+      "selected": "선택됨: {{name}}"
     },
     "sprite": {
       "borrowed": "지금은 캐릭터에 기본 스프라이트를 빌려 쓰고 있어요.",
@@ -583,6 +792,182 @@
         "teamSave": "정하기",
         "nameRejected": "쓸 수 없는 이름이에요. 다른 이름을 써 주세요.",
         "openRack": "{{name}} 님이 아직 공을 놓지 않아서 테이블의 누구나 놓을 수 있어요."
+      }
+    },
+    "race": {
+      "someone": "누군가",
+      "you": "나",
+      "close": "닫기",
+      "free": "비어 있음",
+      "waitlist": "대기 명단",
+      "nobodyWaiting": "기다리는 사람이 없어요.",
+      "join": "레인 잡기",
+      "joinList": "대기 명단에 올리기",
+      "leave": "자리 비우기",
+      "leaveList": "명단에서 빠지기",
+      "start": "시작",
+      "power": "힘 (스페이스)",
+      "clock": "{{s}}초",
+      "points": "{{score}}점",
+      "nextUp": "다음 라운드에 참가",
+      "open": "레인 앞에 서면 할 수 있어요.",
+      "ready": "준비되면 시작을 누르세요. 레인에 있는 누구나 누를 수 있어요.",
+      "readyOther": "레인에 있는 누군가가 시작을 누르길 기다리는 중이에요.",
+      "queued": "대기 명단 {{n}}번째예요.",
+      "countdown": "{{s}}초 뒤 시작…",
+      "nextRound": "라운드가 진행 중이에요. 다음 라운드에 참가해요.",
+      "watching": "라운드가 진행 중이에요.",
+      "won": "{{names}} 님이 {{score}}점으로 이겼어요! 이긴 사람은 남아요.",
+      "scored": "{{points}}점 얻었어요 (합계 {{total}}점).",
+      "missed": "이번엔 점수가 없어요 (합계 {{total}}점)."
+    },
+    "skeeBall": {
+      "title": "스키볼",
+      "canvasLabel": "스키볼 레인 세 개",
+      "lanes": "레인",
+      "lane": "{{n}}번 레인",
+      "balls": "공: {{n}}/{{total}}",
+      "yourTurn": "굴려요! 남은 공: {{left}}.",
+      "done": "아홉 개 다 굴렸어요. 다른 사람을 기다리는 중이에요.",
+      "throw": "굴리기 (스페이스)",
+      "aimLeft": "왼쪽 조준",
+      "aimRight": "오른쪽 조준",
+      "help": "레인을 잡고 시작을 누르세요 (레인에 있는 누구나 누를 수 있어요). 모두 동시에 공 아홉 개씩 굴리고, 가장 높은 점수가 이겨요. 화살표 키나 내 레인 위에서 움직여 조준하세요. 스페이스를 누르면 힘 게이지가 움직이고, 한 번 더 누르면 굴러가요 — 내 레인을 길게 눌렀다가 떼도 돼요. 링은 10~50점, 모서리 구멍은 100점이에요."
+    },
+    "basketball": {
+      "title": "농구",
+      "canvasLabel": "농구 골대 세 개",
+      "lanes": "골대",
+      "lane": "{{n}}번 골대",
+      "shots": "슛: {{n}}",
+      "yourTurn": "슛! 한 골에 2점.",
+      "hot": "마지막 몇 초! 한 골에 3점.",
+      "throw": "슛 (스페이스)",
+      "flatter": "낮게",
+      "steeper": "높게",
+      "angle": "각도 {{n}}°",
+      "help": "골대를 잡고 시작을 누르세요 (골대에 있는 누구나 누를 수 있어요). 모두 동시에 45초 동안 슛하고, 가장 많은 점수가 이겨요. 마지막 10초에 넣은 골은 3점이에요. 위아래 화살표 키(또는 내 골대 위에서 위아래로 움직이기)로 각도를 정하세요. 스페이스를 누르면 힘 게이지가 움직이고, 한 번 더 누르면 슛해요 — 내 골대를 길게 눌렀다가 떼도 돼요."
+    },
+    "screen": {
+      "title": "{{name}}의 스크린",
+      "titleYours": "내 스크린",
+      "soundOn": "소리 켜기",
+      "soundOff": "음소거",
+      "liveBadge": "라이브",
+      "watchLive": "라이브 보기",
+      "past": "지난 스트림",
+      "untitled": "제목 없는 스트림",
+      "nothing": "아직 보여 줄 게 없어요. stream.place 스트림이 여기 나와요.",
+      "credit": "stream.place 스트림",
+      "privacy": "스트림과 채팅은 stream.place에서 바로 오며, 시청하는 동안 stream.place가 IP 주소를 볼 수 있어요."
+    },
+    "theater": {
+      "room": "{{n}}관",
+      "pastBadge": "지난 스트림",
+      "by": "stream.place의 {{handle}}",
+      "open": "stream.place에서 열기",
+      "chatLabel": "{{handle}}의 스트림 채팅",
+      "chatEmpty": "아직 메시지가 없어요. 인사해 보세요!",
+      "chatPlaceholder": "{{handle}}와 채팅…",
+      "chatSend": "보내기",
+      "chatAllow": "채팅 켜기",
+      "chatAllowHint": "여기서 채팅하려면 계정에서 protoimsg가 대신 stream.place 채팅에 글을 올리도록 허용해요. 다시 로그인하게 돼요.",
+      "chatFailed": "보내지 못했어요. 다시 시도해 주세요.",
+      "chatPublic": "채팅은 stream.place에 공개돼요.",
+      "loading": "stream.place에서 불러오는 중",
+      "chatShow": "채팅",
+      "chatHide": "채팅 숨기기",
+      "someone": "누군가",
+      "remoteYours": "리모컨은 내가 가지고 있어요.",
+      "remoteFree": "리모컨은 아무나 가져갈 수 있어요.",
+      "remoteHeld": "{{name}}님이 리모컨을 가지고 있어요.",
+      "freeEmpty": "아직 상영 중인 게 없어요.",
+      "offeredYou": "{{name}}님이 리모컨을 넘겨주려고 해요.",
+      "offerAccept": "받기",
+      "offerDecline": "괜찮아요",
+      "remoteTake": "리모컨 가져오기",
+      "choose": "스트림 고르기",
+      "play": "재생",
+      "pause": "일시정지",
+      "scrub": "재생 위치",
+      "offerWaiting": "{{name}}님이 리모컨을 받기를 기다리는 중…",
+      "pass": "리모컨 넘기기…",
+      "pickTitle": "지난 스트림 고르기",
+      "pickClose": "닫기",
+      "pickSearch": "핸들로 찾기",
+      "pickFind": "찾기",
+      "pickBack": "← 모두",
+      "pickLoading": "불러오는 중…",
+      "pickNobody": "이 사람의 지난 스트림을 찾지 못했어요.",
+      "pickNone": "아직 지난 스트림이 없어요.",
+      "pickFollowing": "팔로우하는 사람",
+      "pickEveryone": "모두",
+      "pickEmpty": "지금은 고를 지난 스트림이 없어요.",
+      "pickCount": "지난 스트림: {{count}}",
+      "freeTitle": "스크린이 비어 있어요!",
+      "freeHint": "재생할 다시보기를 골라 보세요",
+      "freeDoor": "비어 있음",
+      "freeHintYours": "리모컨은 내가 가지고 있어요: 여기 있는 모두를 위해 다시보기를 골라 보세요.",
+      "freeHintTake": "리모컨을 가져와 다시보기를 골라 보세요.",
+      "freeHintHeld": "{{name}}님이 리모컨을 들고 무엇을 볼지 고르고 있어요.",
+      "failedTitle": "이 스트림을 불러오지 못했어요",
+      "failedHint": "stream.place가 응답하지 않았어요. 잠시 후 다시 시도해 주세요.",
+      "retry": "다시 시도"
+    },
+    "loading": "타운을 여는 중…",
+    "station": {
+      "title": "어디로 갈까요?",
+      "hint": "정류장을 골라 타고 가세요.",
+      "downtown": "다운타운",
+      "home": "내 동네",
+      "homeHint": "내 대문 앞까지 바로",
+      "close": "닫기",
+      "riding": "다음 역: {{stop}}",
+      "downtownHint": "광장, 가게, 극장",
+      "oldTown": "올드타운",
+      "oldTownHint": "타운하우스와 그린 광장",
+      "chinatown": "차이나타운",
+      "waterfront": "워터프론트",
+      "park": "공원",
+      "here": "현재 위치",
+      "soonTag": "곧 열려요"
+    },
+    "collect": {
+      "kinds": {
+        "furniture": "가구",
+        "lighting": "램프",
+        "plants": "식물",
+        "decor": "장식품",
+        "rugs": "러그",
+        "garden": "정원 소품",
+        "fences": "울타리",
+        "paving": "포장석"
+      },
+      "shops": {
+        "antiques": "올드타운 앤티크",
+        "garden": "올드타운 가든센터"
+      },
+      "prompt": "{{shop}} 둘러보기",
+      "close": "닫기",
+      "collect": "모으기",
+      "collected": "모음",
+      "remove": "컬렉션에서 빼기",
+      "count": "{{max}}개 중 {{count}}개 모음",
+      "nearlyFull": "컬렉션이 거의 찼어요. 쓰지 않는 것을 빼서 자리를 만드세요.",
+      "full": "컬렉션이 가득 찼어요. 더 모으려면 무언가를 빼세요.",
+      "all": "전체",
+      "mine": "내 컬렉션",
+      "loading": "가게 여는 중…",
+      "failed": "가게를 열지 못했어요. 잠시 후 다시 시도하세요.",
+      "saveFailed": "컬렉션을 저장하지 못했어요. 다시 시도하세요.",
+      "placed": "이건 집이나 마당에 놓여 있어요. 빼면 거기서도 없어져요.",
+      "confirmRemove": "빼기",
+      "keep": "그대로 두기",
+      "empty": "아직 아무것도 없어요.",
+      "consent": {
+        "body": "모은 것은 계정에 저장되며, 이번 로그인에는 아직 없는 권한이 필요해요. 허용하려면 다시 로그인하세요.",
+        "allow": "다시 로그인",
+        "notNow": "나중에"
       }
     }
   },

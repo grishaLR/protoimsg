@@ -20,17 +20,28 @@ import {
   EMPTY_STATS,
 } from './GameLeaderboard';
 import { GameSelect, type Difficulty, type GameId } from './GameSelect';
+import type { CabinetLink } from './useCabinetStream';
 import styles from './GamesPanel.module.css';
 
 export type { Difficulty } from './GameSelect';
 type ActiveGame = GameId | null;
 
-export function GamesPanel() {
+interface GamesPanelProps {
+  /**
+   * Just this game, played at its cabinet in the town's arcade: it opens on
+   * the game's difficulty screen, and finishing a run comes back to it.
+   */
+  cabinet?: GameId;
+  /** At a cabinet: where each run goes as it's played, for the arcade's wall screen. */
+  live?: CabinetLink;
+}
+
+export function GamesPanel({ cabinet, live }: GamesPanelProps = {}) {
   const { did, agent } = useAuth();
   const [activeGame, setActiveGame] = useState<ActiveGame>(null);
   const [difficulty, setDifficulty] = useState<Difficulty>('fast');
   const [mobilePage, setMobilePage] = useState(0); // 0=Game 1=Scores
-  const [pickedGame, setPickedGame] = useState<GameId | null>(null);
+  const [pickedGame, setPickedGame] = useState<GameId | null>(cabinet ?? null);
   const [leaderboards, setLeaderboards] = useState<{ fast: LbEntry[]; faster: LbEntry[] }>({
     fast: [],
     faster: [],
@@ -68,10 +79,13 @@ export function GamesPanel() {
     [agent, did],
   );
 
+  // The game being played, or at a cabinet the one it plays (its scores show from the start).
+  const shownGame = activeGame ?? cabinet ?? null;
+
   useEffect(() => {
-    if (!activeGame) return;
-    fetchGameStats(activeGame);
-  }, [activeGame, fetchGameStats]);
+    if (!shownGame) return;
+    fetchGameStats(shownGame);
+  }, [shownGame, fetchGameStats]);
 
   const refreshTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -94,9 +108,9 @@ export function GamesPanel() {
   }, []);
 
   useEffect(() => {
-    if (!activeGame) return;
-    fetchLeaderboards(activeGame);
-  }, [activeGame, fetchLeaderboards]);
+    if (!shownGame) return;
+    fetchLeaderboards(shownGame);
+  }, [shownGame, fetchLeaderboards]);
 
   useEffect(() => {
     const allDids = [...new Set([...leaderboards.fast, ...leaderboards.faster].map((e) => e.did))];
@@ -119,7 +133,13 @@ export function GamesPanel() {
   const reset = () => {
     if (refreshTimerRef.current) clearTimeout(refreshTimerRef.current);
     setActiveGame(null);
-    setPickedGame(null);
+    setPickedGame(cabinet ?? null);
+    // At a cabinet the scores stay up (and refresh: you may have just made them).
+    if (cabinet) {
+      fetchLeaderboards(cabinet);
+      fetchGameStats(cabinet);
+      return;
+    }
     setLeaderboards({ fast: [], faster: [] });
     setHandleMap({});
     setGameStats({ fast: EMPTY_STATS, faster: EMPTY_STATS });
@@ -153,6 +173,27 @@ export function GamesPanel() {
       }, 3000);
     },
     [did, activeGame, fetchLeaderboards, fetchGameStats],
+  );
+
+  /** Hurdles' leaderboards and your stats, in a row (above the game at a cabinet, no heading). */
+  const hurdlesScores = (viewer: string) => (
+    <div className={styles.lbBelow}>
+      <div className={styles.lbRow}>
+        <LeaderboardCol
+          title="fast"
+          entries={leaderboards.fast}
+          viewerDid={viewer}
+          handleMap={handleMap}
+        />
+        <LeaderboardCol
+          title="faster"
+          entries={leaderboards.faster}
+          viewerDid={viewer}
+          handleMap={handleMap}
+        />
+        <StatsCol stats={gameStats} />
+      </div>
+    </div>
   );
 
   const mobileNav = (
@@ -194,12 +235,18 @@ export function GamesPanel() {
     );
   }
 
+  // Playing Hurdles (on the games page, or at its cabinet): the scores
+  // above, the game in the middle, the credits below.
   if (activeGame === 'hurdles' && did && pds) {
+    const gamePage = !cabinet && mobilePage !== 0 ? styles.mobileHidden : '';
+    const scoresPage = !cabinet && mobilePage !== 1 ? styles.mobileHidden : '';
     return (
-      <div className={`${styles.panel} ${styles.gameActive}`}>
-        {mobileNav}
-        <div className={styles.gameCol}>
-          <div className={`${styles.gameWrap} ${mobilePage !== 0 ? styles.mobileHidden : ''}`}>
+      <div className={`${styles.panel} ${styles.gameActive} ${cabinet ? styles.inCabinet : ''}`}>
+        {!cabinet && mobileNav}
+        <div className={`${styles.gameCol} ${styles.centered}`}>
+          {/* On a phone (the games page), the game and the scores take turns. */}
+          <div className={scoresPage}>{hurdlesScores(did)}</div>
+          <div className={`${styles.gameWrap} ${gamePage}`}>
             <Suspense fallback={<div className={styles.loading}>loading…</div>}>
               <HurdlesGame
                 did={did}
@@ -207,26 +254,11 @@ export function GamesPanel() {
                 difficulty={difficulty}
                 onClose={reset}
                 onScore={handleScore}
+                live={cabinet ? live : undefined}
               />
             </Suspense>
           </div>
-          <div className={`${styles.lbBelow} ${mobilePage !== 1 ? styles.mobileHidden : ''}`}>
-            <span className={styles.lbHeading}>leaderboards</span>
-            <div className={styles.lbRow}>
-              <LeaderboardCol
-                title="fast"
-                entries={leaderboards.fast}
-                viewerDid={did}
-                handleMap={handleMap}
-              />
-              <LeaderboardCol
-                title="faster"
-                entries={leaderboards.faster}
-                viewerDid={did}
-                handleMap={handleMap}
-              />
-              <StatsCol stats={gameStats} />
-            </div>
+          <div className={scoresPage}>
             <AttributionsCol items={HURDLES_CREDITS} />
           </div>
         </div>
@@ -236,7 +268,7 @@ export function GamesPanel() {
 
   if (activeGame === 'hopper' && did && pds) {
     return (
-      <div className={`${styles.panel} ${styles.gameActive}`}>
+      <div className={`${styles.panel} ${styles.gameActive} ${cabinet ? styles.inCabinet : ''}`}>
         {mobileNav}
         <div className={styles.gameRow}>
           <div className={`${styles.lbSide} ${mobilePage !== 1 ? styles.mobileHidden : ''}`}>
@@ -249,10 +281,58 @@ export function GamesPanel() {
               difficulty={difficulty}
               onClose={reset}
               onScore={handleScore}
+              live={cabinet ? live : undefined}
             />
           </div>
           <div className={`${styles.lbSide} ${mobilePage !== 1 ? styles.mobileHidden : ''}`}>
-            <span className={styles.lbHeading}>leaderboards</span>
+            <LeaderboardCol
+              title="fast"
+              entries={leaderboards.fast}
+              viewerDid={did}
+              handleMap={handleMap}
+            />
+            <LeaderboardCol
+              title="faster"
+              entries={leaderboards.faster}
+              viewerDid={did}
+              handleMap={handleMap}
+            />
+            <StatsCol stats={gameStats} />
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // At the Hurdles cabinet, before a run: its wide screen, with the high
+  // scores and credits below it (as when it's being played).
+  if (cabinet === 'hurdles' && did) {
+    return (
+      <div className={`${styles.panel} ${styles.gameActive} ${styles.inCabinet}`}>
+        <div className={`${styles.gameCol} ${styles.centered}`}>
+          {hurdlesScores(did)}
+          <div className={styles.gameWrap}>
+            <GameSelect game={cabinet} onPick={setPickedGame} onLaunch={launch} only={cabinet} />
+          </div>
+          <AttributionsCol items={HURDLES_CREDITS} />
+        </div>
+      </div>
+    );
+  }
+
+  // At the Hopper cabinet, before a run: its credits and its high scores
+  // either side of the difficulty screen (as when it's being played).
+  if (cabinet && did) {
+    return (
+      <div className={`${styles.panel} ${styles.gameActive} ${styles.inCabinet}`}>
+        <div className={styles.gameRow}>
+          <div className={styles.lbSide}>
+            <AttributionsCol items={HOPPER_CREDITS} />
+          </div>
+          <div className={styles.gameWrap}>
+            <GameSelect game={cabinet} onPick={setPickedGame} onLaunch={launch} only={cabinet} />
+          </div>
+          <div className={styles.lbSide}>
             <LeaderboardCol
               title="fast"
               entries={leaderboards.fast}
@@ -274,8 +354,8 @@ export function GamesPanel() {
 
   return (
     <div className={styles.panel}>
-      <h2 className={styles.heading}>Fun</h2>
-      <GameSelect game={pickedGame} onPick={setPickedGame} onLaunch={launch} />
+      {!cabinet && <h2 className={styles.heading}>Fun</h2>}
+      <GameSelect game={pickedGame} onPick={setPickedGame} onLaunch={launch} only={cabinet} />
     </div>
   );
 }

@@ -4,8 +4,8 @@
 // @protoimsg/shared so the server sees the same shapes.
 
 import {
-  TOWN_ARCADE_LAYOUT,
-  TOWN_HOME_LAYOUT,
+  townHomeFloor,
+  TOWN_INTERIOR_KINDS,
   TOWN_LAYOUTS,
   TOWN_NEIGHBORHOOD_LAYOUT,
   TOWN_SQUARE_LAYOUT,
@@ -13,10 +13,14 @@ import {
   townBuiltin,
   townDoorwayAtTile,
   townFootprint,
+  townSceneDistrict,
+  townSceneInterior,
 } from '@protoimsg/shared';
-import type { TownPlacement, TownSceneKind, TownSpace } from '@protoimsg/shared';
+import type { TownInteriorKind, TownPlacement, TownSceneKind, TownSpace } from '@protoimsg/shared';
 import { arcadeBlocks } from './arcade';
 import { cityBlocks, isPaved } from './city';
+import { interiorBlocks, interiorPlan } from './sckrInterior';
+import { oldTownBlocks } from './oldTown';
 
 export const TILE = TOWN_TILE;
 export const OBJ_SCALE = 2; // the ansimuz pack's 16-px sprites (the pumpkins)
@@ -102,13 +106,11 @@ export type Barrier = 'wall' | 'fence' | 'house';
 export function barrierAt(kind: TownSceneKind, tx: number, ty: number): Barrier | null {
   if (townDoorwayAtTile(kind, tx, ty)) return null;
   if (kind === 'home') {
-    const H = TOWN_HOME_LAYOUT;
-    // Back wall is two rows tall; the rest of the ring is one tile.
-    if (ty <= 1 || onEdge({ x: 0, y: 0, w: H.w, h: H.h }, tx, ty)) return 'wall';
-    return null;
+    // The open-plan L: anything that isn't floor is wall (or the outside corner).
+    return townHomeFloor(tx, ty) ? null : 'wall';
   }
-  if (kind === 'arcade') {
-    const A = TOWN_ARCADE_LAYOUT;
+  if (kind === 'arcade' || townSceneInterior(kind)) {
+    const A = TOWN_LAYOUTS[kind];
     // Like home: a two-row back wall, one-tile walls around the rest.
     if (ty <= 1 || onEdge({ x: 0, y: 0, w: A.w, h: A.h }, tx, ty)) return 'wall';
     return null;
@@ -119,6 +121,8 @@ export function barrierAt(kind: TownSceneKind, tx: number, ty: number): Barrier 
     if (onEdge(N.fence, tx, ty)) return 'fence';
     return null;
   }
+  // A district's walls are its houses, railings and trees (its blocks).
+  if (townSceneDistrict(kind)) return null;
   const S = TOWN_SQUARE_LAYOUT;
   // A fence run along the top; gate slots are doorways (closed ones are
   // blocked by the engine, which knows the gate row).
@@ -167,9 +171,24 @@ function buildSceneMap(
       if (!townDoorwayAtTile(kind, x ?? -1, y ?? -1)) blocked.add(k);
     }
   }
+  if (kind === 'oldTown') {
+    // The track, the terraces, railings, trees, lamps, benches — never the stairs or a gate.
+    for (const k of oldTownBlocks()) blocked.add(k);
+  }
   if (kind === 'arcade') {
     // Cabinets, game tables, the counters and the furniture.
-    for (const k of arcadeBlocks()) blocked.add(k);
+    for (const k of arcadeBlocks(interiorPlan('arcade') ? interiorBlocks('arcade') : null)) {
+      const [x, y] = k.split(',').map(Number);
+      // Never a doorway (the restrooms' door, in their station's art).
+      if (!townDoorwayAtTile(kind, x ?? -1, y ?? -1)) blocked.add(k);
+    }
+  }
+  if (townSceneInterior(kind)) {
+    // The furniture; never a doorway further in.
+    for (const k of interiorBlocks(kind)) {
+      const [x, y] = k.split(',').map(Number);
+      if (!townDoorwayAtTile(kind, x ?? -1, y ?? -1)) blocked.add(k);
+    }
   }
   for (let x = 0; x < w; x++) {
     for (let y = 0; y < h; y++) if (barrierAt(kind, x, y)) block(x, y);
@@ -198,6 +217,11 @@ function buildSceneMap(
 const N = TOWN_NEIGHBORHOOD_LAYOUT;
 const S = TOWN_SQUARE_LAYOUT;
 
+/** Inside town's buildings: the lamplit dark beyond their walls. */
+const INTERIOR_MAPS = Object.fromEntries(
+  TOWN_INTERIOR_KINDS.map((kind) => [kind, buildSceneMap(kind, 0x1c1814, false, [])]),
+) as Record<TownInteriorKind, SceneMap>;
+
 /** Around an outdoor map: a deeper shade of the sheet's grass. */
 const GRASS_EDGE = 0x5f9446;
 
@@ -206,11 +230,14 @@ export const SCENE_MAPS: Record<TownSceneKind, SceneMap> = {
   home: buildSceneMap('home', 0x241a14, false, []),
   // The arcade's neon-lit dark.
   arcade: buildSceneMap('arcade', 0x120c22, false, []),
+  ...INTERIOR_MAPS,
   neighborhood: buildSceneMap('neighborhood', GRASS_EDGE, true, [
     // Inside the fence is the owner's to design (their layout); the pond stays.
     ...perimeterForest(N.w, N.h, true),
     { type: 'pond', tx: 23, ty: 15 },
   ]),
+  // Out along the train line: the edges are trees, the track and the terraces.
+  oldTown: buildSceneMap('oldTown', GRASS_EDGE, true, []),
   square: buildSceneMap(
     'square',
     GRASS_EDGE,

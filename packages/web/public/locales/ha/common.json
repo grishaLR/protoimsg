@@ -183,7 +183,7 @@
     },
     "scenes": {
       "home": {
-        "chip": "Gidanka · mutanenka na kusa suna ganinka a kan layi",
+        "chip": "Gidanka · na sirri",
         "enter": "Kana gida. Babu mai shigowa sai ka bar shi."
       },
       "neighborhood": {
@@ -218,6 +218,126 @@
         "chip": "Dakin Wasanni · kowa",
         "enter": "Dakin wasanni. Kowa zai iya ganin ka a nan, kuma za ka iya magana idan kuna kusa.",
         "chipFof": "Dakin Wasanni · abokan abokai"
+      },
+      "theater": {
+        "chip": "Gidan Wasan Kwaikwayo · kowa",
+        "chipFof": "Gidan Wasan Kwaikwayo · abokan abokai",
+        "enter": "Gidan Wasan Kwaikwayo. Kowa zai iya ganin ka a nan, kuma za ka iya magana idan kuna kusa."
+      },
+      "homeGoods": {
+        "chip": "Kayan Gida · kowa",
+        "chipFof": "Kayan Gida · abokan abokai",
+        "enter": "Kayan Gida. Kowa zai iya ganin ka a nan, kuma za ka iya magana idan kuna kusa."
+      },
+      "gallery": {
+        "chip": "Gidan Zane-zane · kowa",
+        "chipFof": "Gidan Zane-zane · abokan abokai",
+        "enter": "Gidan Zane-zane. Kowa zai iya ganin ka a nan, kuma za ka iya magana idan kuna kusa."
+      },
+      "grocery": {
+        "chip": "Kantin Kayan Abinci · kowa",
+        "chipFof": "Kantin Kayan Abinci · abokan abokai",
+        "enter": "Kantin Kayan Abinci. Kowa zai iya ganin ka a nan, kuma za ka iya magana idan kuna kusa."
+      },
+      "petStore": {
+        "chip": "Shagon Dabbobi · kowa",
+        "chipFof": "Shagon Dabbobi · abokan abokai",
+        "enter": "Shagon Dabbobi. Kowa zai iya ganin ka a nan, kuma za ka iya magana idan kuna kusa."
+      },
+      "carDealer": {
+        "chip": "Dillalin Motoci · kowa",
+        "chipFof": "Dillalin Motoci · abokan abokai",
+        "enter": "Dillalin Motoci. Kowa zai iya ganin ka a nan, kuma za ka iya magana idan kuna kusa."
+      },
+      "mechanic": {
+        "chip": "Makanike · kowa",
+        "chipFof": "Makanike · abokan abokai",
+        "enter": "Makanike. Kowa zai iya ganin ka a nan, kuma za ka iya magana idan kuna kusa."
+      },
+      "nursery": {
+        "chip": "Lambu da Gandun Shuka · kowa",
+        "chipFof": "Lambu da Gandun Shuka · abokan abokai",
+        "enter": "Lambu da Gandun Shuka. Kowa zai iya ganin ka a nan, kuma za ka iya magana idan kuna kusa."
+      },
+      "screen1": {
+        "chip": "Zaure 1 · kowa",
+        "chipFof": "Zaure 1 · abokan abokai",
+        "enter": "Zaure 1. Kowa zai iya ganin ka a nan, kuma za ka iya magana idan kuna kusa."
+      },
+      "screen2": {
+        "chip": "Zaure 2 · kowa",
+        "chipFof": "Zaure 2 · abokan abokai",
+        "enter": "Zaure 2. Kowa zai iya ganin ka a nan, kuma za ka iya magana idan kuna kusa."
+      },
+      "screen3": {
+        "chip": "Zaure 3 · kowa",
+        "chipFof": "Zaure 3 · abokan abokai",
+        "enter": "Zaure 3. Kowa zai iya ganin ka a nan, kuma za ka iya magana idan kuna kusa."
+      },
+      "theaterHall": {
+        "chip": "Hanyar gidan wasan kwaikwayo · kowa",
+        "chipFof": "Hanyar gidan wasan kwaikwayo · abokan abokai",
+        "enter": "Hanyar gidan wasan kwaikwayo. Kowa zai iya ganin ka a nan, kuma za ka iya magana idan kuna kusa."
+      },
+      "screen4": {
+        "chip": "Zaure 4 · kowa",
+        "chipFof": "Zaure 4 · abokan abokai",
+        "enter": "Zaure 4. Kowa zai iya ganin ka a nan, kuma za ka iya magana idan kuna kusa."
+      },
+      "screen5": {
+        "chip": "Zaure 5 · kowa",
+        "chipFof": "Zaure 5 · abokan abokai",
+        "enter": "Zaure 5. Kowa zai iya ganin ka a nan, kuma za ka iya magana idan kuna kusa."
+      },
+      "screen6": {
+        "chip": "Zaure 6 · kowa",
+        "chipFof": "Zaure 6 · abokan abokai",
+        "enter": "Zaure 6. Kowa zai iya ganin ka a nan, kuma za ka iya magana idan kuna kusa."
+      },
+      "screen7": {
+        "chip": "Zaure 7 · kowa",
+        "chipFof": "Zaure 7 · abokan abokai",
+        "enter": "Zaure 7. Kowa zai iya ganin ka a nan, kuma za ka iya magana idan kuna kusa."
+      },
+      "screen8": {
+        "chip": "Zaure 8 · kowa",
+        "chipFof": "Zaure 8 · abokan abokai",
+        "enter": "Zaure 8. Kowa zai iya ganin ka a nan, kuma za ka iya magana idan kuna kusa."
+      },
+      "screen9": {
+        "chip": "Zaure 9 · kowa",
+        "chipFof": "Zaure 9 · abokan abokai",
+        "enter": "Zaure 9. Kowa zai iya ganin ka a nan, kuma za ka iya magana idan kuna kusa."
+      },
+      "greenhouse": {
+        "chip": "Gidan shuke-shuke · kowa",
+        "chipFof": "Gidan shuke-shuke · abokan abokai",
+        "enter": "Gidan shuke-shuke. Kowa zai iya ganin ka a nan, kuma za ka iya magana idan kuna kusa."
+      },
+      "station": {
+        "chip": "Tashar Tsakiyar Gari · kowa",
+        "chipFof": "Tashar Tsakiyar Gari · abokan abokai",
+        "enter": "Tashar Tsakiyar Gari. Kowa zai iya ganinka a nan, kuma za ka iya magana idan kana kusa."
+      },
+      "oldTown": {
+        "chip": "Tsohon Gari · kowa",
+        "chipFof": "Tsohon Gari · abokan abokai",
+        "enter": "Tsohon Gari. Kowa zai iya ganinka a nan, kuma za ka iya magana idan kana kusa."
+      },
+      "arcadeRestroom": {
+        "chip": "Banɗakuna · kowa",
+        "chipFof": "Banɗakuna · abokan abokai",
+        "enter": "Banɗakuna. Kowa zai iya ganin ka a nan, kuma za ka iya magana idan kuna kusa."
+      },
+      "otAntiques": {
+        "chip": "Kayan Tarihi na Tsohon Gari · kowa",
+        "chipFof": "Kayan Tarihi na Tsohon Gari · abokan abokai",
+        "enter": "Kayan Tarihi na Tsohon Gari. Kowa zai iya ganinka a nan, kuma za ka iya magana idan kana kusa."
+      },
+      "otGarden": {
+        "chip": "Cibiyar Lambu ta Tsohon Gari · kowa",
+        "chipFof": "Cibiyar Lambu ta Tsohon Gari · abokan abokai",
+        "enter": "Cibiyar Lambu ta Tsohon Gari. Kowa zai iya ganinka a nan, kuma za ka iya magana idan kana kusa."
       }
     },
     "doors": {
@@ -249,6 +369,29 @@
       },
       "leaveArcade": {
         "tooltip": "Koma dandalin gari."
+      },
+      "lobby": {
+        "label": "Harabar shiga",
+        "tooltip": "Koma harabar gidan sinima."
+      },
+      "screen": {
+        "label": "Zaure {{n}}",
+        "tooltip": "Shiga zaure {{n}}."
+      },
+      "screenShowing": {
+        "tooltip": "Allo na {{n}}: {{title}} ({{handle}})"
+      },
+      "theaterHall": {
+        "label": "Ƙarin fuska",
+        "tooltip": "Bi hanyar zuwa ƙarin fuska."
+      },
+      "hallway": {
+        "label": "Hanya",
+        "tooltip": "Koma zuwa hanyar."
+      },
+      "oldTown": {
+        "label": "Tsohon Gari",
+        "tooltip": "Koma titin Tsohon Gari."
       }
     },
     "buildings": {
@@ -276,8 +419,8 @@
         "jukebox": "Akwatin kiɗa",
         "pool": "Pool",
         "airHockey": "Hockey na iska",
-        "pingPong": "Kwallon tebur",
-        "foosball": "Kwallon kafa ta tebur",
+        "skeeBall": "Skee-ball",
+        "basketball": "Kwallon kwando",
         "concessions": "Kayan ciye-ciye",
         "prizes": "Teburin kyaututtuka",
         "restrooms": "Bandakuna"
@@ -285,7 +428,18 @@
       "soon": "Ana zuwa nan ba da jimawa ba.",
       "restrooms": "Bandakuna na kowane jinsi.",
       "play": "Yi wasan {{name}}",
-      "playHint": "Danna E ko taɓa"
+      "playHint": "Danna E ko taɓa",
+      "close": "Rufe",
+      "watch": {
+        "live": "Kai tsaye",
+        "last": "Na ƙarshe: {{name}} · {{score}}",
+        "top": "Maki mafi girma",
+        "noScores": "Babu maki tukuna",
+        "gameOver": "Wasa ya ƙare",
+        "prompt": "Kalli {{name}} yana wasan {{game}}",
+        "title": "Ana kallon {{game}}",
+        "notice": "Kowa da ke cikin dakin wasanni zai iya zuwa ya kalli wasanka."
+      }
     },
     "signpost": {
       "label": "Ƙarin unguwanni",
@@ -418,7 +572,7 @@
       "remove": "Cire",
       "done": "An gama",
       "retry": "Sake gwadawa",
-      "hint": "Danna don sanyawa, ko danna kaya don matsar da shi. Danna dama yana cirewa. Maɓallai: R don juyawa, E don ɗauka, Enter don sanyawa, Delete don cirewa, [ ] don sauya kaya.",
+      "hint": "Danna don ajiyewa. Danna wani abu don zaɓe shi; ja shi don motsa shi. Maɓallai: R juyawa, E ɗauka, Enter ajiyewa, Delete cirewa, [ ] canza abu.",
       "hintCarrying": "Danna inda zai tafi (ko danna Enter). R don juya shi, Delete don cire shi, Escape don mayar da shi.",
       "full": "Wannan shi ne iyakar kayan da wuri zai iya ɗauka. Cire ɗaya don sanya wani.",
       "saving": "Ana adanawa…",
@@ -458,7 +612,38 @@
         "chest": "Akwati",
         "barrel": "Ganga",
         "wildflowers": "Furannin daji",
-        "wardrobe": "Akwatin tufafi"
+        "wardrobe": "Akwatin tufafi",
+        "screen": "Allon watsa shirye-shirye",
+        "kitchenCounter": "Teburin kicin",
+        "stove": "Murhu",
+        "fridge": "Firji",
+        "kitchenSink": "Sink na kicin",
+        "kitchenIsland": "Tsibirin kicin",
+        "diningChair": "Kujerar cin abinci",
+        "bathtub": "Bahon wanka",
+        "toilet": "Bayan gida",
+        "bathSink": "Sink na wanka",
+        "shower": "Shawa",
+        "washer": "Injin wanki",
+        "tallBookcase": "Dogon akwatin littattafai",
+        "readingChair": "Kujerar karatu",
+        "floorLamp": "Fitilar ƙasa",
+        "fireplace": "Murhun ɗumi",
+        "bigPlant": "Babban shuka",
+        "diningTable": "Teburin cin abinci",
+        "wall": "Bango",
+        "door": "Ƙofa",
+        "floorOak": "Ƙasan katakon oak",
+        "floorParquet": "Parke",
+        "floorWalnut": "Ƙasan katakon goro",
+        "floorCherry": "Ƙasan katakon ceri",
+        "floorBoards": "Katakai masu duhu",
+        "floorGrey": "Katakai masu toka",
+        "floorChecker": "Allon dara",
+        "floorBath": "Tayil na banɗaki",
+        "floorMosaic": "Tayil na mozaik",
+        "floorMarble": "Marmara",
+        "floorStone": "Dutse"
       },
       "consent": {
         "title": "Adana tsarinka",
@@ -481,7 +666,31 @@
         "look": "Yadda {{title}} ke bayyana",
         "lookIcon": "Alama",
         "lookWorn": "Sanye"
-      }
+      },
+      "styleYard": "Salon gida",
+      "styleHome": "Salon ɗakuna",
+      "styles": {
+        "suburb": "Unguwar bayan gari",
+        "georgian": "Na Georgia",
+        "villa": "Villa ta zamani",
+        "cottage": "Ƙaramin gidan karkara"
+      },
+      "hintPaint": "Danna ka ja don shafa · danna dama (ko Cire) don cirewa",
+      "categories": {
+        "collected": "Tarinka",
+        "living": "Falo",
+        "kitchen": "Kicin da cin abinci",
+        "bedroom": "Ɗakin kwana",
+        "bath": "Banɗaki",
+        "plants": "Shuke-shuke",
+        "storage": "Shelf da ajiya",
+        "outdoor": "Waje",
+        "floors": "Ƙasa",
+        "structure": "Bango da ƙofofi"
+      },
+      "search": "Nemi kayayyaki",
+      "noResults": "Babu abin da ya dace.",
+      "selected": "An zaɓa: {{name}}"
     },
     "sprite": {
       "borrowed": "A yanzu kana aron sprite na asali don haruffanka.",
@@ -581,6 +790,182 @@
         "teamSave": "Sa suna",
         "nameRejected": "Ba a yarda da wannan sunan ba. Gwada wani.",
         "openRack": "{{name}} bai jera ƙwallaye ba tukuna, don haka kowa a teburin zai iya."
+      }
+    },
+    "race": {
+      "someone": "Wani",
+      "you": "Kai",
+      "close": "Rufe",
+      "free": "A buɗe",
+      "waitlist": "Jerin jira",
+      "nobodyWaiting": "Babu mai jira.",
+      "join": "Ɗauki layi",
+      "joinList": "Shiga jerin jira",
+      "leave": "Bar layin",
+      "leaveList": "Fita daga jerin",
+      "start": "Fara",
+      "power": "Ƙarfi (Sarari)",
+      "clock": "{{s}}s",
+      "points": "maki {{score}}",
+      "nextUp": "Zai yi wasa a zagaye na gaba",
+      "open": "Je wani layi don yin wasa.",
+      "ready": "Danna Fara idan ka shirya. Duk wanda ke kan layi zai iya.",
+      "readyOther": "Ana jiran wani a kan layi ya danna Fara.",
+      "queued": "Kai ne na {{n}} a jerin jira.",
+      "countdown": "Za a fara cikin {{s}}…",
+      "nextRound": "Ana cikin wani zagaye. Kana cikin na gaba.",
+      "watching": "Ana cikin wani zagaye.",
+      "won": "{{names}} ya ci da maki {{score}}! Wanda ya ci yana tsayawa.",
+      "scored": "Ka samu maki {{points}} (jimilla {{total}}).",
+      "missed": "Babu maki wannan karon (jimilla {{total}})."
+    },
+    "skeeBall": {
+      "title": "Skee-ball",
+      "canvasLabel": "Layukan skee-ball guda uku",
+      "lanes": "Layuka",
+      "lane": "Layi {{n}}",
+      "balls": "Ƙwallaye: {{n}}/{{total}}",
+      "yourTurn": "Mirgina! Ƙwallaye da suka rage: {{left}}.",
+      "done": "An mirgina duka tara. Ana jiran sauran.",
+      "throw": "Mirgina (Sarari)",
+      "aimLeft": "Nufi hagu",
+      "aimRight": "Nufi dama",
+      "help": "Ɗauki layi, sannan ka danna Fara (duk wanda ke kan layi zai iya). Kowa yana mirgina ƙwallaye tara a lokaci ɗaya, kuma mafi yawan maki ya ci. Ka nufa da maɓallan kibiya ko ta motsawa a kan layinka; Sarari yana fara ma'aunin ƙarfi, Sarari kuma yana mirginawa — ko ka danna ka riƙe a kan layinka sannan ka saki. Zobba suna ba da maki 10 zuwa 50, ramukan kusurwa 100."
+    },
+    "basketball": {
+      "title": "Kwallon kwando",
+      "canvasLabel": "Kwanduna uku na kwallon kwando",
+      "lanes": "Kwanduna",
+      "lane": "Kwando {{n}}",
+      "shots": "Jefe-jefe: {{n}}",
+      "yourTurn": "Jefa! Kowane kwando maki 2 ne.",
+      "hot": "Daƙiƙun ƙarshe! Kowane kwando maki 3 ne.",
+      "throw": "Jefa (Sarari)",
+      "flatter": "Ƙasa-ƙasa",
+      "steeper": "Sama-sama",
+      "angle": "Kusurwa {{n}}°",
+      "help": "Ɗauki kwando, sannan ka danna Fara (duk wanda ke kan kwando zai iya). Kowa yana jefawa a lokaci ɗaya na daƙiƙa 45, kuma mafi yawan maki ya ci; kwandunan daƙiƙa 10 na ƙarshe maki 3 ne. Maɓallan kibiya na sama da ƙasa (ko motsawa sama da ƙasa a kan kwandonka) suna saita kusurwa; Sarari yana fara ma'aunin ƙarfi, Sarari kuma yana jefawa — ko ka danna ka riƙe a kan kwandonka sannan ka saki."
+    },
+    "screen": {
+      "title": "Allon {{name}}",
+      "titleYours": "Allonka",
+      "soundOn": "Kunna sauti",
+      "soundOff": "Kashe sauti",
+      "liveBadge": "KAI TSAYE",
+      "watchLive": "Kalli kai tsaye",
+      "past": "Shirye-shiryen da suka wuce",
+      "untitled": "Shiri marar suna",
+      "nothing": "Babu abin nunawa tukuna. Shirye-shirye daga stream.place suna bayyana a nan.",
+      "credit": "Shirye-shirye daga stream.place",
+      "privacy": "Shirye-shirye da hirarsu suna zuwa kai tsaye daga stream.place, wanda ke ganin adireshin IP ɗinka yayin kallo."
+    },
+    "theater": {
+      "room": "Allo na {{n}}",
+      "pastBadge": "SHIRIN DA YA WUCE",
+      "by": "daga {{handle}} a stream.place",
+      "open": "Buɗe a stream.place",
+      "chatLabel": "Hirar shirin {{handle}}",
+      "chatEmpty": "Babu saƙo tukuna. Ka gaisa!",
+      "chatPlaceholder": "Yi hira da {{handle}}…",
+      "chatSend": "Aika",
+      "chatAllow": "Kunna hira",
+      "chatAllowHint": "Don yin hira a nan, asusunka yana ba protoimsg izinin rubutu a hirar stream.place a madadinka. Za ka sake shiga.",
+      "chatFailed": "Ba a iya aikawa ba. Sake gwadawa.",
+      "chatPublic": "Hira a bayyane take a stream.place.",
+      "loading": "ana lodawa daga stream.place",
+      "chatShow": "Hira",
+      "chatHide": "Ɓoye hira",
+      "someone": "wani",
+      "remoteYours": "Rimot yana hannunka.",
+      "remoteFree": "Rimot a buɗe yake, kowa zai iya ɗauka.",
+      "remoteHeld": "Rimot yana hannun {{name}}.",
+      "freeEmpty": "Babu abin da ake kunnawa tukuna.",
+      "offeredYou": "{{name}} yana ba ka rimot.",
+      "offerAccept": "Karɓa",
+      "offerDecline": "A’a, na gode",
+      "remoteTake": "Ɗauki rimot",
+      "choose": "Zaɓi shiri",
+      "play": "Kunna",
+      "pause": "Dakata",
+      "scrub": "Daga ina za a kunna",
+      "offerWaiting": "Ana jiran {{name}} ya karɓi rimot…",
+      "pass": "Ba da rimot ga…",
+      "pickTitle": "Zaɓi shirin da ya wuce",
+      "pickClose": "Rufe",
+      "pickSearch": "Nemi mutum da sunan mai amfani",
+      "pickFind": "Nema",
+      "pickBack": "← Kowa",
+      "pickLoading": "Ana lodawa…",
+      "pickNobody": "Ba a sami shirye-shiryensu da suka wuce ba.",
+      "pickNone": "Babu shirye-shiryen da suka wuce tukuna.",
+      "pickFollowing": "Waɗanda kake bi",
+      "pickEveryone": "Kowa",
+      "pickEmpty": "Babu shirye-shiryen da suka wuce da za a zaɓa yanzu.",
+      "pickCount": "Shirye-shiryen da suka wuce: {{count}}",
+      "freeTitle": "Allon a buɗe yake!",
+      "freeHint": "Zaɓi rikodi don kunnawa",
+      "freeDoor": "A buɗe",
+      "freeHintYours": "Rimot yana hannunka: zaɓi rikodi don kowa da ke nan.",
+      "freeHintTake": "Ɗauki rimot ka zaɓi rikodi.",
+      "freeHintHeld": "{{name}} yana da rimot kuma yana zaɓar abin da za a kunna.",
+      "failedTitle": "Ba a iya loda wannan shirin ba",
+      "failedHint": "stream.place bai amsa ba. Sake gwadawa nan ba da jimawa ba.",
+      "retry": "Sake gwadawa"
+    },
+    "loading": "Ana buɗe gari…",
+    "station": {
+      "title": "Ina za a je?",
+      "hint": "Zaɓi tasha ka tafi can.",
+      "downtown": "Tsakiyar gari",
+      "home": "Unguwarka",
+      "homeHint": "Kai tsaye zuwa ƙofarka",
+      "close": "Rufe",
+      "riding": "Tasha ta gaba: {{stop}}",
+      "downtownHint": "Fili, shaguna da gidan wasan kwaikwayo",
+      "oldTown": "Tsohon Gari",
+      "oldTownHint": "Gidaje a jere da Lambu",
+      "chinatown": "Unguwar Sinawa",
+      "waterfront": "Bakin ruwa",
+      "park": "Wurin shakatawa",
+      "here": "Kana nan",
+      "soonTag": "Nan gaba"
+    },
+    "collect": {
+      "kinds": {
+        "furniture": "Kayan daki",
+        "lighting": "Fitila",
+        "plants": "Shuka",
+        "decor": "Kayan ado",
+        "rugs": "Kafet",
+        "garden": "Kayan ado na lambu",
+        "fences": "Shinge",
+        "paving": "Shimfiɗa"
+      },
+      "shops": {
+        "antiques": "Kayan Tarihi na Tsohon Gari",
+        "garden": "Cibiyar Lambu ta Tsohon Gari"
+      },
+      "prompt": "Duba {{shop}}",
+      "close": "Rufe",
+      "collect": "Tara",
+      "collected": "An tara",
+      "remove": "Cire daga tarinka",
+      "count": "An tara {{count}} cikin {{max}}",
+      "nearlyFull": "Tarinka ya kusa cika. Ka samar da wuri ta cire abin da ba ka amfani da shi.",
+      "full": "Tarinka ya cika. Cire wani abu don ka ƙara tarawa.",
+      "all": "Komai",
+      "mine": "Tarinka",
+      "loading": "Ana buɗe shagon…",
+      "failed": "Shagon bai buɗe ba. Sake gwadawa nan da ɗan lokaci.",
+      "saveFailed": "Ba a iya ajiye tarinka ba. Sake gwadawa.",
+      "placed": "An ajiye wannan a gidanka ko farfajiyarka. Cire shi zai cire shi daga can ma.",
+      "confirmRemove": "Cire shi",
+      "keep": "Ajiye shi",
+      "empty": "Babu komai a nan tukuna.",
+      "consent": {
+        "body": "Tarawa yana ajiyewa a asusunka, kuma yana buƙatar izinin da wannan shiga bai da shi tukuna. Sake shiga don ba da izinin.",
+        "allow": "Sake shiga",
+        "notNow": "Ba yanzu ba"
       }
     }
   },

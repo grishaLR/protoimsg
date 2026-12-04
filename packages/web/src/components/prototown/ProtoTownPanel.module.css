@@ -43,7 +43,7 @@
   font-weight: 700;
   color: var(--color-base-content);
   background: var(--color-base-100);
-  border: var(--cm-space-0.5) solid var(--color-primary);
+  border: var(--cm-space-0-5) solid var(--color-primary);
   border-radius: var(--cm-radius-sm);
   box-shadow: var(--cm-raised);
   user-select: none;
@@ -67,6 +67,23 @@
   opacity: 1;
 }
 
+/* Riding a train: the fade holds a moment longer, with where you're headed. */
+.fadeRide {
+  display: grid;
+  place-items: center;
+  background: var(--cm-town-fade-indoors);
+}
+
+.rideNote {
+  padding: var(--cm-space-3) var(--cm-space-6);
+  font-size: var(--cm-text-sm);
+  font-weight: 700;
+  color: var(--color-base-content);
+  background: var(--color-base-100);
+  border-radius: var(--cm-radius-md);
+  box-shadow: var(--cm-raised);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .fade {
     transition: none;
@@ -84,7 +101,7 @@
   line-height: var(--cm-leading-snug);
   color: var(--color-base-content);
   background: var(--color-base-100);
-  border: var(--cm-space-0.5) solid var(--color-base-300);
+  border: var(--cm-space-0-5) solid var(--color-base-300);
   border-radius: var(--cm-radius-sm);
   box-shadow: var(--cm-raised);
   pointer-events: auto;
@@ -123,7 +140,7 @@
   font-size: var(--cm-text-xs);
   color: var(--color-base-content);
   background: var(--color-base-100);
-  border: var(--cm-space-0.5) solid var(--color-base-300);
+  border: var(--cm-space-0-5) solid var(--color-base-300);
   border-radius: var(--cm-radius-sm);
   box-shadow: var(--cm-raised);
   pointer-events: none;
@@ -146,7 +163,7 @@
   font-size: var(--cm-text-sm);
   color: var(--color-base-content);
   background: var(--color-base-100);
-  border: var(--cm-space-0.5) solid var(--color-base-300);
+  border: var(--cm-space-0-5) solid var(--color-base-300);
   border-radius: var(--cm-radius-md);
 }
 
@@ -160,7 +177,7 @@
   font-size: var(--cm-text-sm);
   color: var(--color-primary-content);
   background: var(--color-primary);
-  border: var(--cm-space-0.5) solid var(--color-base-300);
+  border: var(--cm-space-0-5) solid var(--color-base-300);
   border-radius: var(--cm-radius-md);
   box-shadow: var(--cm-raised);
   cursor: pointer;
@@ -190,7 +207,7 @@
   font-size: var(--cm-text-xs);
   color: var(--color-base-content);
   background: var(--color-base-100);
-  border: var(--cm-space-0.5) solid var(--color-base-300);
+  border: var(--cm-space-0-5) solid var(--color-base-300);
   border-radius: var(--cm-radius-sm);
   box-shadow: var(--cm-raised);
 }
@@ -217,7 +234,7 @@
   font-size: var(--cm-text-xs);
   color: var(--color-base-content);
   background: var(--color-base-100);
-  border: var(--cm-space-0.5) solid var(--color-base-300);
+  border: var(--cm-space-0-5) solid var(--color-base-300);
   border-radius: var(--cm-radius-md);
   box-shadow: var(--cm-raised);
   cursor: pointer;
@@ -299,9 +316,9 @@
 
 .srOnly {
   position: absolute;
-  inline-size: var(--cm-space-0.5);
-  block-size: var(--cm-space-0.5);
-  margin: calc(-1 * var(--cm-space-0.5));
+  inline-size: var(--cm-space-0-5);
+  block-size: var(--cm-space-0-5);
+  margin: calc(-1 * var(--cm-space-0-5));
   padding: var(--cm-space-0);
   overflow: hidden;
   clip-path: inset(50%);
@@ -315,7 +332,7 @@
   aspect-ratio: 4 / 3;
   overflow: hidden;
   background: var(--color-base-300);
-  border: var(--cm-space-0.5) solid var(--color-primary);
+  border: var(--cm-space-0-5) solid var(--color-primary);
   border-radius: var(--cm-radius-md);
   box-shadow: var(--cm-raised);
 }
@@ -350,7 +367,7 @@
   font-size: var(--cm-text-xs);
   color: inherit;
   background: none;
-  border: var(--cm-space-0.5) solid var(--color-base-300);
+  border: var(--cm-space-0-5) solid var(--color-base-300);
   border-radius: var(--cm-radius-sm);
   cursor: pointer;
 }
@@ -400,7 +417,7 @@
   line-height: var(--cm-leading-snug);
   color: var(--color-base-content);
   background: var(--color-base-100);
-  border: var(--cm-space-0.5) solid var(--color-base-300);
+  border: var(--cm-space-0-5) solid var(--color-base-300);
   border-radius: var(--cm-radius-sm);
   box-shadow: var(--cm-raised);
   transform: translate(-50%, var(--cm-space-6));
@@ -420,7 +437,7 @@
   text-align: center;
   color: var(--color-base-content);
   background: var(--color-base-100);
-  border: var(--cm-space-0.5) solid var(--color-base-300);
+  border: var(--cm-space-0-5) solid var(--color-base-300);
   border-radius: var(--cm-radius-sm);
   box-shadow: var(--cm-raised);
   pointer-events: none;

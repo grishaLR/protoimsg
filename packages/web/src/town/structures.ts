@@ -4,12 +4,18 @@ import {
   TOWN_ARCADE_STATION_IDS,
   TOWN_BUILDING_IDS,
   TOWN_HOME_LAYOUT,
+  TOWN_INTERIOR_LAYOUTS,
+  TOWN_LAYOUTS,
   TOWN_NEIGHBORHOOD_LAYOUT,
+  TOWN_OLD_TOWN_LAYOUT,
+  TOWN_SHOP_IDS,
+  TOWN_SHOP_KINDS,
   TOWN_SQUARE_LAYOUT,
   TOWN_TILE,
   townBuiltin,
   townFootprint,
   townRotation,
+  townSceneInterior,
 } from '@protoimsg/shared';
 import type {
   TownArcadeStationId,
@@ -17,10 +23,13 @@ import type {
   TownGate,
   TownPlacement,
   TownSceneKind,
+  TownShopId,
 } from '@protoimsg/shared';
 import {
   ARCADE_DECOR,
   ARCADE_SHEET_ART,
+  arcadeStationLabelled,
+  POOL_CHALKBOARD,
   STATION_PACK,
   stationPackHeight,
   type ArcadePaintedDecor,
@@ -422,6 +431,11 @@ function buildProp(art: OpenPixels, p: Prop): Sprite {
   return s;
 }
 
+/** The square's parked cars (the lot, the garage, the food trucks). */
+export function buildParkedCars(cars: TownCars): Sprite[] {
+  return SQUARE_CARS.map((c) => buildCar(cars, c));
+}
+
 /** A parked car, sorted with the row its back end is on. */
 function buildCar(cars: TownCars, c: ParkedCar): Sprite {
   const s = cars.sprite(c);
@@ -571,13 +585,20 @@ function buildArcadeShell(pack: ArcadePack): Container[] {
   return out;
 }
 
-/** Without the pack (it didn't load): the sheet's walls, as at home, on a plain floor. */
-function buildArcadeShellFallback(art: OpenPixels): Container[] {
-  const A = TOWN_ARCADE_LAYOUT;
+/**
+ * Without its own art: the sheet's walls, as at home, on a plain floor — the
+ * arcade without its pack, and town's other rooms without the SCKR art.
+ */
+function buildShellFallback(
+  art: OpenPixels,
+  A: { w: number; h: number; door: { x: number; y: number; w: number } },
+): Container[] {
   const out: Container[] = [];
   const floor = art.tiled('floor', 1, 2, A.w - 2, A.h - 3);
   floor.zIndex = FLOOR_Z;
-  out.push(floor);
+  const doorway = art.tiled('floor', A.door.x, A.door.y, A.door.w, 1);
+  doorway.zIndex = FLOOR_Z;
+  out.push(floor, doorway);
   wallRun(art, 0, A.w, 0, out);
   for (let tx = 1; tx < A.w - 1; tx++) {
     const id: FrameId = tx === 1 ? 'paperL' : tx === A.w - 2 ? 'paperR' : 'paperM';
@@ -590,9 +611,29 @@ function buildArcadeShellFallback(art: OpenPixels): Container[] {
   return out;
 }
 
+/**
+ * What the arcade keeps from before when it's drawn in the SCKR art: the
+ * pool table (painted, as the pool game shows it) and the waitlist's easel.
+ */
+export function buildArcadeKept(art: OpenPixels): Container[] {
+  const A = TOWN_ARCADE_LAYOUT;
+  const out: Container[] = [];
+  const r = A.stations.pool;
+  const pool = STATION_ART.pool;
+  if (pool) {
+    const node = placePainting(art, 'station:pool', pool, r);
+    node.zIndex = rowZ(r.y + r.h - 1);
+    out.push(node);
+  }
+  const easel = placePainting(art, 'decor:chalkboard', DECOR_ART.chalkboard, POOL_CHALKBOARD);
+  easel.zIndex = rowZ(POOL_CHALKBOARD.y + POOL_CHALKBOARD.h - 1);
+  out.push(easel);
+  return out;
+}
+
 function buildArcade(art: OpenPixels, pack: ArcadePack | null): Container[] {
   const A = TOWN_ARCADE_LAYOUT;
-  const out = pack ? buildArcadeShell(pack) : buildArcadeShellFallback(art);
+  const out = pack ? buildArcadeShell(pack) : buildShellFallback(art, A);
   for (let tx = A.door.x; tx < A.door.x + A.door.w; tx++) {
     const mat = art.sprite('mat', tx * T, (A.door.y - 1) * T);
     mat.zIndex = GROUND_Z;
@@ -656,6 +697,7 @@ export function buildStructures(
   if (kind === 'home') return buildHome(art);
   if (kind === 'neighborhood') return buildNeighborhood(art);
   if (kind === 'arcade') return buildArcade(art, pack);
+  if (townSceneInterior(kind)) return buildShellFallback(art, TOWN_INTERIOR_LAYOUTS[kind]);
   return buildSquare(art, openSlots, hasSignpost, cars);
 }
 
@@ -694,6 +736,8 @@ export type SignId =
   | `gate:${string}`
   | `building:${TownBuildingId}`
   | `station:${TownArcadeStationId}`
+  /** A district shop, over its door. */
+  | `shop:${TownShopId}`
   /** Not floating: the name board on a building's front (see marquee.ts). */
   | `marquee:${TownBuildingId}`
   | 'signpost';
@@ -715,6 +759,8 @@ export function sceneSigns(
   kind: TownSceneKind,
   gates: readonly TownGate[],
   hasMore: boolean,
+  /** The arcade's stations' heights in world px, when drawn in other art than the pack's. */
+  stationHeightOf?: (id: TownArcadeStationId) => number | null,
 ): SignSpec[] {
   if (kind === 'home') {
     // On the door itself — just above it is where you stand (and your name tag).
@@ -738,8 +784,10 @@ export function sceneSigns(
       },
     ];
     for (const id of TOWN_ARCADE_STATION_IDS) {
+      // Only what you can play or use is labelled.
+      if (!arcadeStationLabelled(id)) continue;
       const r = A.stations[id];
-      const packHeight = stationPackHeight(id);
+      const packHeight = stationHeightOf ? stationHeightOf(id) : stationPackHeight(id);
       const drawn = STATION_ART[id];
       const p = packHeight !== null ? { h: packHeight } : drawn;
       // Over its art — the restrooms' just below their doors, on the floor.
@@ -761,6 +809,36 @@ export function sceneSigns(
     }
     return signs;
   }
+  if (townSceneInterior(kind)) {
+    // The way out on the door itself; doors further in, over their frames.
+    const L = TOWN_INTERIOR_LAYOUTS[kind];
+    const out = TOWN_LAYOUTS[kind].doorways[0]?.to ?? 'square';
+    return [
+      {
+        id: `door:${out}`,
+        x: (L.door.x + 1) * TOWN_TILE,
+        y: (L.door.y + 0.5) * TOWN_TILE,
+        anchorY: 0.5,
+      },
+      ...L.inner.map(
+        (d): SignSpec =>
+          d.x === L.w - 1
+            ? // An opening in the side wall: on the floor before it, level with it.
+              {
+                id: `door:${d.to}`,
+                x: (d.x - 1.5) * TOWN_TILE,
+                y: (d.y + d.h / 2) * TOWN_TILE,
+                anchorY: 0.5,
+              }
+            : {
+                id: `door:${d.to}`,
+                x: (d.x + d.w / 2) * TOWN_TILE,
+                y: (d.y + 1) * TOWN_TILE + 2,
+                anchorY: 0,
+              },
+      ),
+    ];
+  }
   if (kind === 'neighborhood') {
     return [
       {
@@ -777,6 +855,19 @@ export function sceneSigns(
       },
     ];
   }
+  if (kind === 'oldTown') {
+    // Its shops' names, over their roofs.
+    return TOWN_SHOP_IDS.map((id) => {
+      const r = TOWN_OLD_TOWN_LAYOUT.shops[id];
+      return {
+        id: `shop:${id}`,
+        x: (r.x + r.w / 2) * TOWN_TILE,
+        y: r.y * TOWN_TILE - 2,
+        anchorY: 1,
+      };
+    });
+  }
+  // Everything below is the square's (every other kind is handled above).
   const signs: SignSpec[] = gates.map((g) => ({
     id: `gate:${g.owner}`,
     x: ((SL.gateSlots[g.slot] ?? 0) + 1) * TOWN_TILE,
@@ -784,9 +875,9 @@ export function sceneSigns(
     y: SL.fenceY * TOWN_TILE + 2,
     anchorY: 1,
   }));
-  // How each building's coming along, over its roof (the arcade's open: no sign).
+  // How each building's coming along, over its roof (the open ones have no sign).
   for (const id of TOWN_BUILDING_IDS) {
-    if (id === 'arcade') continue;
+    if (id === 'arcade' || (TOWN_SHOP_KINDS as readonly string[]).includes(id)) continue;
     const b = SL.buildings[id];
     signs.push({
       id: `building:${id}`,

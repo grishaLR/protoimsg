@@ -1,6 +1,22 @@
 import { z } from 'zod';
-import { LIMITS, BOT } from '@protoimsg/shared';
-import type { IceCandidateInit, PoolMessage } from '@protoimsg/shared';
+import { LIMITS, BOT, ARCADE_CABINET_MAX_BATCH } from '@protoimsg/shared';
+import { CABINET_MAX_INPUTS } from './arcade-cabinet.js';
+import type {
+  ArcadeCabinetMessage,
+  BasketballMessage,
+  IceCandidateInit,
+  PoolMessage,
+  SkeeBallMessage,
+  TheaterMessage,
+} from '@protoimsg/shared';
+import {
+  MAX_TICKS,
+  BB_ANGLE_MAX,
+  BB_ANGLE_MIN,
+  BB_MAX_POWER,
+  SKEE_AIM_MAX,
+  SKEE_MAX_POWER,
+} from '@protoimsg/game-sim';
 
 const MAX_BLOCK_LIST_SIZE = 10_000;
 
@@ -202,6 +218,8 @@ const townLayoutSaved = z.object({
   space: z.enum(['home', 'yard']),
 });
 
+const townCollectionSaved = z.object({ type: z.literal('town_collection_saved') });
+
 const townJoinAnswer = z.object({
   type: z.literal('town_join_answer'),
   requestId: z.string().min(1).max(64),
@@ -230,6 +248,141 @@ const pool = z.object({
     .optional(),
 });
 
+/**
+ * The arcade's race machines (skee-ball lanes, basketball hoops). Bounded
+ * here; `toSkeeBallMessage` / `toBasketballMessage` check each action carries
+ * what it needs, and the machine checks it's yours to do.
+ */
+const raceRound = z.number().int().min(0).max(1_000_000_000).optional();
+
+const skeeBall = z.object({
+  type: z.literal('skee_ball'),
+  action: z.enum(['look', 'join', 'leave', 'start', 'roll']),
+  round: raceRound,
+  roll: z
+    .object({
+      aim: z.number().int().min(-SKEE_AIM_MAX).max(SKEE_AIM_MAX),
+      power: z.number().int().min(1).max(SKEE_MAX_POWER),
+    })
+    .optional(),
+});
+
+const basketball = z.object({
+  type: z.literal('basketball'),
+  action: z.enum(['look', 'join', 'leave', 'start', 'shot']),
+  round: raceRound,
+  shot: z
+    .object({
+      angle: z.number().int().min(BB_ANGLE_MIN).max(BB_ANGLE_MAX),
+      power: z.number().int().min(1).max(BB_MAX_POWER),
+    })
+    .optional(),
+});
+
+/** A validated skee-ball message as its typed action, or null if it's missing a part. */
+export function toSkeeBallMessage(m: z.infer<typeof skeeBall>): SkeeBallMessage | null {
+  if (m.action !== 'roll') return { type: 'skee_ball', action: m.action };
+  return m.roll && m.round !== undefined
+    ? { type: 'skee_ball', action: 'roll', round: m.round, roll: m.roll }
+    : null;
+}
+
+/** A validated basketball message as its typed action, or null if it's missing a part. */
+export function toBasketballMessage(m: z.infer<typeof basketball>): BasketballMessage | null {
+  if (m.action !== 'shot') return { type: 'basketball', action: m.action };
+  return m.shot && m.round !== undefined
+    ? { type: 'basketball', action: 'shot', round: m.round, shot: m.shot }
+    : null;
+}
+
+/**
+ * The arcade's Hopper and Hurdles cabinets, from their player. Bounded here;
+ * `toArcadeCabinetMessage` checks each action carries what it needs (inputs
+ * in its game's format), and the cabinet checks it's yours and in order.
+ */
+const cabinetTick = z.number().int().min(0).max(MAX_TICKS);
+
+const arcadeCabinet = z.object({
+  type: z.literal('arcade_cabinet'),
+  action: z.enum(['look', 'start', 'input', 'end']),
+  station: z.enum(['hopper', 'hurdles']),
+  runId: z.string().min(1).max(64).optional(),
+  ticks: cabinetTick.optional(),
+  from: z.number().int().min(0).max(CABINET_MAX_INPUTS).optional(),
+  inputs: z
+    .array(z.union([cabinetTick, z.object({ t: cabinetTick, l: z.boolean(), r: z.boolean() })]))
+    .max(ARCADE_CABINET_MAX_BATCH)
+    .optional(),
+  score: z.number().int().min(0).max(100_000_000).optional(),
+});
+
+/** A validated cabinet message as its typed action, or null if it's missing a part. */
+export function toArcadeCabinetMessage(
+  m: z.infer<typeof arcadeCabinet>,
+): ArcadeCabinetMessage | null {
+  const type = 'arcade_cabinet';
+  const { station } = m;
+  switch (m.action) {
+    case 'look':
+      return { type, action: 'look', station };
+    case 'start':
+      return m.runId ? { type, action: 'start', station, runId: m.runId } : null;
+    case 'end':
+      return m.score !== undefined ? { type, action: 'end', station, score: m.score } : null;
+    case 'input': {
+      if (m.ticks === undefined || m.from === undefined || !m.inputs) return null;
+      const { ticks, from } = m;
+      if (station === 'hurdles') {
+        const jumps: number[] = [];
+        for (const e of m.inputs) {
+          if (typeof e !== 'number') return null;
+          jumps.push(e);
+        }
+        return { type, action: 'input', ticks, from, station, inputs: jumps };
+      }
+      const changes: { t: number; l: boolean; r: boolean }[] = [];
+      for (const e of m.inputs) {
+        if (typeof e === 'number') return null;
+        changes.push({ t: e.t, l: e.l, r: e.r });
+      }
+      return { type, action: 'input', ticks, from, station, inputs: changes };
+    }
+  }
+}
+
+/**
+ * A free screen's remote (the theater). Bounded here; `toTheaterMessage`
+ * checks each action carries what it needs, and the screens check it's yours.
+ */
+const theater = z.object({
+  type: z.literal('theater'),
+  action: z.enum(['pick', 'play', 'pause', 'seek', 'offer', 'answer', 'take']),
+  uri: z.string().min(1).max(300).optional(),
+  position: z.number().finite().min(0).max(172_800).optional(),
+  to: z.string().min(1).max(2048).optional(),
+  accept: z.boolean().optional(),
+});
+
+/** A validated theater message as its typed action, or null if it's missing a part. */
+export function toTheaterMessage(m: z.infer<typeof theater>): TheaterMessage | null {
+  switch (m.action) {
+    case 'pick':
+      return m.uri ? { type: 'theater', action: 'pick', uri: m.uri } : null;
+    case 'seek':
+      return m.position !== undefined
+        ? { type: 'theater', action: 'seek', position: m.position }
+        : null;
+    case 'offer':
+      return m.to ? { type: 'theater', action: 'offer', to: m.to } : null;
+    case 'answer':
+      return m.accept !== undefined
+        ? { type: 'theater', action: 'answer', accept: m.accept }
+        : null;
+    default:
+      return { type: 'theater', action: m.action };
+  }
+}
+
 /** A validated pool message as its typed action, or null if it's missing a part. */
 export function toPoolMessage(m: z.infer<typeof pool>): PoolMessage | null {
   switch (m.action) {
@@ -248,6 +401,10 @@ export function toPoolMessage(m: z.infer<typeof pool>): PoolMessage | null {
 
 const clientMessage = z.discriminatedUnion('type', [
   pool,
+  skeeBall,
+  basketball,
+  arcadeCabinet,
+  theater,
   statusChange,
   ping,
   requestCommunityPresence,
@@ -280,6 +437,7 @@ const clientMessage = z.discriminatedUnion('type', [
   townKnocking,
   townJoinAsk,
   townLayoutSaved,
+  townCollectionSaved,
   townJoinAnswer,
   townChat,
   townLeave,

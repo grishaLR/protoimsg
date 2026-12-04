@@ -1,7 +1,14 @@
 /** WebSocket message types — shared contract between server and client */
 import type { PoolCloth, PoolShotWire, PoolTableView } from './pool.js';
-import type { TownGate } from './town.js';
-import type { TownPlacement, TownSpace } from './town-build.js';
+import type {
+  BasketballShotWire,
+  BasketballView,
+  SkeeBallRollWire,
+  SkeeBallView,
+} from './arcadeRace.js';
+import type { ArcadeCabinetMessage, ArcadeCabinetView } from './arcadeCabinet.js';
+import type { TownGate, TownTheaterScreenView } from './town.js';
+import type { TownHouseStyle, TownPlacement, TownSpace } from './town-build.js';
 
 /** Portable ICE candidate — mirrors browser RTCIceCandidateInit without DOM dep */
 export interface IceCandidateInit {
@@ -181,6 +188,50 @@ export type PoolMessage = WsMessageBase & { type: 'pool' } & (
     | { action: 'shot'; seq: number; shot: PoolShotWire }
   );
 
+// Race machines (the arcade's skee-ball lanes and basketball hoops) Client → Server messages
+
+/**
+ * Ask something of the arcade's skee-ball lanes. Only from inside the arcade.
+ * `look` asks how they stand (opening the game), `join` steps up to a free
+ * lane (or onto the waitlist), `leave` steps away (or off the list), `start`
+ * counts down to a round (anyone at a lane, between rounds), `roll` rolls
+ * your next ball (in the round you're playing; `round` is its number).
+ */
+export type SkeeBallMessage = WsMessageBase & { type: 'skee_ball' } & (
+    | { action: 'look' }
+    | { action: 'join' }
+    | { action: 'leave' }
+    | { action: 'start' }
+    | { action: 'roll'; round: number; roll: SkeeBallRollWire }
+  );
+
+/** The arcade's basketball hoops, as SkeeBallMessage; `shot` takes a shot. */
+export type BasketballMessage = WsMessageBase & { type: 'basketball' } & (
+    | { action: 'look' }
+    | { action: 'join' }
+    | { action: 'leave' }
+    | { action: 'start' }
+    | { action: 'shot'; round: number; shot: BasketballShotWire }
+  );
+
+/**
+ * A free screen's remote, from someone in that screening room. `pick` plays a
+ * past stream (its at-uri; the server checks it's one the picker offers),
+ * `play` / `pause` / `seek` (to `position` seconds) drive it, `offer` hands
+ * the remote to someone in the room (`to`, a DID), `answer` takes or turns
+ * down what you were offered, and `take` grabs a remote nobody has. All but
+ * `answer` and `take` are the holder's alone.
+ */
+export type TheaterMessage = WsMessageBase & { type: 'theater' } & (
+    | { action: 'pick'; uri: string }
+    | { action: 'play' }
+    | { action: 'pause' }
+    | { action: 'seek'; position: number }
+    | { action: 'offer'; to: string }
+    | { action: 'answer'; accept: boolean }
+    | { action: 'take' }
+  );
+
 // Town (spatial world) Client → Server messages
 
 /**
@@ -284,6 +335,11 @@ export interface TownLayoutSavedMessage extends WsMessageBase {
   space: TownSpace;
 }
 
+/** You just saved your collection to your repo: your home and yard show it. */
+export interface TownCollectionSavedMessage extends WsMessageBase {
+  type: 'town_collection_saved';
+}
+
 /** Client lost (or never made) its voice connection — ask for a fresh token. */
 export interface TownVoiceRefreshMessage extends WsMessageBase {
   type: 'town_voice_refresh';
@@ -357,7 +413,12 @@ export type ClientMessage =
   | TownJoinAskMessage
   | TownJoinAnswerMessage
   | TownLayoutSavedMessage
-  | PoolMessage;
+  | TownCollectionSavedMessage
+  | PoolMessage
+  | SkeeBallMessage
+  | BasketballMessage
+  | ArcadeCabinetMessage
+  | TheaterMessage;
 
 // Server → Client messages
 
@@ -555,6 +616,8 @@ export interface TownStateEvent extends WsMessageBase {
     canKnock?: boolean;
     /** A home or neighborhood: its owner's design (validated), or the default. */
     layout?: TownPlacement[];
+    /** A home or neighborhood: how it looks (its owner's chosen style, or the default). */
+    style?: TownHouseStyle;
     /** Your own home: whether your door takes knocks (shared by all your tabs). */
     knockingOpen?: boolean;
     /**
@@ -624,7 +687,7 @@ export interface TownJoinResultEvent extends WsMessageBase {
 /** The space you're in was redesigned by its owner. */
 export interface TownLayoutEvent extends WsMessageBase {
   type: 'town_layout';
-  data: { space: TownSpace; placements: TownPlacement[] };
+  data: { space: TownSpace; placements: TownPlacement[]; style: TownHouseStyle };
 }
 
 /** Whether you may knock here changed (the owner edited their inner circle). */
@@ -655,6 +718,30 @@ export interface TownGuestsEvent extends WsMessageBase {
 export interface PoolStateEvent extends WsMessageBase {
   type: 'pool_state';
   data: PoolTableView;
+}
+
+/** The arcade's skee-ball lanes as you see them — sent to everyone in the arcade when they change. */
+export interface SkeeBallStateEvent extends WsMessageBase {
+  type: 'skee_ball_state';
+  data: SkeeBallView;
+}
+
+/** The arcade's basketball hoops as you see them — sent to everyone in the arcade when they change. */
+export interface BasketballStateEvent extends WsMessageBase {
+  type: 'basketball_state';
+  data: BasketballView;
+}
+
+/** A Hopper or Hurdles cabinet as you see it — sent to everyone in the arcade when it changes. */
+export interface ArcadeCabinetStateEvent extends WsMessageBase {
+  type: 'arcade_cabinet_state';
+  data: ArcadeCabinetView;
+}
+
+/** A free screen's state — sent to everyone in that screening room when it changes. */
+export interface TheaterScreenEvent extends WsMessageBase {
+  type: 'theater_screen';
+  data: TownTheaterScreenView;
 }
 
 /** Your gate row changed (someone added or removed you from their community). */
@@ -792,6 +879,10 @@ export type ServerMessage =
   | TownDeniedEvent
   | TownGatesEvent
   | PoolStateEvent
+  | SkeeBallStateEvent
+  | BasketballStateEvent
+  | ArcadeCabinetStateEvent
+  | TheaterScreenEvent
   | TownKnockRequestEvent
   | TownKnockEndEvent
   | TownKnockResultEvent

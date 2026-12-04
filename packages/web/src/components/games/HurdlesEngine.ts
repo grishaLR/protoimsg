@@ -8,6 +8,7 @@ import {
   type HurdlesDeathCause,
   type HurdlesInputLog,
   type HurdlesObstacle,
+  type HurdlesState,
 } from '@protoimsg/game-sim';
 import type { Agent } from '@atproto/api';
 
@@ -54,6 +55,15 @@ export interface HurdlesRun {
 
 type Phase = 'start' | 'playing' | 'dead';
 
+interface HurdlesSfx {
+  ambience: HTMLAudioElement;
+  abduct: HTMLAudioElement;
+  lose: HTMLAudioElement;
+  win: HTMLAudioElement;
+  achievement: HTMLAudioElement;
+  start: HTMLAudioElement;
+}
+
 // Pixel art, one character per cell. Flowers scale with the obstacle's `p`.
 const FLOWER_ART = [
   '..s.s..',
@@ -99,12 +109,15 @@ export class HurdlesEngine {
   onScore?: (score: number, difficulty: HurdlesDifficulty) => void;
   /** Fired once per run when NOT in practice mode — host submits to server. */
   onSubmitRun?: (run: HurdlesRun) => void;
+  /** Each jump as it's logged, by tick (a run can be watched live from these). */
+  onInput?: (tick: number) => void;
   onClose?: () => void;
 
   private canvas: HTMLCanvasElement;
   private ctx: CanvasRenderingContext2D;
   private difficulty: HurdlesDifficulty;
   private practiceMode: boolean;
+  private readonly watching: boolean;
 
   private sim: HurdlesSim;
   private inputLog: HurdlesInputLog = [];
@@ -126,13 +139,9 @@ export class HurdlesEngine {
   // Audio. The jump thump plays on every jump, so it goes through Web Audio:
   // rewinding and replaying an <audio> element stalls iOS Safari's main thread
   // each time, which makes the jump arc stutter.
-  private muted: boolean;
-  private sfxAmbience: HTMLAudioElement;
-  private sfxAbduct: HTMLAudioElement;
-  private sfxLose: HTMLAudioElement;
-  private sfxWin: HTMLAudioElement;
-  private sfxAchievement: HTMLAudioElement;
-  private sfxStart: HTMLAudioElement;
+  // None of it when watching.
+  private muted = false;
+  private sfx: HurdlesSfx | null = null;
   private audioCtx: AudioContext | null = null;
   private audioOut: GainNode | null = null;
   private thump: AudioBuffer | null = null;
@@ -146,7 +155,12 @@ export class HurdlesEngine {
 
   constructor(
     canvas: HTMLCanvasElement,
-    config: { difficulty: HurdlesDifficulty; practiceMode?: boolean; seed: number },
+    config: {
+      difficulty: HurdlesDifficulty;
+      practiceMode?: boolean;
+      seed: number;
+      watch?: boolean;
+    },
   ) {
     this.canvas = canvas;
     const ctx = canvas.getContext('2d');
@@ -165,6 +179,11 @@ export class HurdlesEngine {
       depth: 0.1 + Math.random() * 0.25,
     }));
 
+    // Watching someone else's run (an arcade wall screen): drawn only, and
+    // driven by the watcher — no sound, no keys, no loop of its own, no scores.
+    this.watching = config.watch ?? false;
+    if (this.watching) return;
+
     this.muted = localStorage.getItem('protoimsg:sfx-muted') === 'true';
     const a = (file: string, opts?: { loop?: boolean; vol?: number }) => {
       const el = new Audio(`/assets/games/sfx/${file}`);
@@ -174,12 +193,14 @@ export class HurdlesEngine {
       el.muted = this.muted;
       return el;
     };
-    this.sfxAmbience = a('Ambience_Space_00.mp3', { loop: true, vol: 0.35 });
-    this.sfxAbduct = a('Robot_Talk_02.mp3');
-    this.sfxLose = a('Jingle_Lose_00.mp3');
-    this.sfxWin = a('Jingle_Win_00.mp3');
-    this.sfxAchievement = a('Jingle_Achievement_00.mp3');
-    this.sfxStart = a('SoundStartLevel.mp3');
+    this.sfx = {
+      ambience: a('Ambience_Space_00.mp3', { loop: true, vol: 0.35 }),
+      abduct: a('Robot_Talk_02.mp3'),
+      lose: a('Jingle_Lose_00.mp3'),
+      win: a('Jingle_Win_00.mp3'),
+      achievement: a('Jingle_Achievement_00.mp3'),
+      start: a('SoundStartLevel.mp3'),
+    };
     this.loadThump();
 
     window.addEventListener('keydown', this.onKey);
@@ -262,21 +283,16 @@ export class HurdlesEngine {
   }
 
   setSfxMuted(muted: boolean): void {
+    const sfx = this.sfx;
+    if (!sfx) return;
     this.muted = muted;
     localStorage.setItem('protoimsg:sfx-muted', String(muted));
-    for (const el of [
-      this.sfxAmbience,
-      this.sfxAbduct,
-      this.sfxLose,
-      this.sfxWin,
-      this.sfxAchievement,
-      this.sfxStart,
-    ]) {
+    for (const el of [sfx.ambience, sfx.abduct, sfx.lose, sfx.win, sfx.achievement, sfx.start]) {
       el.muted = muted;
     }
     if (this.audioOut) this.audioOut.gain.value = muted ? 0 : 0.8;
-    if (muted) this.sfxAmbience.pause();
-    else if (this.phase === 'playing') void this.sfxAmbience.play().catch(() => {});
+    if (muted) sfx.ambience.pause();
+    else if (this.phase === 'playing') void sfx.ambience.play().catch(() => {});
   }
 
   startGame(): void {
@@ -288,9 +304,11 @@ export class HurdlesEngine {
     // startGame runs inside the PLAY / Try Again click. iOS Safari only lets
     // an AudioContext start from a user gesture, so unlock the thump here.
     if (this.audioCtx?.state === 'suspended') void this.audioCtx.resume().catch(() => {});
-    if (!this.muted) void this.sfxAmbience.play().catch(() => {});
-    this.sfxStart.currentTime = 0;
-    void this.sfxStart.play().catch(() => {});
+    const sfx = this.sfx;
+    if (!sfx) return;
+    if (!this.muted) void sfx.ambience.play().catch(() => {});
+    sfx.start.currentTime = 0;
+    void sfx.start.play().catch(() => {});
   }
 
   /** Begin a fresh run with a new seed. Host supplies the seed. */
@@ -307,11 +325,13 @@ export class HurdlesEngine {
   }
 
   private stopJingles(): void {
+    const sfx = this.sfx;
+    if (!sfx) return;
     if (this.abductEndedHandler) {
-      this.sfxAbduct.removeEventListener('ended', this.abductEndedHandler);
+      sfx.abduct.removeEventListener('ended', this.abductEndedHandler);
       this.abductEndedHandler = null;
     }
-    for (const el of [this.sfxAbduct, this.sfxLose, this.sfxWin, this.sfxAchievement]) {
+    for (const el of [sfx.abduct, sfx.lose, sfx.win, sfx.achievement]) {
       el.pause();
       el.currentTime = 0;
     }
@@ -330,7 +350,8 @@ export class HurdlesEngine {
 
   private onKey = (e: KeyboardEvent) => {
     if (e.key === 'Escape') {
-      this.onClose?.();
+      // A window around the game (the town's cabinet) closing it already.
+      if (!e.defaultPrevented) this.onClose?.();
       return;
     }
     if (e.key !== ' ' && e.key !== 'ArrowUp') return;
@@ -384,7 +405,10 @@ export class HurdlesEngine {
   private tick(): boolean {
     const jump = this.jumpQueued;
     this.jumpQueued = false;
-    if (jump) this.inputLog.push(this.sim.state.tick);
+    if (jump) {
+      this.inputLog.push(this.sim.state.tick);
+      this.onInput?.(this.sim.state.tick);
+    }
 
     this.sim.step(jump);
 
@@ -444,24 +468,29 @@ export class HurdlesEngine {
     }
 
     // Cut the ambience, then robot chatter (UFO) → jingle.
-    this.sfxAmbience.pause();
-    this.sfxAmbience.currentTime = 0;
-    if (st.deathCause === 'ufo') {
+    const sfx = this.sfx;
+    if (!sfx) {
+      // No sound to play.
+    } else if (st.deathCause === 'ufo') {
+      sfx.ambience.pause();
+      sfx.ambience.currentTime = 0;
       this.abductEndedHandler = () => {
         this.abductEndedHandler = null;
         this.playDeathJingle();
       };
-      this.sfxAbduct.addEventListener('ended', this.abductEndedHandler, { once: true });
-      this.sfxAbduct.currentTime = 0;
-      void this.sfxAbduct.play().catch(() => {
+      sfx.abduct.addEventListener('ended', this.abductEndedHandler, { once: true });
+      sfx.abduct.currentTime = 0;
+      void sfx.abduct.play().catch(() => {
         // Playback blocked — `ended` will never fire, so go straight to the jingle.
         if (this.abductEndedHandler) {
-          this.sfxAbduct.removeEventListener('ended', this.abductEndedHandler);
+          sfx.abduct.removeEventListener('ended', this.abductEndedHandler);
           this.abductEndedHandler = null;
           this.playDeathJingle();
         }
       });
     } else {
+      sfx.ambience.pause();
+      sfx.ambience.currentTime = 0;
       this.playDeathJingle();
     }
 
@@ -476,12 +505,14 @@ export class HurdlesEngine {
   }
 
   private playDeathJingle(): void {
+    const sfx = this.sfx;
+    if (!sfx) return;
     const el =
       this.deathResult === 'leaderboard'
-        ? this.sfxWin
+        ? sfx.win
         : this.deathResult === 'best'
-          ? this.sfxAchievement
-          : this.sfxLose;
+          ? sfx.achievement
+          : sfx.lose;
     el.currentTime = 0;
     void el.play().catch(() => {});
   }
@@ -523,7 +554,7 @@ export class HurdlesEngine {
     for (const o of st.obs) this.drawObstacle(o, a);
     this.drawPlayer(y);
 
-    if (this.phase !== 'start') this.drawHud();
+    if (this.phase !== 'start' && !this.watching) this.drawHud();
     if (this.phase === 'playing' && this.ufoWarningTicks > 0) {
       ctx.font = 'bold 13px monospace';
       ctx.textAlign = 'center';
@@ -614,14 +645,65 @@ export class HurdlesEngine {
     ctx.fillText(pad(st.score), CW - 10, 22);
   }
 
+  // ── Watching ───────────────────────────────────────────────────────────
+  // An arcade wall screen replays someone else's run from its seed and their
+  // jumps, drawn with the game's own look. Only for an engine built with
+  // `watch: true`: the watcher steps and draws it, nothing else does.
+
+  /** Watch a run from its start. */
+  watchReset(seed: number, difficulty: HurdlesDifficulty): void {
+    this.difficulty = difficulty;
+    this.sim = new HurdlesSim(seed, difficulty);
+    this.phase = 'playing';
+    this.ufoWarningTicks = 0;
+    this.animFrame = 0;
+    this.animTick = 0;
+  }
+
+  /** Ticks the current run has played. */
+  get ticks(): number {
+    return this.sim.state.tick;
+  }
+
+  /** The watched run's sim state (its tick, score, whether it's over). */
+  get watchState(): Readonly<HurdlesState> {
+    return this.sim.state;
+  }
+
+  /** One tick of the watched run: `jump` if the player pressed it at this tick. */
+  watchStep(jump: boolean): void {
+    // Read through the getter, so narrowing can't assume it's unchanged after the step.
+    if (this.watchState.dead) return;
+    this.sim.step(jump);
+    for (const ev of this.sim.events) {
+      if (ev === 'ufoWarning') this.ufoWarningTicks = UFO_WARNING_TICKS;
+    }
+    if (this.ufoWarningTicks > 0) this.ufoWarningTicks--;
+    if (this.sim.state.dead) {
+      this.phase = 'dead';
+      return;
+    }
+    this.animTick++;
+    if (this.animTick >= 7) {
+      this.animFrame = (this.animFrame + 1) % this.COLS;
+      this.animTick = 0;
+    }
+  }
+
+  /** Draw the watched run as it stands. */
+  watchDraw(): void {
+    this.render(1);
+  }
+
   destroy(): void {
     this.destroyed = true;
+    if (this.watching) return;
     cancelAnimationFrame(this.raf);
     window.removeEventListener('keydown', this.onKey);
     this.canvas.removeEventListener('pointerdown', this.onPointer);
     this.stopJingles();
-    this.sfxAmbience.pause();
-    this.sfxStart.pause();
+    this.sfx?.ambience.pause();
+    this.sfx?.start.pause();
     void this.audioCtx?.close().catch(() => {});
   }
 }

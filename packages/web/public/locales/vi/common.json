@@ -185,7 +185,7 @@
     },
     "scenes": {
       "home": {
-        "chip": "Nhà bạn · bạn thân thấy bạn online",
+        "chip": "Nhà bạn · riêng tư",
         "enter": "Bạn đang ở nhà. Không ai vào được nếu bạn không cho."
       },
       "neighborhood": {
@@ -220,6 +220,126 @@
         "chip": "Khu trò chơi · mọi người",
         "enter": "Khu trò chơi. Ai cũng có thể thấy bạn ở đây, và bạn có thể nói chuyện khi ở gần.",
         "chipFof": "Khu trò chơi · bạn của bạn bè"
+      },
+      "theater": {
+        "chip": "Nhà hát · mọi người",
+        "chipFof": "Nhà hát · bạn của bạn bè",
+        "enter": "Nhà hát. Ai cũng có thể thấy bạn ở đây, và bạn có thể nói chuyện khi ở gần."
+      },
+      "homeGoods": {
+        "chip": "Đồ gia dụng · mọi người",
+        "chipFof": "Đồ gia dụng · bạn của bạn bè",
+        "enter": "Đồ gia dụng. Ai cũng có thể thấy bạn ở đây, và bạn có thể nói chuyện khi ở gần."
+      },
+      "gallery": {
+        "chip": "Phòng tranh · mọi người",
+        "chipFof": "Phòng tranh · bạn của bạn bè",
+        "enter": "Phòng tranh. Ai cũng có thể thấy bạn ở đây, và bạn có thể nói chuyện khi ở gần."
+      },
+      "grocery": {
+        "chip": "Tạp hóa · mọi người",
+        "chipFof": "Tạp hóa · bạn của bạn bè",
+        "enter": "Tạp hóa. Ai cũng có thể thấy bạn ở đây, và bạn có thể nói chuyện khi ở gần."
+      },
+      "petStore": {
+        "chip": "Cửa hàng thú cưng · mọi người",
+        "chipFof": "Cửa hàng thú cưng · bạn của bạn bè",
+        "enter": "Cửa hàng thú cưng. Ai cũng có thể thấy bạn ở đây, và bạn có thể nói chuyện khi ở gần."
+      },
+      "carDealer": {
+        "chip": "Đại lý ô tô · mọi người",
+        "chipFof": "Đại lý ô tô · bạn của bạn bè",
+        "enter": "Đại lý ô tô. Ai cũng có thể thấy bạn ở đây, và bạn có thể nói chuyện khi ở gần."
+      },
+      "mechanic": {
+        "chip": "Thợ sửa xe · mọi người",
+        "chipFof": "Thợ sửa xe · bạn của bạn bè",
+        "enter": "Thợ sửa xe. Ai cũng có thể thấy bạn ở đây, và bạn có thể nói chuyện khi ở gần."
+      },
+      "nursery": {
+        "chip": "Cảnh quan & vườn ươm · mọi người",
+        "chipFof": "Cảnh quan & vườn ươm · bạn của bạn bè",
+        "enter": "Cảnh quan & vườn ươm. Ai cũng có thể thấy bạn ở đây, và bạn có thể nói chuyện khi ở gần."
+      },
+      "screen1": {
+        "chip": "Phòng chiếu 1 · mọi người",
+        "chipFof": "Phòng chiếu 1 · bạn của bạn bè",
+        "enter": "Phòng chiếu 1. Ai cũng có thể thấy bạn ở đây, và bạn có thể nói chuyện khi ở gần."
+      },
+      "screen2": {
+        "chip": "Phòng chiếu 2 · mọi người",
+        "chipFof": "Phòng chiếu 2 · bạn của bạn bè",
+        "enter": "Phòng chiếu 2. Ai cũng có thể thấy bạn ở đây, và bạn có thể nói chuyện khi ở gần."
+      },
+      "screen3": {
+        "chip": "Phòng chiếu 3 · mọi người",
+        "chipFof": "Phòng chiếu 3 · bạn của bạn bè",
+        "enter": "Phòng chiếu 3. Ai cũng có thể thấy bạn ở đây, và bạn có thể nói chuyện khi ở gần."
+      },
+      "theaterHall": {
+        "chip": "Hành lang nhà hát · mọi người",
+        "chipFof": "Hành lang nhà hát · bạn của bạn bè",
+        "enter": "Hành lang nhà hát. Ai cũng có thể thấy bạn ở đây, và bạn có thể nói chuyện khi ở gần."
+      },
+      "screen4": {
+        "chip": "Phòng chiếu 4 · mọi người",
+        "chipFof": "Phòng chiếu 4 · bạn của bạn bè",
+        "enter": "Phòng chiếu 4. Ai cũng có thể thấy bạn ở đây, và bạn có thể nói chuyện khi ở gần."
+      },
+      "screen5": {
+        "chip": "Phòng chiếu 5 · mọi người",
+        "chipFof": "Phòng chiếu 5 · bạn của bạn bè",
+        "enter": "Phòng chiếu 5. Ai cũng có thể thấy bạn ở đây, và bạn có thể nói chuyện khi ở gần."
+      },
+      "screen6": {
+        "chip": "Phòng chiếu 6 · mọi người",
+        "chipFof": "Phòng chiếu 6 · bạn của bạn bè",
+        "enter": "Phòng chiếu 6. Ai cũng có thể thấy bạn ở đây, và bạn có thể nói chuyện khi ở gần."
+      },
+      "screen7": {
+        "chip": "Phòng chiếu 7 · mọi người",
+        "chipFof": "Phòng chiếu 7 · bạn của bạn bè",
+        "enter": "Phòng chiếu 7. Ai cũng có thể thấy bạn ở đây, và bạn có thể nói chuyện khi ở gần."
+      },
+      "screen8": {
+        "chip": "Phòng chiếu 8 · mọi người",
+        "chipFof": "Phòng chiếu 8 · bạn của bạn bè",
+        "enter": "Phòng chiếu 8. Ai cũng có thể thấy bạn ở đây, và bạn có thể nói chuyện khi ở gần."
+      },
+      "screen9": {
+        "chip": "Phòng chiếu 9 · mọi người",
+        "chipFof": "Phòng chiếu 9 · bạn của bạn bè",
+        "enter": "Phòng chiếu 9. Ai cũng có thể thấy bạn ở đây, và bạn có thể nói chuyện khi ở gần."
+      },
+      "greenhouse": {
+        "chip": "Nhà kính · mọi người",
+        "chipFof": "Nhà kính · bạn của bạn bè",
+        "enter": "Nhà kính. Ai cũng có thể thấy bạn ở đây, và bạn có thể nói chuyện khi ở gần."
+      },
+      "station": {
+        "chip": "Ga Trung tâm · mọi người",
+        "chipFof": "Ga Trung tâm · bạn của bạn bè",
+        "enter": "Ga Trung tâm. Ai cũng có thể thấy bạn ở đây, và bạn có thể nói chuyện khi ở gần."
+      },
+      "oldTown": {
+        "chip": "Phố Cổ · mọi người",
+        "chipFof": "Phố Cổ · bạn của bạn bè",
+        "enter": "Phố Cổ. Ai cũng có thể thấy bạn ở đây, và bạn có thể nói chuyện khi ở gần."
+      },
+      "arcadeRestroom": {
+        "chip": "Nhà vệ sinh · mọi người",
+        "chipFof": "Nhà vệ sinh · bạn của bạn bè",
+        "enter": "Nhà vệ sinh. Ai cũng có thể thấy bạn ở đây, và bạn có thể nói chuyện khi ở gần."
+      },
+      "otAntiques": {
+        "chip": "Đồ cổ Phố Cổ · mọi người",
+        "chipFof": "Đồ cổ Phố Cổ · bạn của bạn bè",
+        "enter": "Đồ cổ Phố Cổ. Ai cũng có thể thấy bạn ở đây, và bạn có thể nói chuyện khi ở gần."
+      },
+      "otGarden": {
+        "chip": "Trung tâm Cây cảnh Phố Cổ · mọi người",
+        "chipFof": "Trung tâm Cây cảnh Phố Cổ · bạn của bạn bè",
+        "enter": "Trung tâm Cây cảnh Phố Cổ. Ai cũng có thể thấy bạn ở đây, và bạn có thể nói chuyện khi ở gần."
       }
     },
     "doors": {
@@ -251,6 +371,29 @@
       },
       "leaveArcade": {
         "tooltip": "Quay lại quảng trường thị trấn."
+      },
+      "lobby": {
+        "label": "Sảnh",
+        "tooltip": "Quay lại sảnh rạp."
+      },
+      "screen": {
+        "label": "Phòng chiếu {{n}}",
+        "tooltip": "Vào phòng chiếu {{n}}."
+      },
+      "screenShowing": {
+        "tooltip": "Phòng chiếu {{n}}: {{title}} ({{handle}})"
+      },
+      "theaterHall": {
+        "label": "Thêm phòng chiếu",
+        "tooltip": "Theo hành lang để đến thêm phòng chiếu."
+      },
+      "hallway": {
+        "label": "Hành lang",
+        "tooltip": "Quay lại hành lang."
+      },
+      "oldTown": {
+        "label": "Phố Cổ",
+        "tooltip": "Quay ra đường Phố Cổ."
       }
     },
     "buildings": {
@@ -278,8 +421,8 @@
         "jukebox": "Máy hát tự động",
         "pool": "Bi-a",
         "airHockey": "Khúc côn cầu bàn",
-        "pingPong": "Bóng bàn",
-        "foosball": "Bi lắc",
+        "skeeBall": "Ném bóng lăn",
+        "basketball": "Bóng rổ",
         "concessions": "Quầy ăn vặt",
         "prizes": "Quầy đổi quà",
         "restrooms": "Nhà vệ sinh"
@@ -287,7 +430,18 @@
       "soon": "Sắp ra mắt.",
       "restrooms": "Nhà vệ sinh cho mọi giới.",
       "play": "Chơi {{name}}",
-      "playHint": "Nhấn E hoặc chạm"
+      "playHint": "Nhấn E hoặc chạm",
+      "close": "Đóng",
+      "watch": {
+        "live": "Trực tiếp",
+        "last": "Lượt trước: {{name}} · {{score}}",
+        "top": "Điểm cao",
+        "noScores": "Chưa có điểm nào",
+        "gameOver": "Hết trò chơi",
+        "prompt": "Xem {{name}} chơi {{game}}",
+        "title": "Đang xem {{game}}",
+        "notice": "Mọi người trong khu trò chơi đều có thể lại gần xem lượt chơi của bạn."
+      }
     },
     "signpost": {
       "label": "Thêm khu phố",
@@ -420,7 +574,7 @@
       "remove": "Gỡ",
       "done": "Xong",
       "retry": "Thử lại",
-      "hint": "Nhấp để đặt, hoặc nhấp vào đồ vật để di chuyển. Nhấp chuột phải để gỡ. Phím: R để xoay, E để nhấc lên, Enter để đặt, Delete để gỡ, [ ] đổi đồ vật.",
+      "hint": "Nhấp để đặt. Nhấp vào món đồ để chọn; kéo để di chuyển. Phím: R xoay, E nhấc, Enter đặt, Delete gỡ, [ ] đổi món đồ.",
       "hintCarrying": "Nhấp vào chỗ muốn đặt (hoặc nhấn Enter). R để xoay, Delete để gỡ, Esc để trả về chỗ cũ.",
       "full": "Một không gian chỉ chứa được chừng này đồ vật. Gỡ bớt một món để đặt món khác.",
       "saving": "Đang lưu…",
@@ -460,7 +614,38 @@
         "chest": "Rương",
         "barrel": "Thùng gỗ",
         "wildflowers": "Hoa dại",
-        "wardrobe": "Tủ quần áo"
+        "wardrobe": "Tủ quần áo",
+        "screen": "Màn hình phát trực tiếp",
+        "kitchenCounter": "Quầy bếp",
+        "stove": "Bếp nấu",
+        "fridge": "Tủ lạnh",
+        "kitchenSink": "Bồn rửa bếp",
+        "kitchenIsland": "Đảo bếp",
+        "diningChair": "Ghế ăn",
+        "bathtub": "Bồn tắm",
+        "toilet": "Bồn cầu",
+        "bathSink": "Bồn rửa mặt",
+        "shower": "Vòi sen",
+        "washer": "Máy giặt",
+        "tallBookcase": "Kệ sách cao",
+        "readingChair": "Ghế đọc sách",
+        "floorLamp": "Đèn cây",
+        "fireplace": "Lò sưởi",
+        "bigPlant": "Cây lớn",
+        "diningTable": "Bàn ăn",
+        "wall": "Tường",
+        "door": "Cửa",
+        "floorOak": "Sàn gỗ sồi",
+        "floorParquet": "Sàn lát ván",
+        "floorWalnut": "Sàn gỗ óc chó",
+        "floorCherry": "Sàn gỗ anh đào",
+        "floorBoards": "Ván tối màu",
+        "floorGrey": "Ván xám",
+        "floorChecker": "Ô bàn cờ",
+        "floorBath": "Gạch phòng tắm",
+        "floorMosaic": "Gạch mosaic",
+        "floorMarble": "Đá cẩm thạch",
+        "floorStone": "Đá"
       },
       "consent": {
         "title": "Lưu thiết kế của bạn",
@@ -483,7 +668,31 @@
         "look": "Cách hiển thị {{title}}",
         "lookIcon": "Biểu tượng",
         "lookWorn": "Đang mặc"
-      }
+      },
+      "styleYard": "Kiểu nhà",
+      "styleHome": "Kiểu phòng",
+      "styles": {
+        "suburb": "Ngoại ô",
+        "georgian": "Georgia cổ điển",
+        "villa": "Biệt thự hiện đại",
+        "cottage": "Nhà tranh"
+      },
+      "hintPaint": "Nhấp và kéo để lát · nhấp chuột phải (hoặc Gỡ) để bỏ",
+      "categories": {
+        "collected": "Bộ sưu tập của bạn",
+        "living": "Phòng khách",
+        "kitchen": "Bếp và phòng ăn",
+        "bedroom": "Phòng ngủ",
+        "bath": "Phòng tắm",
+        "plants": "Cây cối",
+        "storage": "Kệ và đồ chứa",
+        "outdoor": "Ngoài trời",
+        "floors": "Sàn",
+        "structure": "Tường và cửa"
+      },
+      "search": "Tìm món đồ",
+      "noResults": "Không có gì khớp.",
+      "selected": "Đã chọn: {{name}}"
     },
     "sprite": {
       "borrowed": "Hiện bạn đang mượn một sprite mặc định cho nhân vật.",
@@ -583,6 +792,182 @@
         "teamSave": "Đặt tên",
         "nameRejected": "Tên này không được phép. Hãy thử tên khác.",
         "openRack": "{{name}} chưa xếp bi, nên ai ở bàn cũng có thể xếp."
+      }
+    },
+    "race": {
+      "someone": "Ai đó",
+      "you": "Bạn",
+      "close": "Đóng",
+      "free": "Trống",
+      "waitlist": "Danh sách chờ",
+      "nobodyWaiting": "Không ai đang chờ.",
+      "join": "Vào một làn",
+      "joinList": "Vào danh sách chờ",
+      "leave": "Rời làn",
+      "leaveList": "Rời danh sách",
+      "start": "Bắt đầu",
+      "power": "Lực (Phím cách)",
+      "clock": "{{s}} giây",
+      "points": "{{score}} điểm",
+      "nextUp": "Chơi ở vòng sau",
+      "open": "Đến một làn để chơi.",
+      "ready": "Nhấn Bắt đầu khi bạn sẵn sàng. Ai ở làn cũng nhấn được.",
+      "readyOther": "Đang chờ ai đó ở làn nhấn Bắt đầu.",
+      "queued": "Bạn đứng thứ {{n}} trong danh sách chờ.",
+      "countdown": "Bắt đầu sau {{s}}…",
+      "nextRound": "Một vòng đang diễn ra. Bạn sẽ chơi vòng sau.",
+      "watching": "Một vòng đang diễn ra.",
+      "won": "{{names}} thắng với {{score}} điểm! Người thắng ở lại.",
+      "scored": "Bạn ghi được {{points}} (tổng {{total}}).",
+      "missed": "Lần này không có điểm (tổng {{total}})."
+    },
+    "skeeBall": {
+      "title": "Ném bóng lăn",
+      "canvasLabel": "Ba làn ném bóng lăn",
+      "lanes": "Làn",
+      "lane": "Làn {{n}}",
+      "balls": "Bóng: {{n}}/{{total}}",
+      "yourTurn": "Lăn đi! Còn {{left}} quả.",
+      "done": "Đã lăn hết chín quả. Đang chờ những người khác.",
+      "throw": "Lăn (Phím cách)",
+      "aimLeft": "Nhắm sang trái",
+      "aimRight": "Nhắm sang phải",
+      "help": "Vào một làn rồi nhấn Bắt đầu (ai ở làn cũng nhấn được). Mọi người cùng lăn chín quả một lúc, ai điểm cao nhất thắng. Nhắm bằng phím mũi tên hoặc di chuyển trên làn của bạn; phím cách bật thanh lực, nhấn phím cách lần nữa để lăn — hoặc nhấn giữ trên làn của bạn rồi thả. Các vòng được 10 đến 50 điểm, lỗ ở góc được 100."
+    },
+    "basketball": {
+      "title": "Bóng rổ",
+      "canvasLabel": "Ba rổ bóng rổ",
+      "lanes": "Rổ",
+      "lane": "Rổ {{n}}",
+      "shots": "Cú ném: {{n}}",
+      "yourTurn": "Ném đi! Mỗi quả vào rổ được 2 điểm.",
+      "hot": "Những giây cuối! Mỗi quả vào rổ được 3 điểm.",
+      "throw": "Ném (Phím cách)",
+      "flatter": "Thấp hơn",
+      "steeper": "Cao hơn",
+      "angle": "Góc {{n}}°",
+      "help": "Vào một rổ rồi nhấn Bắt đầu (ai ở rổ cũng nhấn được). Mọi người cùng ném trong 45 giây, ai nhiều điểm nhất thắng; quả vào rổ trong 10 giây cuối được 3 điểm. Phím mũi tên lên và xuống (hoặc di chuyển lên xuống trên rổ của bạn) chỉnh góc; phím cách bật thanh lực, nhấn phím cách lần nữa để ném — hoặc nhấn giữ trên rổ của bạn rồi thả."
+    },
+    "screen": {
+      "title": "Màn hình của {{name}}",
+      "titleYours": "Màn hình của bạn",
+      "soundOn": "Bật tiếng",
+      "soundOff": "Tắt tiếng",
+      "liveBadge": "TRỰC TIẾP",
+      "watchLive": "Xem trực tiếp",
+      "past": "Buổi phát trước",
+      "untitled": "Buổi phát không tên",
+      "nothing": "Chưa có gì. Các buổi phát từ stream.place sẽ hiện ở đây.",
+      "credit": "Phát trực tiếp từ stream.place",
+      "privacy": "Buổi phát và trò chuyện đến thẳng từ stream.place, nơi thấy địa chỉ IP của bạn khi bạn xem."
+    },
+    "theater": {
+      "room": "Phòng chiếu {{n}}",
+      "pastBadge": "BUỔI PHÁT TRƯỚC",
+      "by": "của {{handle}} trên stream.place",
+      "open": "Mở trên stream.place",
+      "chatLabel": "Trò chuyện của buổi phát {{handle}}",
+      "chatEmpty": "Chưa có tin nhắn. Chào một tiếng nhé!",
+      "chatPlaceholder": "Trò chuyện với {{handle}}…",
+      "chatSend": "Gửi",
+      "chatAllow": "Bật trò chuyện",
+      "chatAllowHint": "Để trò chuyện ở đây, tài khoản của bạn cho phép protoimsg đăng vào trò chuyện stream.place thay bạn. Bạn sẽ đăng nhập lại.",
+      "chatFailed": "Không gửi được. Thử lại nhé.",
+      "chatPublic": "Trò chuyện trên stream.place là công khai.",
+      "loading": "đang tải từ stream.place",
+      "chatShow": "Trò chuyện",
+      "chatHide": "Ẩn trò chuyện",
+      "someone": "ai đó",
+      "remoteYours": "Bạn đang cầm điều khiển.",
+      "remoteFree": "Điều khiển đang bỏ trống.",
+      "remoteHeld": "{{name}} đang cầm điều khiển.",
+      "freeEmpty": "Chưa chiếu gì.",
+      "offeredYou": "{{name}} đang chuyển điều khiển cho bạn.",
+      "offerAccept": "Nhận",
+      "offerDecline": "Thôi",
+      "remoteTake": "Lấy điều khiển",
+      "choose": "Chọn buổi phát",
+      "play": "Phát",
+      "pause": "Tạm dừng",
+      "scrub": "Phát từ đâu",
+      "offerWaiting": "Đang chờ {{name}} nhận điều khiển…",
+      "pass": "Chuyển điều khiển cho…",
+      "pickTitle": "Chọn một buổi phát trước",
+      "pickClose": "Đóng",
+      "pickSearch": "Tìm theo tên người dùng",
+      "pickFind": "Tìm",
+      "pickBack": "← Mọi người",
+      "pickLoading": "Đang tải…",
+      "pickNobody": "Không tìm thấy buổi phát trước của họ.",
+      "pickNone": "Chưa có buổi phát trước.",
+      "pickFollowing": "Người bạn theo dõi",
+      "pickEveryone": "Mọi người",
+      "pickEmpty": "Hiện chưa có buổi phát trước để chọn.",
+      "pickCount": "Buổi phát trước: {{count}}",
+      "freeTitle": "Màn hình đang trống!",
+      "freeHint": "Chọn một bản ghi để phát",
+      "freeDoor": "Đang trống",
+      "freeHintYours": "Bạn đang cầm điều khiển: chọn một bản ghi cho mọi người ở đây.",
+      "freeHintTake": "Lấy điều khiển và chọn một bản ghi.",
+      "freeHintHeld": "{{name}} đang cầm điều khiển và chọn nội dung phát.",
+      "failedTitle": "Không tải được buổi phát này",
+      "failedHint": "stream.place không phản hồi. Thử lại sau giây lát.",
+      "retry": "Thử lại"
+    },
+    "loading": "Đang mở thị trấn…",
+    "station": {
+      "title": "Đi đâu?",
+      "hint": "Chọn một trạm và đi tới đó.",
+      "downtown": "Trung tâm",
+      "home": "Khu phố của bạn",
+      "homeHint": "Thẳng tới cổng nhà bạn",
+      "close": "Đóng",
+      "riding": "Trạm kế tiếp: {{stop}}",
+      "downtownHint": "Quảng trường, cửa hàng và nhà hát",
+      "oldTown": "Phố Cổ",
+      "oldTownHint": "Nhà phố và Vườn Xanh",
+      "chinatown": "Phố Tàu",
+      "waterfront": "Bờ sông",
+      "park": "Công viên",
+      "here": "Bạn đang ở đây",
+      "soonTag": "Sắp có"
+    },
+    "collect": {
+      "kinds": {
+        "furniture": "Đồ nội thất",
+        "lighting": "Đèn",
+        "plants": "Cây",
+        "decor": "Đồ trang trí",
+        "rugs": "Thảm",
+        "garden": "Đồ sân vườn",
+        "fences": "Hàng rào",
+        "paving": "Đá lát"
+      },
+      "shops": {
+        "antiques": "Đồ cổ Phố Cổ",
+        "garden": "Trung tâm Cây cảnh Phố Cổ"
+      },
+      "prompt": "Xem {{shop}}",
+      "close": "Đóng",
+      "collect": "Sưu tầm",
+      "collected": "Đã sưu tầm",
+      "remove": "Bỏ khỏi bộ sưu tập",
+      "count": "Đã sưu tầm {{count}}/{{max}}",
+      "nearlyFull": "Bộ sưu tập của bạn sắp đầy. Hãy bỏ bớt những thứ bạn không dùng.",
+      "full": "Bộ sưu tập của bạn đã đầy. Bỏ bớt một món để sưu tầm thêm.",
+      "all": "Tất cả",
+      "mine": "Bộ sưu tập của bạn",
+      "loading": "Đang mở cửa hàng…",
+      "failed": "Không mở được cửa hàng. Hãy thử lại sau ít phút.",
+      "saveFailed": "Không lưu được bộ sưu tập. Hãy thử lại.",
+      "placed": "Món này đang được đặt trong nhà hoặc sân của bạn. Bỏ nó đi thì nó cũng biến mất khỏi đó.",
+      "confirmRemove": "Bỏ đi",
+      "keep": "Giữ lại",
+      "empty": "Ở đây chưa có gì.",
+      "consent": {
+        "body": "Bộ sưu tập được lưu vào tài khoản của bạn và cần một quyền mà lần đăng nhập này chưa có. Hãy đăng nhập lại để cho phép.",
+        "allow": "Đăng nhập lại",
+        "notNow": "Để sau"
       }
     }
   },

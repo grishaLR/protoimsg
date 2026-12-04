@@ -19,7 +19,7 @@
   resize: none;
   border: none;
   border-radius: var(--cm-radius-sm);
-  padding: var(--cm-space-1.5) var(--cm-space-3);
+  padding: var(--cm-space-1-5) var(--cm-space-3);
   font-size: max(var(--cm-text-md), 16px);
   font-family: inherit;
   line-height: var(--cm-leading-snug);

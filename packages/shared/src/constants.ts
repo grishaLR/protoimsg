@@ -64,8 +64,10 @@ export const DM_LIMITS = {
 /*  Only ATProto core + protoimsg chat collection access, plus the few        */
 /*  records the games and town write to the player's own repo.               */
 /*  `games.atmosphere.status` is the opt-in "now playing" record.            */
+/*  `place.stream.chat.message` is chat sent to a stream.place stream from    */
+/*  the town theater; older sessions are asked for it when they first chat.  */
 /*  Keep packages/web/public/oauth-client-metadata.json in sync.             */
 /* -------------------------------------------------------------------------- */
 
 export const OAUTH_SCOPE =
-  'atproto include:app.protoimsg.chat.authFull repo:actor.rpg.stats repo:equipment.rpg.item repo:app.protoimsg.town.layout repo:games.atmosphere.status';
+  'atproto include:app.protoimsg.chat.authFull repo:actor.rpg.stats repo:equipment.rpg.item repo:app.protoimsg.town.layout repo:app.protoimsg.town.collection repo:games.atmosphere.status repo:place.stream.chat.message';

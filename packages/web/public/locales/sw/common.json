@@ -183,7 +183,7 @@
     },
     "scenes": {
       "home": {
-        "chip": "Nyumbani kwako · watu wa karibu wanakuona mtandaoni",
+        "chip": "Nyumbani kwako · faragha",
         "enter": "Uko nyumbani. Hakuna anayeingia usipomruhusu."
       },
       "neighborhood": {
@@ -218,6 +218,126 @@
         "chip": "Ukumbi wa Michezo · wote",
         "enter": "Ukumbi wa michezo. Mtu yeyote anaweza kukuona hapa, na unaweza kuongea ukiwa karibu.",
         "chipFof": "Ukumbi wa Michezo · marafiki wa marafiki"
+      },
+      "theater": {
+        "chip": "Ukumbi wa Maonyesho · kila mtu",
+        "chipFof": "Ukumbi wa Maonyesho · marafiki wa marafiki",
+        "enter": "Ukumbi wa Maonyesho. Mtu yeyote anaweza kukuona hapa, na unaweza kuongea ukiwa karibu."
+      },
+      "homeGoods": {
+        "chip": "Vifaa vya Nyumbani · kila mtu",
+        "chipFof": "Vifaa vya Nyumbani · marafiki wa marafiki",
+        "enter": "Vifaa vya Nyumbani. Mtu yeyote anaweza kukuona hapa, na unaweza kuongea ukiwa karibu."
+      },
+      "gallery": {
+        "chip": "Jumba la Sanaa · kila mtu",
+        "chipFof": "Jumba la Sanaa · marafiki wa marafiki",
+        "enter": "Jumba la Sanaa. Mtu yeyote anaweza kukuona hapa, na unaweza kuongea ukiwa karibu."
+      },
+      "grocery": {
+        "chip": "Duka la Vyakula · kila mtu",
+        "chipFof": "Duka la Vyakula · marafiki wa marafiki",
+        "enter": "Duka la Vyakula. Mtu yeyote anaweza kukuona hapa, na unaweza kuongea ukiwa karibu."
+      },
+      "petStore": {
+        "chip": "Duka la Wanyama · kila mtu",
+        "chipFof": "Duka la Wanyama · marafiki wa marafiki",
+        "enter": "Duka la Wanyama. Mtu yeyote anaweza kukuona hapa, na unaweza kuongea ukiwa karibu."
+      },
+      "carDealer": {
+        "chip": "Muuzaji wa Magari · kila mtu",
+        "chipFof": "Muuzaji wa Magari · marafiki wa marafiki",
+        "enter": "Muuzaji wa Magari. Mtu yeyote anaweza kukuona hapa, na unaweza kuongea ukiwa karibu."
+      },
+      "mechanic": {
+        "chip": "Fundi Magari · kila mtu",
+        "chipFof": "Fundi Magari · marafiki wa marafiki",
+        "enter": "Fundi Magari. Mtu yeyote anaweza kukuona hapa, na unaweza kuongea ukiwa karibu."
+      },
+      "nursery": {
+        "chip": "Bustani na Kitalu · kila mtu",
+        "chipFof": "Bustani na Kitalu · marafiki wa marafiki",
+        "enter": "Bustani na Kitalu. Mtu yeyote anaweza kukuona hapa, na unaweza kuongea ukiwa karibu."
+      },
+      "screen1": {
+        "chip": "Ukumbi 1 · kila mtu",
+        "chipFof": "Ukumbi 1 · marafiki wa marafiki",
+        "enter": "Ukumbi 1. Mtu yeyote anaweza kukuona hapa, na unaweza kuongea ukiwa karibu."
+      },
+      "screen2": {
+        "chip": "Ukumbi 2 · kila mtu",
+        "chipFof": "Ukumbi 2 · marafiki wa marafiki",
+        "enter": "Ukumbi 2. Mtu yeyote anaweza kukuona hapa, na unaweza kuongea ukiwa karibu."
+      },
+      "screen3": {
+        "chip": "Ukumbi 3 · kila mtu",
+        "chipFof": "Ukumbi 3 · marafiki wa marafiki",
+        "enter": "Ukumbi 3. Mtu yeyote anaweza kukuona hapa, na unaweza kuongea ukiwa karibu."
+      },
+      "theaterHall": {
+        "chip": "Ushoroba wa ukumbi · kila mtu",
+        "chipFof": "Ushoroba wa ukumbi · marafiki wa marafiki",
+        "enter": "Ushoroba wa ukumbi. Mtu yeyote anaweza kukuona hapa, na unaweza kuongea ukiwa karibu."
+      },
+      "screen4": {
+        "chip": "Ukumbi 4 · kila mtu",
+        "chipFof": "Ukumbi 4 · marafiki wa marafiki",
+        "enter": "Ukumbi 4. Mtu yeyote anaweza kukuona hapa, na unaweza kuongea ukiwa karibu."
+      },
+      "screen5": {
+        "chip": "Ukumbi 5 · kila mtu",
+        "chipFof": "Ukumbi 5 · marafiki wa marafiki",
+        "enter": "Ukumbi 5. Mtu yeyote anaweza kukuona hapa, na unaweza kuongea ukiwa karibu."
+      },
+      "screen6": {
+        "chip": "Ukumbi 6 · kila mtu",
+        "chipFof": "Ukumbi 6 · marafiki wa marafiki",
+        "enter": "Ukumbi 6. Mtu yeyote anaweza kukuona hapa, na unaweza kuongea ukiwa karibu."
+      },
+      "screen7": {
+        "chip": "Ukumbi 7 · kila mtu",
+        "chipFof": "Ukumbi 7 · marafiki wa marafiki",
+        "enter": "Ukumbi 7. Mtu yeyote anaweza kukuona hapa, na unaweza kuongea ukiwa karibu."
+      },
+      "screen8": {
+        "chip": "Ukumbi 8 · kila mtu",
+        "chipFof": "Ukumbi 8 · marafiki wa marafiki",
+        "enter": "Ukumbi 8. Mtu yeyote anaweza kukuona hapa, na unaweza kuongea ukiwa karibu."
+      },
+      "screen9": {
+        "chip": "Ukumbi 9 · kila mtu",
+        "chipFof": "Ukumbi 9 · marafiki wa marafiki",
+        "enter": "Ukumbi 9. Mtu yeyote anaweza kukuona hapa, na unaweza kuongea ukiwa karibu."
+      },
+      "greenhouse": {
+        "chip": "Kitalu nyumba · kila mtu",
+        "chipFof": "Kitalu nyumba · marafiki wa marafiki",
+        "enter": "Kitalu nyumba. Mtu yeyote anaweza kukuona hapa, na unaweza kuongea ukiwa karibu."
+      },
+      "station": {
+        "chip": "Kituo cha Mjini · kila mtu",
+        "chipFof": "Kituo cha Mjini · marafiki wa marafiki",
+        "enter": "Kituo cha Mjini. Mtu yeyote anaweza kukuona hapa, na unaweza kuongea ukiwa karibu."
+      },
+      "oldTown": {
+        "chip": "Mji wa Kale · kila mtu",
+        "chipFof": "Mji wa Kale · marafiki wa marafiki",
+        "enter": "Mji wa Kale. Mtu yeyote anaweza kukuona hapa, na unaweza kuongea ukiwa karibu."
+      },
+      "arcadeRestroom": {
+        "chip": "Vyoo · kila mtu",
+        "chipFof": "Vyoo · marafiki wa marafiki",
+        "enter": "Vyoo. Mtu yeyote anaweza kukuona hapa, na unaweza kuongea ukiwa karibu."
+      },
+      "otAntiques": {
+        "chip": "Vitu vya Kale vya Mji wa Kale · kila mtu",
+        "chipFof": "Vitu vya Kale vya Mji wa Kale · marafiki wa marafiki",
+        "enter": "Vitu vya Kale vya Mji wa Kale. Mtu yeyote anaweza kukuona hapa, na unaweza kuongea ukiwa karibu."
+      },
+      "otGarden": {
+        "chip": "Kituo cha Bustani cha Mji wa Kale · kila mtu",
+        "chipFof": "Kituo cha Bustani cha Mji wa Kale · marafiki wa marafiki",
+        "enter": "Kituo cha Bustani cha Mji wa Kale. Mtu yeyote anaweza kukuona hapa, na unaweza kuongea ukiwa karibu."
       }
     },
     "doors": {
@@ -249,6 +369,29 @@
       },
       "leaveArcade": {
         "tooltip": "Rudi kwenye uwanja wa mji."
+      },
+      "lobby": {
+        "label": "Ukumbi wa kuingilia",
+        "tooltip": "Rudi kwenye ukumbi wa kuingilia wa sinema."
+      },
+      "screen": {
+        "label": "Ukumbi {{n}}",
+        "tooltip": "Ingia ukumbi {{n}}."
+      },
+      "screenShowing": {
+        "tooltip": "Skrini {{n}}: {{title}} ({{handle}})"
+      },
+      "theaterHall": {
+        "label": "Skrini zaidi",
+        "tooltip": "Fuata ushoroba kwenda skrini zaidi."
+      },
+      "hallway": {
+        "label": "Ushoroba",
+        "tooltip": "Rudi kwenye ushoroba."
+      },
+      "oldTown": {
+        "label": "Mji wa Kale",
+        "tooltip": "Rudi nje kwenye mtaa wa Mji wa Kale."
       }
     },
     "buildings": {
@@ -276,8 +419,8 @@
         "jukebox": "Sanduku la muziki",
         "pool": "Pool",
         "airHockey": "Hoki ya hewa",
-        "pingPong": "Mpira wa meza",
-        "foosball": "Soka ya meza",
+        "skeeBall": "Skee-ball",
+        "basketball": "Mpira wa kikapu",
         "concessions": "Vitafunio",
         "prizes": "Kaunta ya zawadi",
         "restrooms": "Vyoo"
@@ -285,7 +428,18 @@
       "soon": "Inakuja hivi karibuni.",
       "restrooms": "Vyoo vya jinsia zote.",
       "play": "Cheza {{name}}",
-      "playHint": "Bonyeza E au gusa"
+      "playHint": "Bonyeza E au gusa",
+      "close": "Funga",
+      "watch": {
+        "live": "Moja kwa moja",
+        "last": "Mwisho: {{name}} · {{score}}",
+        "top": "Alama za juu",
+        "noScores": "Bado hakuna alama",
+        "gameOver": "Mchezo umekwisha",
+        "prompt": "Tazama {{name}} akicheza {{game}}",
+        "title": "Unatazama {{game}}",
+        "notice": "Kila mtu kwenye ukumbi wa michezo anaweza kuja kutazama mchezo wako."
+      }
     },
     "signpost": {
       "label": "Mitaa zaidi",
@@ -418,7 +572,7 @@
       "remove": "Ondoa",
       "done": "Tayari",
       "retry": "Jaribu tena",
-      "hint": "Bofya kuweka, au bofya kitu kukihamisha. Kubofya kulia kunaondoa. Vitufe: R kuzungusha, E kunyanyua, Enter kuweka, Delete kuondoa, [ ] kubadilisha vitu.",
+      "hint": "Bofya kuweka. Bofya kitu kukichagua; kiburute kukihamisha. Vitufe: R kuzungusha, E kuinua, Enter kuweka, Delete kuondoa, [ ] kubadilisha kitu.",
       "hintCarrying": "Bofya mahali kinapokwenda (au bonyeza Enter). R kukizungusha, Delete kukiondoa, Escape kukirudisha.",
       "full": "Hivyo ndivyo vitu vingi zaidi ambavyo nafasi inaweza kubeba. Ondoa kimoja ili uweke kingine.",
       "saving": "Inahifadhi…",
@@ -458,7 +612,38 @@
         "chest": "Sanduku",
         "barrel": "Pipa",
         "wildflowers": "Maua ya porini",
-        "wardrobe": "Kabati la nguo"
+        "wardrobe": "Kabati la nguo",
+        "screen": "Skrini ya matangazo",
+        "kitchenCounter": "Kaunta ya jikoni",
+        "stove": "Jiko la kupikia",
+        "fridge": "Friji",
+        "kitchenSink": "Sinki ya jikoni",
+        "kitchenIsland": "Kisiwa cha jikoni",
+        "diningChair": "Kiti cha kulia",
+        "bathtub": "Beseni la kuogea",
+        "toilet": "Choo",
+        "bathSink": "Sinki ya bafu",
+        "shower": "Bafu la mvua",
+        "washer": "Mashine ya kufulia",
+        "tallBookcase": "Kabati refu la vitabu",
+        "readingChair": "Kiti cha kusomea",
+        "floorLamp": "Taa ya sakafuni",
+        "fireplace": "Meko",
+        "bigPlant": "Mmea mkubwa",
+        "diningTable": "Meza ya chakula",
+        "wall": "Ukuta",
+        "door": "Mlango",
+        "floorOak": "Sakafu ya mwaloni",
+        "floorParquet": "Pakee",
+        "floorWalnut": "Sakafu ya mozi",
+        "floorCherry": "Sakafu ya cheri",
+        "floorBoards": "Mbao nyeusi",
+        "floorGrey": "Mbao za kijivu",
+        "floorChecker": "Mraba ya bao",
+        "floorBath": "Vigae vya bafu",
+        "floorMosaic": "Vigae vya mozaiki",
+        "floorMarble": "Marumaru",
+        "floorStone": "Jiwe"
       },
       "consent": {
         "title": "Hifadhi mipangilio yako",
@@ -481,7 +666,31 @@
         "look": "Jinsi {{title}} inavyoonekana",
         "lookIcon": "Ikoni",
         "lookWorn": "Imevaliwa"
-      }
+      },
+      "styleYard": "Mtindo wa nyumba",
+      "styleHome": "Mtindo wa vyumba",
+      "styles": {
+        "suburb": "Kitongoji",
+        "georgian": "Kijojia",
+        "villa": "Villa ya kisasa",
+        "cottage": "Kibanda cha shamba"
+      },
+      "hintPaint": "Bofya na uburute kupaka · bofya kulia (au Ondoa) kuondoa",
+      "categories": {
+        "collected": "Mkusanyiko wako",
+        "living": "Sebule",
+        "kitchen": "Jiko na chakula",
+        "bedroom": "Chumba cha kulala",
+        "bath": "Bafu",
+        "plants": "Mimea",
+        "storage": "Rafu na hifadhi",
+        "outdoor": "Nje",
+        "floors": "Sakafu",
+        "structure": "Kuta na milango"
+      },
+      "search": "Tafuta vitu",
+      "noResults": "Hakuna kinacholingana.",
+      "selected": "Kimechaguliwa: {{name}}"
     },
     "sprite": {
       "borrowed": "Kwa sasa unaazima sprite ya kawaida kwa mhusika wako.",
@@ -581,6 +790,182 @@
         "teamSave": "Ipe jina",
         "nameRejected": "Jina hilo haliruhusiwi. Jaribu jingine.",
         "openRack": "{{name}} bado hajapanga mipira, kwa hiyo yeyote mezani anaweza."
+      }
+    },
+    "race": {
+      "someone": "Mtu fulani",
+      "you": "Wewe",
+      "close": "Funga",
+      "free": "Wazi",
+      "waitlist": "Orodha ya kusubiri",
+      "nobodyWaiting": "Hakuna anayesubiri.",
+      "join": "Chukua njia",
+      "joinList": "Jiunge na orodha ya kusubiri",
+      "leave": "Ondoka njiani",
+      "leaveList": "Toka kwenye orodha",
+      "start": "Anza",
+      "power": "Nguvu (Nafasi)",
+      "clock": "{{s}}s",
+      "points": "pointi {{score}}",
+      "nextUp": "Atacheza raundi ijayo",
+      "open": "Nenda kwenye njia ili ucheze.",
+      "ready": "Bonyeza Anza ukiwa tayari. Yeyote aliye kwenye njia anaweza.",
+      "readyOther": "Tunasubiri mtu aliye kwenye njia abonyeze Anza.",
+      "queued": "Wewe ni namba {{n}} kwenye orodha ya kusubiri.",
+      "countdown": "Inaanza baada ya {{s}}…",
+      "nextRound": "Raundi inaendelea. Utacheza inayofuata.",
+      "watching": "Raundi inaendelea.",
+      "won": "{{names}} ameshinda kwa {{score}}! Mshindi anabaki.",
+      "scored": "Umepata {{points}} (jumla {{total}}).",
+      "missed": "Hakuna pointi safari hii (jumla {{total}})."
+    },
+    "skeeBall": {
+      "title": "Skee-ball",
+      "canvasLabel": "Njia tatu za skee-ball",
+      "lanes": "Njia",
+      "lane": "Njia {{n}}",
+      "balls": "Mipira: {{n}}/{{total}}",
+      "yourTurn": "Viringisha! Mipira iliyobaki: {{left}}.",
+      "done": "Mipira yote tisa imeviringishwa. Tunasubiri wengine.",
+      "throw": "Viringisha (Nafasi)",
+      "aimLeft": "Lenga kushoto",
+      "aimRight": "Lenga kulia",
+      "help": "Chukua njia, kisha bonyeza Anza (yeyote aliye kwenye njia anaweza). Kila mtu anaviringisha mipira tisa kwa wakati mmoja, na alama bora inashinda. Lenga kwa vitufe vya mishale au kwa kusogea juu ya njia yako; Nafasi inaanzisha kipimo cha nguvu, Nafasi tena inaviringisha — au bonyeza na ushikilie kwenye njia yako kisha uachilie. Pete zinatoa 10 hadi 50, mifuko ya pembeni 100."
+    },
+    "basketball": {
+      "title": "Mpira wa kikapu",
+      "canvasLabel": "Vikapu vitatu vya mpira wa kikapu",
+      "lanes": "Vikapu",
+      "lane": "Kikapu {{n}}",
+      "shots": "Mitupo: {{n}}",
+      "yourTurn": "Tupa! Kila kikapu ni pointi 2.",
+      "hot": "Sekunde za mwisho! Kila kikapu ni pointi 3.",
+      "throw": "Tupa (Nafasi)",
+      "flatter": "Chini zaidi",
+      "steeper": "Juu zaidi",
+      "angle": "Pembe {{n}}°",
+      "help": "Chukua kikapu, kisha bonyeza Anza (yeyote aliye kwenye kikapu anaweza). Kila mtu anatupa kwa wakati mmoja kwa sekunde 45, na mwenye pointi nyingi anashinda; vikapu vya sekunde 10 za mwisho ni pointi 3. Vitufe vya mishale vya juu na chini (au kusogea juu na chini kwenye kikapu chako) vinaweka pembe; Nafasi inaanzisha kipimo cha nguvu, Nafasi tena inatupa — au bonyeza na ushikilie kwenye kikapu chako kisha uachilie."
+    },
+    "screen": {
+      "title": "Skrini ya {{name}}",
+      "titleYours": "Skrini yako",
+      "soundOn": "Washa sauti",
+      "soundOff": "Zima sauti",
+      "liveBadge": "MUBASHARA",
+      "watchLive": "Tazama mubashara",
+      "past": "Matangazo yaliyopita",
+      "untitled": "Tangazo lisilo na jina",
+      "nothing": "Hakuna cha kuonyesha bado. Matangazo ya stream.place yanaonekana hapa.",
+      "credit": "Matangazo kutoka stream.place",
+      "privacy": "Matangazo na gumzo lake yanatoka moja kwa moja stream.place, inayoona anwani yako ya IP unapotazama."
+    },
+    "theater": {
+      "room": "Skrini {{n}}",
+      "pastBadge": "TANGAZO LILILOPITA",
+      "by": "kutoka kwa {{handle}} kwenye stream.place",
+      "open": "Fungua kwenye stream.place",
+      "chatLabel": "Gumzo la matangazo ya {{handle}}",
+      "chatEmpty": "Hakuna ujumbe bado. Sema salamu!",
+      "chatPlaceholder": "Ongea na {{handle}}…",
+      "chatSend": "Tuma",
+      "chatAllow": "Washa gumzo",
+      "chatAllowHint": "Ili kuongea hapa, akaunti yako inaipa protoimsg ruhusa ya kuandika kwenye gumzo la stream.place kwa niaba yako. Utaingia tena.",
+      "chatFailed": "Imeshindwa kutuma. Jaribu tena.",
+      "chatPublic": "Gumzo ni la wazi kwenye stream.place.",
+      "loading": "inapakia kutoka stream.place",
+      "chatShow": "Gumzo",
+      "chatHide": "Ficha gumzo",
+      "someone": "mtu fulani",
+      "remoteYours": "Una rimoti.",
+      "remoteFree": "Rimoti iko wazi kwa yeyote.",
+      "remoteHeld": "{{name}} ana rimoti.",
+      "freeEmpty": "Hakuna kinachochezwa bado.",
+      "offeredYou": "{{name}} anakupa rimoti.",
+      "offerAccept": "Ichukue",
+      "offerDecline": "Hapana, asante",
+      "remoteTake": "Chukua rimoti",
+      "choose": "Chagua tangazo",
+      "play": "Cheza",
+      "pause": "Simamisha",
+      "scrub": "Cheza kuanzia wapi",
+      "offerWaiting": "Inasubiri {{name}} achukue rimoti…",
+      "pass": "Mpe rimoti…",
+      "pickTitle": "Chagua tangazo lililopita",
+      "pickClose": "Funga",
+      "pickSearch": "Tafuta mtu kwa jina la mtumiaji",
+      "pickFind": "Tafuta",
+      "pickBack": "← Kila mtu",
+      "pickLoading": "Inapakia…",
+      "pickNobody": "Hatukupata matangazo yao yaliyopita.",
+      "pickNone": "Hakuna matangazo yaliyopita bado.",
+      "pickFollowing": "Unaowafuata",
+      "pickEveryone": "Kila mtu",
+      "pickEmpty": "Hakuna matangazo yaliyopita ya kuchagua sasa.",
+      "pickCount": "Matangazo yaliyopita: {{count}}",
+      "freeTitle": "Skrini iko wazi!",
+      "freeHint": "Chagua rekodi ya kucheza",
+      "freeDoor": "Iko wazi",
+      "freeHintYours": "Una rimoti: chagua rekodi kwa kila mtu hapa.",
+      "freeHintTake": "Chukua rimoti na uchague rekodi.",
+      "freeHintHeld": "{{name}} ana rimoti na anachagua cha kucheza.",
+      "failedTitle": "Imeshindwa kupakia tangazo hili",
+      "failedHint": "stream.place haikujibu. Jaribu tena baada ya muda mfupi.",
+      "retry": "Jaribu tena"
+    },
+    "loading": "Inafungua mji…",
+    "station": {
+      "title": "Unaenda wapi?",
+      "hint": "Chagua kituo na uende huko.",
+      "downtown": "Mjini",
+      "home": "Mtaa wako",
+      "homeHint": "Moja kwa moja hadi lango lako",
+      "close": "Funga",
+      "riding": "Kituo kinachofuata: {{stop}}",
+      "downtownHint": "Uwanja, maduka na ukumbi wa maonyesho",
+      "oldTown": "Mji wa Kale",
+      "oldTownHint": "Nyumba za safu na Bustani",
+      "chinatown": "Mtaa wa Kichina",
+      "waterfront": "Ufukweni",
+      "park": "Bustani ya Umma",
+      "here": "Uko hapa",
+      "soonTag": "Inakuja hivi karibuni"
+    },
+    "collect": {
+      "kinds": {
+        "furniture": "Fanicha",
+        "lighting": "Taa",
+        "plants": "Mmea",
+        "decor": "Pambo",
+        "rugs": "Zulia",
+        "garden": "Kitu cha bustani",
+        "fences": "Uzio",
+        "paving": "Sakafu ya mawe"
+      },
+      "shops": {
+        "antiques": "Vitu vya Kale vya Mji wa Kale",
+        "garden": "Kituo cha Bustani cha Mji wa Kale"
+      },
+      "prompt": "Tazama {{shop}}",
+      "close": "Funga",
+      "collect": "Kusanya",
+      "collected": "Kimekusanywa",
+      "remove": "Ondoa kwenye mkusanyiko wako",
+      "count": "{{count}} kati ya {{max}} vimekusanywa",
+      "nearlyFull": "Mkusanyiko wako unakaribia kujaa. Tengeneza nafasi kwa kuondoa usivyotumia.",
+      "full": "Mkusanyiko wako umejaa. Ondoa kitu ili kukusanya zaidi.",
+      "all": "Vyote",
+      "mine": "Mkusanyiko wako",
+      "loading": "Duka linafunguliwa…",
+      "failed": "Duka halikufunguka. Jaribu tena baada ya muda mfupi.",
+      "saveFailed": "Imeshindikana kuhifadhi mkusanyiko wako. Jaribu tena.",
+      "placed": "Hiki kimewekwa nyumbani au uani kwako. Ukikiondoa, kinaondoka huko pia.",
+      "confirmRemove": "Kiondoe",
+      "keep": "Kibakize",
+      "empty": "Bado hakuna kitu hapa.",
+      "consent": {
+        "body": "Kukusanya kunahifadhi kwenye akaunti yako, na kunahitaji ruhusa ambayo kuingia huku bado hakuna. Ingia tena ili kuiruhusu.",
+        "allow": "Ingia tena",
+        "notNow": "Si sasa"
       }
     }
   },

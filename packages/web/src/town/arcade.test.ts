@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest';
 import {
   TOWN_ARCADE_DOOR,
   TOWN_ARCADE_LAYOUT,
+  TOWN_ARCADE_RESTROOM_DOOR,
   TOWN_ARCADE_STATION_IDS,
+  TOWN_TILE,
   parseTownSceneId,
   townArrival,
   townDoorwayAtTile,
@@ -10,10 +12,11 @@ import {
   townSceneId,
   townScenePublic,
 } from '@protoimsg/shared';
-import { ARCADE_DECOR, STATION_PACK } from './arcade';
+import { ARCADE_DECOR, ARCADE_PLAYABLE, STATION_PACK, arcadeStationLabelled } from './arcade';
 import { STATION_ART } from './arcadeArt';
 import { PACK, PACK_SCALE } from './arcadePack';
 import { SCENE_MAPS } from './map';
+import { sceneSigns } from './structures';
 
 const A = TOWN_ARCADE_LAYOUT;
 const arcade = SCENE_MAPS.arcade;
@@ -93,5 +96,41 @@ describe('the arcade', () => {
         id,
       ).toBe(true);
     }
+  });
+});
+
+describe('the restrooms', () => {
+  it('open off the arcade’s back wall: walk up to their door and in you go', () => {
+    const d = TOWN_ARCADE_RESTROOM_DOOR;
+    const arcade = SCENE_MAPS.arcade;
+    expect(arcade.isBlockedTile(d.x, d.y)).toBe(false);
+    expect(arcade.isBlockedTile(d.x, d.y + 1)).toBe(false);
+    expect(townDoorwayAtTile('arcade', d.x, d.y)?.to).toBe('arcadeRestroom');
+    // Back out: just below their door, facing the arcade.
+    const back = townArrival('arcade', 'arcadeRestroom');
+    expect(Math.floor(back.x / TOWN_TILE)).toBe(d.x);
+    expect(Math.floor(back.y / TOWN_TILE)).toBe(d.y + 1);
+  });
+});
+
+describe('the arcade’s labels', () => {
+  it('label only what you can play or use (games not playable yet stay unlabelled)', () => {
+    const ids = sceneSigns('arcade', [], false).map((s) => s.id);
+    for (const id of ['pool', 'hopper', 'restrooms', 'concessions', 'prizes']) {
+      expect(ids).toContain(`station:${id}`);
+    }
+    // Hurdles where it's switched on (labelled exactly when it's playable).
+    const hurdles = ARCADE_PLAYABLE.has('hurdles');
+    expect(ids.includes('station:hurdles')).toBe(hurdles);
+    for (const id of ['racer', 'claw', 'jukebox', 'airHockey']) {
+      expect(ids).not.toContain(`station:${id}`);
+    }
+    expect(ids).not.toContain('station:skeeBall');
+    expect(ids).not.toContain('station:basketball');
+    // Every label is for something you can play or use.
+    for (const id of TOWN_ARCADE_STATION_IDS) {
+      expect(ids.includes(`station:${id}`)).toBe(arcadeStationLabelled(id));
+    }
+    expect([...ARCADE_PLAYABLE]).toEqual(['pool', 'hopper', ...(hurdles ? ['hurdles'] : [])]);
   });
 });
