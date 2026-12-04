@@ -20,7 +20,7 @@
     "assets:paid": "bash scripts/fetch-paid-assets.sh"
   },
   "devDependencies": {
-    "@commitlint/cli": "^19.6.1",
+    "@commitlint/cli": "^21.2.4",
     "@commitlint/config-conventional": "^19.6.0",
     "@eslint/js": "^9.39.4",
     "eslint": "^9.18.0",
