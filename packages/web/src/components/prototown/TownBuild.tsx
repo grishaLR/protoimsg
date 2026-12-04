@@ -1,13 +1,14 @@
 import { useTranslation } from 'react-i18next';
 import { useEffect, useRef, useState } from 'react';
 import { TOWN_HOUSE_STYLES } from '@protoimsg/shared';
-import type { TownBuiltinId, TownHouseStyle } from '@protoimsg/shared';
+import type { TownHouseStyle } from '@protoimsg/shared';
 import {
   DECOR_CATEGORIES,
-  DECOR_CATEGORY,
   DECOR_SHELF_ICON,
+  decorShelf,
   type DecorCategory,
 } from '../../town/decorCatalog';
+import { pieceName } from './pieceName';
 import type { TownBuildSelection, TownBuildView } from '../../town/WorldEngine';
 import type { LayoutSaveStatus } from './useLayoutSaver';
 import styles from './TownBuild.module.css';
@@ -23,8 +24,8 @@ interface BuildTrayProps {
   view: TownBuildView;
   status: LayoutSaveStatus;
   /** A piece's picture (null until the art is in: its name shows alone). */
-  thumbnail: (id: TownBuiltinId) => string | null;
-  onSelect: (id: TownBuiltinId) => void;
+  thumbnail: (id: string) => string | null;
+  onSelect: (id: string) => void;
   onPlace: () => void;
   onRotate: () => void;
   onPickUp: () => void;
@@ -64,8 +65,8 @@ export function BuildTray({
   const { t } = useTranslation('common');
   const panelRef = useRef<HTMLElement | null>(null);
   const [query, setQuery] = useState('');
-  const [category, setCategory] = useState<DecorCategory>(() => DECOR_CATEGORY[view.item]);
-  const name = (id: TownBuiltinId) => t(`town.build.items.${id}`);
+  const [category, setCategory] = useState<DecorCategory>(() => decorShelf(view.item));
+  const name = (id: string) => pieceName(t, id);
 
   // Tell the world how much of it the panel covers, as the panel changes size.
   useEffect(() => {
@@ -89,12 +90,12 @@ export function BuildTray({
     };
   }, [onInset]);
 
-  const shelves = DECOR_CATEGORIES.filter((c) => view.items.some((id) => DECOR_CATEGORY[id] === c));
+  const shelves = DECOR_CATEGORIES.filter((c) => view.items.some((id) => decorShelf(id) === c));
   const shelf = shelves.includes(category) ? category : (shelves[0] ?? category);
   const q = query.trim().toLocaleLowerCase();
   const shown = q
     ? view.items.filter((id) => name(id).toLocaleLowerCase().includes(q))
-    : view.items.filter((id) => DECOR_CATEGORY[id] === shelf);
+    : view.items.filter((id) => decorShelf(id) === shelf);
 
   return (
     <section
@@ -158,9 +159,11 @@ export function BuildTray({
       />
       <div className={styles.shelves} role="group" aria-label={t('town.build.pieces')}>
         {shelves.map((c) => {
-          const first = view.items.includes(DECOR_SHELF_ICON[c])
-            ? DECOR_SHELF_ICON[c]
-            : view.items.find((id) => DECOR_CATEGORY[id] === c);
+          const icon = c === 'collected' ? undefined : DECOR_SHELF_ICON[c];
+          const first =
+            icon && view.items.includes(icon)
+              ? icon
+              : view.items.find((id) => decorShelf(id) === c);
           const pic = first ? thumbnail(first) : null;
           const on = !q && c === shelf;
           return (
@@ -299,7 +302,7 @@ export function SelectionToolbar({
   onRemove,
 }: SelectionToolbarProps) {
   const { t } = useTranslation('common');
-  const name = t(`town.build.items.${selection.builtin}`);
+  const name = pieceName(t, selection.builtin);
   // A toolbar is one Tab stop: the arrow keys (and Home, End) move between its buttons.
   const [active, setActive] = useState(0);
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);

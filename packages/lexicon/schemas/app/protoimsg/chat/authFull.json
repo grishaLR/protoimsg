@@ -4,7 +4,7 @@
   "defs": {
     "main": {
       "type": "permission-set",
-      "title": "Full proto instant messenger access",
+      "title": "Full proto IM chat access",
       "title:lang": {},
       "detail": "Create and join chat rooms, send chat messages, manage buddy lists, polls, and moderation.",
       "detail:lang": {},

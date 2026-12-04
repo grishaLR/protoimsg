@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
 import {
@@ -16,12 +16,17 @@ import {
   townSceneId,
   townScenePublic,
   townHouseStyle,
+  townShopIn,
+  isTownItemId,
   validateTownLayout,
   upgradeTownLayout,
   townLayoutVersion,
   townDisplaySlots,
+  mergeCabinetView,
 } from '@protoimsg/shared';
 import type {
+  ArcadeCabinetId,
+  ArcadeCabinetView,
   PresenceVisibility,
   ServerMessage,
   TownGate,
@@ -31,9 +36,10 @@ import type {
   PoolTableView,
   TownArcadeStationId,
   TownBuildingId,
-  TownBuiltinId,
   TownSceneKind,
   TownSpace,
+  TownShopId,
+  TownHouseStyle,
 } from '@protoimsg/shared';
 import { useAuth } from '../../hooks/useAuth';
 import { useActorCollections } from '../../hooks/useActorRecords';
@@ -58,6 +64,9 @@ import { TownRouteMap, type TownRouteStop } from './TownRouteMap';
 import { WardrobePicker } from './TownWardrobe';
 import { loadWardrobeItems } from '../../town/wardrobeItems';
 import { canSaveLayouts, useLayoutSaver } from './useLayoutSaver';
+import { pieceName } from './pieceName';
+import { canSaveCollection, useTownCollection } from './useTownCollection';
+import { townCatalog } from '../../town/catalog';
 import { useProfiles } from '../../contexts/ProfileContext';
 import { TownHere } from './TownHere';
 import { TownPublicNotice } from './TownPublicNotice';
@@ -80,6 +89,21 @@ import { TownJoystick } from './TownJoystick';
 import { TownScreen } from './TownScreen';
 import { TownTheater, type FreeScreenState } from './TownTheater';
 import styles from './ProtoTownPanel.module.css';
+
+/** The cabinets' games load when you step up to one, not with the town. */
+const TownCabinet = lazy(() => import('./TownCabinet').then((m) => ({ default: m.TownCabinet })));
+const TownShop = lazy(() => import('./TownShop').then((m) => ({ default: m.TownShop })));
+const TownCabinetWatch = lazy(() =>
+  import('./TownCabinetWatch').then((m) => ({ default: m.TownCabinetWatch })),
+);
+
+/** Read through a ref: who else is playing at a cabinet (undefined: free, or you, or not a cabinet). */
+function cabinetPlayerIn(
+  players: Partial<Record<ArcadeCabinetId, string | null>>,
+  station: TownArcadeStationId,
+): string | null | undefined {
+  return station === 'hopper' || station === 'hurdles' ? players[station] : undefined;
+}
 
 /** Arcade stations with something to play so far (the rest are coming soon). */
 const PLAYABLE = ARCADE_PLAYABLE;
@@ -369,10 +393,26 @@ export function ProtoTownPanel() {
   const [guideOpen, setGuideOpen] = useState(false);
   /** The arcade station you're standing beside, and the game you've opened. */
   const [stationNear, setStationNear] = useState<TownArcadeStationId | null>(null);
+  /** The district shop whose door you're at, and the one you're browsing. */
+  const [shopNear, setShopNear] = useState<TownShopId | null>(null);
+  const [shopOpen, setShopOpen] = useState<TownShopId | null>(null);
   // A streamer's screen in the yard here, and whether you're beside it.
   const [screenPresent, setScreenPresent] = useState(false);
   const [screenNear, setScreenNear] = useState(false);
   const [playing, setPlaying] = useState<TownArcadeStationId | null>(null);
+  /** Watching someone play at a cabinet, on its screen made big. */
+  const [watching, setWatching] = useState<ArcadeCabinetId | null>(null);
+  /** Each cabinet as it stands (its whole log so far), and who's watching it. */
+  const cabinetViewsRef = useRef(new Map<ArcadeCabinetId, ArcadeCabinetView>());
+  const cabinetSubsRef = useRef(new Set<(view: ArcadeCabinetView) => void>());
+  /** Who else is playing at each cabinet, for its prompt (changes only when a run starts or ends). */
+  const [cabinetPlayers, setCabinetPlayers] = useState<
+    Partial<Record<ArcadeCabinetId, string | null>>
+  >({});
+  const cabinetPlayersRef = useRef(cabinetPlayers);
+  cabinetPlayersRef.current = cabinetPlayers;
+  const cabinetPlayerAt = (station: TownArcadeStationId) =>
+    cabinetPlayerIn(cabinetPlayersRef.current, station);
   /** The arcade's pool table as the server shows it to you (while you're in the arcade). */
   const [poolTable, setPoolTable] = useState<PoolTableView | null>(null);
   /** The screening room's free screen (its remote, and what's playing), as the server last said. */
@@ -480,10 +520,7 @@ export function ProtoTownPanel() {
   const setViewInset = useCallback((right: number, bottom: number) => {
     engineRef.current?.setViewInset(right, bottom);
   }, []);
-  const thumbnail = useCallback(
-    (id: TownBuiltinId) => engineRef.current?.thumbnail(id) ?? null,
-    [],
-  );
+  const thumbnail = useCallback((id: string) => engineRef.current?.thumbnail(id) ?? null, []);
   const [consentOpen, setConsentOpen] = useState(false);
   // The items on this space's wardrobes, read from its owner's PDS (like the
   // items tab on their profile). A newer layout cancels an older read.
@@ -601,6 +638,8 @@ export function ProtoTownPanel() {
       }
       if (id === 'door:neighborhood') return tt('town.doors.neighborhood.label');
       if (id === 'door:square') return tt('town.doors.square.label');
+      // Out of an Old Town shop: back onto its street.
+      if (id === 'door:oldTown') return tt('town.doors.oldTown.label');
       // Out of the arcade's restrooms: back into the arcade.
       if (id === 'door:arcade') return tt('town.buildings.names.arcade');
       // Inside the theater: the lobby's doors to its screening rooms, and the way back.
@@ -620,6 +659,9 @@ export function ProtoTownPanel() {
       if (id.startsWith('station:')) {
         return tt(`town.arcade.stations.${id.slice('station:'.length) as TownArcadeStationId}`);
       }
+      if (id.startsWith('shop:')) {
+        return tt(`town.collect.shops.${id.slice('shop:'.length) as TownShopId}`);
+      }
       // Over the roof: how it's coming along (its name is on the marquee).
       return tt('town.buildings.underConstruction');
     },
@@ -630,6 +672,8 @@ export function ProtoTownPanel() {
     (d: string | null) => (d ? nameOf(d) : t('town.pool.live.someone')),
     [nameOf, t],
   );
+  const cabinetNameOfRef = useRef(poolNameOf);
+  cabinetNameOfRef.current = poolNameOf;
 
   const signTextRef = useRef(signText);
   signTextRef.current = signText;
@@ -740,6 +784,14 @@ export function ProtoTownPanel() {
   useEffect(() => {
     if (engineEpoch > 0) engineRef.current?.setStreamer(streamer);
   }, [streamer, engineEpoch]);
+  // What you've collected in the shops: the builder offers it, the rules allow it.
+  const collection = useTownCollection(agent, did, send);
+  const collectionRef = useRef(collection);
+  collectionRef.current = collection;
+  const canCollect = canSaveCollection(grantedScopes);
+  useEffect(() => {
+    if (engineEpoch > 0) engineRef.current?.setCollection(collection.ids);
+  }, [collection.ids, engineEpoch]);
 
   // What's on in the square's theater (the server picks, for everyone), while
   // you're in it: the lobby shows each room's still, each room plays its show.
@@ -921,13 +973,39 @@ export function ProtoTownPanel() {
       if (station && PLAYABLE.has(station)) {
         const tr = tRef.current;
         const name = tr(`town.arcade.stations.${station}`);
-        announce(`${tr('town.arcade.play', { name })}. ${tr('town.arcade.playHint')}`);
+        const player = cabinetPlayerAt(station);
+        const prompt =
+          player === undefined
+            ? tr('town.arcade.play', { name })
+            : tr('town.arcade.watch.prompt', {
+                name: cabinetNameOfRef.current(player),
+                game: name,
+              });
+        announce(`${prompt}. ${tr('town.arcade.playHint')}`);
       }
     };
     engine.onScreenPresent = setScreenPresent;
     engine.onScreenNear = setScreenNear;
+    engine.onShopNear = (shop) => {
+      setShopNear(shop);
+      if (shop) {
+        const tr = tRef.current;
+        announce(
+          `${tr('town.collect.prompt', { shop: tr(`town.collect.shops.${shop}`) })}. ${tr('town.arcade.playHint')}`,
+        );
+      }
+    };
+    engine.onShopUse = (shop) => {
+      setShopOpen(shop);
+    };
     engine.onStationUse = (station) => {
-      if (PLAYABLE.has(station)) setPlaying(station);
+      if (!PLAYABLE.has(station)) return;
+      if (
+        cabinetPlayerAt(station) !== undefined &&
+        (station === 'hopper' || station === 'hurdles')
+      ) {
+        setWatching(station);
+      } else setPlaying(station);
     };
     let building = false;
     let heldItem: string | null = null;
@@ -937,7 +1015,7 @@ export function ProtoTownPanel() {
         announce(tRef.current(view ? 'town.build.announceOn' : 'town.build.announceOff'));
       } else if (view && view.item !== heldItem) {
         // Switched pieces: say which one is in hand now.
-        announce(tRef.current(`town.build.items.${view.item}`));
+        announce(pieceName(tRef.current, view.item));
       }
       heldItem = view?.item ?? null;
       setBuildView(view);
@@ -955,7 +1033,7 @@ export function ProtoTownPanel() {
       if (sel)
         announce(
           tRef.current('town.build.selected', {
-            name: tRef.current(`town.build.items.${sel.builtin}`),
+            name: pieceName(tRef.current, sel.builtin),
           }),
         );
     };
@@ -1175,6 +1253,25 @@ export function ProtoTownPanel() {
           break;
         case 'pool_state':
           setPoolTable(msg.data);
+          break;
+        case 'arcade_cabinet_state':
+          // The cabinet's wall screen replays the run (the town's engine draws it).
+          {
+            // Only what's new comes each time: missed one, so ask for the whole run.
+            const station = msg.data.station;
+            const view = mergeCabinetView(cabinetViewsRef.current.get(station), msg.data);
+            if (!view) {
+              sendRef.current({ type: 'arcade_cabinet', action: 'look', station });
+              break;
+            }
+            cabinetViewsRef.current.set(station, view);
+            for (const fn of cabinetSubsRef.current) fn(view);
+            // Someone else playing: walking up offers to watch (nobody, or you: to play).
+            const player = view.playing && view.player !== did ? view.player : undefined;
+            if (cabinetPlayersRef.current[station] !== player) {
+              setCabinetPlayers((p) => ({ ...p, [station]: player }));
+            }
+          }
           break;
         case 'theater_screen':
           // Only for the room you're in (a late one from the last room is dropped).
@@ -1524,6 +1621,12 @@ export function ProtoTownPanel() {
     if (scene?.kind === 'arcade') return;
     setPoolTable(null);
     setPlaying(null);
+    setWatching(null);
+  }, [scene]);
+
+  // Out of a shop: its window closes with it.
+  useEffect(() => {
+    if (!townShopIn(scene?.kind ?? 'square')) setShopOpen(null);
   }, [scene]);
 
   // Out of a screening room: its remote's no longer yours to see.
@@ -1554,14 +1657,15 @@ export function ProtoTownPanel() {
   }, [poolTable, poolNameOf, t, engineEpoch]);
 
   // At a game, the town sits still: its keys (arrows, E) belong to the game.
+  const atGame = playing !== null || watching !== null || shopOpen !== null;
   useEffect(() => {
-    if (!playing) return;
+    if (!atGame) return;
     const engine = engineRef.current;
     engine?.setGamePaused(true);
     return () => {
       engine?.setGamePaused(false);
     };
-  }, [playing, engineEpoch]);
+  }, [atGame, engineEpoch]);
 
   const showPublicNotice =
     !!scene && townScenePublic(scene.kind) && !publicNoticeSeen && !signpostOpen && !guideOpen;
@@ -1783,6 +1887,23 @@ export function ProtoTownPanel() {
             collection: TOWN_LAYOUT_COLLECTION,
             rkey: space,
           });
+          // What you've collected, and the packs your design uses, before the
+          // rules read it: otherwise your items would look unknown, be left
+          // out, and your next save would lose them.
+          // Couldn't read it: don't guess (a save would drop what's placed).
+          const owned = await collectionRef.current.whenLoaded();
+          if (!owned) throw new Error('collection');
+          // The engine knows what you own before your first edit is checked.
+          engineRef.current?.setCollection(owned);
+          const placed = Array.isArray((res.data.value as { placements?: unknown }).placements)
+            ? ((res.data.value as { placements: unknown[] }).placements as { builtin?: unknown }[])
+            : [];
+          const ids = placed.map((p) => (typeof p.builtin === 'string' ? p.builtin : undefined));
+          await townCatalog.ensure(ids);
+          // A pack that didn't load: its items would be left out, and lost.
+          if (ids.some((id) => isTownItemId(id) && !townCatalog.ready(id))) {
+            throw new Error('packs');
+          }
           const value = res.data.value as {
             space?: unknown;
             placements?: unknown;
@@ -1804,6 +1925,7 @@ export function ProtoTownPanel() {
                       value.updatedAt,
                     ),
                     did,
+                    new Set(owned),
                   ),
                   style: townHouseStyle(value.style),
                 }
@@ -1865,6 +1987,72 @@ export function ProtoTownPanel() {
     else void startBuilding();
   }, [canSave, startBuilding]);
 
+  /**
+   * Your own design of a space as your repo has it (or a save of yours still
+   * on its way), as written: nothing dropped, so writing it back keeps it.
+   */
+  const ownDesign = useCallback(
+    async (
+      space: TownSpace,
+    ): Promise<{ placements: TownPlacement[]; style: TownHouseStyle } | null> => {
+      const pending = saver.pendingFor(space);
+      if (pending) return pending;
+      if (!agent || !did) return null;
+      try {
+        const res = await agent.com.atproto.repo.getRecord({
+          repo: did,
+          collection: TOWN_LAYOUT_COLLECTION,
+          rkey: space,
+        });
+        const value = res.data.value as { space?: unknown; placements?: unknown; style?: unknown };
+        if (value.space !== space || !Array.isArray(value.placements)) return null;
+        return {
+          placements: value.placements as TownPlacement[],
+          style: townHouseStyle(value.style),
+        };
+      } catch (err: unknown) {
+        // Never designed: nothing placed. Anything else: the caller can't know.
+        if ((err as { error?: unknown }).error === 'RecordNotFound') return null;
+        throw err;
+      }
+    },
+    [agent, did, saver],
+  );
+
+  /** Whether you've placed an item in your home or yard. */
+  const isPlaced = useCallback(
+    async (id: string): Promise<boolean> => {
+      try {
+        for (const space of ['home', 'yard'] as const) {
+          if ((await ownDesign(space))?.placements.some((p) => p.builtin === id)) return true;
+        }
+        return false;
+      } catch {
+        // Couldn't tell: ask first, as if it were.
+        return true;
+      }
+    },
+    [ownDesign],
+  );
+
+  /** Take an item out of your collection, and out of your home and yard where it's placed. */
+  const removeCollected = useCallback(
+    async (id: string): Promise<void> => {
+      collectionRef.current.remove(id);
+      for (const space of ['home', 'yard'] as const) {
+        // Couldn't read it: it stays placed, hidden (not yours any more) until re-collected.
+        const design = await ownDesign(space).catch(() => null);
+        if (!design?.placements.some((p) => p.builtin === id)) continue;
+        saverRef.current.queue(
+          space,
+          design.placements.filter((p) => p.builtin !== id),
+          design.style,
+        );
+      }
+    },
+    [ownDesign],
+  );
+
   const allowSaving = useCallback(() => {
     void requestScopes().catch(() => {
       setConsentOpen(false);
@@ -1922,6 +2110,7 @@ export function ProtoTownPanel() {
       return { label, tip: t('town.doors.leaveArcade.tooltip') };
     }
     if (id === 'door:arcade') return { label, tip: t('town.doors.arcade.tooltip') };
+    if (id === 'door:oldTown') return { label, tip: t('town.doors.oldTown.tooltip') };
     if (id === 'door:theater') return { label, tip: t('town.doors.lobby.tooltip') };
     if (id === 'door:theaterHall' && scene?.kind !== 'theater') {
       return { label, tip: t('town.doors.hallway.tooltip') };
@@ -1950,6 +2139,9 @@ export function ProtoTownPanel() {
       return { label, tip: t(`town.doors.${to}.tooltip`) };
     }
     if (id === 'signpost') return { label, tip: t('town.signpost.tooltip') };
+    if (id.startsWith('shop:')) {
+      return { label, tip: t('town.collect.prompt', { shop: label }) };
+    }
     if (id.startsWith('station:')) {
       return {
         label,
@@ -2358,14 +2550,93 @@ export function ProtoTownPanel() {
           nameOf={nameOf}
         />
       )}
-      {stationNear && PLAYABLE.has(stationNear) && !playing && !guideNear && (
+      {shopNear && !shopOpen && !guideNear && (
         <TownGuidePrompt
-          label={t('town.arcade.play', { name: t(`town.arcade.stations.${stationNear}`) })}
+          label={t('town.collect.prompt', { shop: t(`town.collect.shops.${shopNear}`) })}
           hint={t('town.arcade.playHint')}
           onTalk={() => {
-            setPlaying(stationNear);
+            setShopOpen(shopNear);
           }}
         />
+      )}
+      {shopOpen && (
+        <Suspense fallback={null}>
+          <TownShop
+            shop={shopOpen}
+            owned={collection.ids}
+            saveFailed={collection.status === 'error'}
+            collectionReady={collection.status !== 'loading' && collection.status !== 'unreadable'}
+            collectionUnreadable={collection.status === 'unreadable'}
+            needsConsent={!canCollect}
+            onCollect={(id) => {
+              collection.add(id, `oldTown.${shopOpen}`);
+            }}
+            onRemove={(id) => {
+              void removeCollected(id);
+            }}
+            isPlaced={isPlaced}
+            onConsent={allowSaving}
+            onClose={() => {
+              setShopOpen(null);
+            }}
+          />
+        </Suspense>
+      )}
+      {stationNear && PLAYABLE.has(stationNear) && !atGame && !guideNear && (
+        <TownGuidePrompt
+          label={
+            cabinetPlayerIn(cabinetPlayers, stationNear) === undefined
+              ? t('town.arcade.play', { name: t(`town.arcade.stations.${stationNear}`) })
+              : t('town.arcade.watch.prompt', {
+                  name: poolNameOf(cabinetPlayerIn(cabinetPlayers, stationNear) ?? null),
+                  game: t(`town.arcade.stations.${stationNear}`),
+                })
+          }
+          hint={t('town.arcade.playHint')}
+          onTalk={() => {
+            if (
+              cabinetPlayerIn(cabinetPlayers, stationNear) !== undefined &&
+              (stationNear === 'hopper' || stationNear === 'hurdles')
+            ) {
+              setWatching(stationNear);
+            } else setPlaying(stationNear);
+          }}
+        />
+      )}
+      {watching && (
+        <Suspense fallback={null}>
+          <TownCabinetWatch
+            key={watching}
+            game={watching}
+            current={() => cabinetViewsRef.current.get(watching) ?? null}
+            subscribe={(fn) => {
+              const subs = cabinetSubsRef.current;
+              const only = (view: ArcadeCabinetView) => {
+                if (view.station === watching) fn(view);
+              };
+              subs.add(only);
+              return () => {
+                subs.delete(only);
+              };
+            }}
+            nameOf={poolNameOf}
+            onClose={() => {
+              setWatching(null);
+            }}
+          />
+        </Suspense>
+      )}
+      {(playing === 'hopper' || playing === 'hurdles') && did && (
+        <Suspense fallback={null}>
+          <TownCabinet
+            key={playing}
+            game={playing}
+            send={send}
+            onClose={() => {
+              setPlaying(null);
+            }}
+          />
+        </Suspense>
       )}
       {playing === 'pool' && did && (
         <PoolGame

@@ -3,6 +3,9 @@ import type { Agent } from '@atproto/api';
 import { TOWN_LAYOUT_COLLECTION, TOWN_LAYOUT_VERSION } from '@protoimsg/shared';
 import type { ClientMessage, TownHouseStyle, TownPlacement, TownSpace } from '@protoimsg/shared';
 
+/** proto town's permission set (app.protoimsg.town.authFull), as a scope. */
+const TOWN_PERMISSION_SET = 'include:app.protoimsg.town.authFull';
+
 /** A design waiting to be written: what's placed, and how the space looks. */
 export interface PendingLayout {
   placements: TownPlacement[];
@@ -19,7 +22,10 @@ export type LayoutSaveStatus = 'idle' | 'saving' | 'saved' | 'error';
 /** Your record can be written with this session's permissions. */
 export function canSaveLayouts(grantedScopes: readonly string[]): boolean {
   const scope = `repo:${TOWN_LAYOUT_COLLECTION}`;
-  return grantedScopes.some((s) => s === scope || s.startsWith(`${scope}?`));
+  // Granted on its own, or as part of proto town's permission set.
+  return grantedScopes.some(
+    (s) => s === scope || s.startsWith(`${scope}?`) || s === TOWN_PERMISSION_SET,
+  );
 }
 
 /**

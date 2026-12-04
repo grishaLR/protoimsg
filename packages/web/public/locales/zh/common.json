@@ -330,6 +330,16 @@
         "chip": "洗手间 · 所有人",
         "chipFof": "洗手间 · 朋友的朋友",
         "enter": "洗手间。这里所有人都能看到你，靠近时就能说话。"
+      },
+      "otAntiques": {
+        "chip": "老城古董店 · 所有人",
+        "chipFof": "老城古董店 · 朋友的朋友",
+        "enter": "老城古董店。这里所有人都能看到你，靠近时可以交谈。"
+      },
+      "otGarden": {
+        "chip": "老城园艺中心 · 所有人",
+        "chipFof": "老城园艺中心 · 朋友的朋友",
+        "enter": "老城园艺中心。这里所有人都能看到你，靠近时可以交谈。"
       }
     },
     "doors": {
@@ -380,6 +390,10 @@
       "hallway": {
         "label": "走廊",
         "tooltip": "回到走廊。"
+      },
+      "oldTown": {
+        "label": "老城区",
+        "tooltip": "回到老城区的街上。"
       }
     },
     "buildings": {
@@ -416,7 +430,18 @@
       "soon": "即将推出。",
       "restrooms": "全性别洗手间。",
       "play": "玩{{name}}",
-      "playHint": "按 E 或轻点"
+      "playHint": "按 E 或轻点",
+      "close": "关闭",
+      "watch": {
+        "live": "直播中",
+        "last": "上一局：{{name}} · {{score}}",
+        "top": "最高分",
+        "noScores": "还没有分数",
+        "gameOver": "游戏结束",
+        "prompt": "观看 {{name}} 玩 {{game}}",
+        "title": "正在观看 {{game}}",
+        "notice": "游戏厅里的任何人都可以走过来观看你的游戏。"
+      }
     },
     "signpost": {
       "label": "更多街区",
@@ -654,6 +679,7 @@
       },
       "hintPaint": "点击并拖动来铺设 · 右键（或“移除”）来拿走",
       "categories": {
+        "collected": "你的收藏",
         "living": "客厅",
         "kitchen": "厨房和餐厅",
         "bedroom": "卧室",
@@ -905,6 +931,44 @@
       "park": "公园",
       "here": "你在这里",
       "soonTag": "即将开通"
+    },
+    "collect": {
+      "kinds": {
+        "furniture": "家具",
+        "lighting": "灯",
+        "plants": "植物",
+        "decor": "摆件",
+        "rugs": "地毯",
+        "garden": "花园摆设",
+        "fences": "栅栏",
+        "paving": "铺地"
+      },
+      "shops": {
+        "antiques": "老城古董店",
+        "garden": "老城园艺中心"
+      },
+      "prompt": "逛逛{{shop}}",
+      "close": "关闭",
+      "collect": "收藏",
+      "collected": "已收藏",
+      "remove": "从收藏中移除",
+      "count": "已收藏 {{count}}/{{max}}",
+      "nearlyFull": "你的收藏快满了。移除不用的东西来腾出空间。",
+      "full": "你的收藏满了。移除一些东西才能继续收藏。",
+      "all": "全部",
+      "mine": "你的收藏",
+      "loading": "商店正在开门…",
+      "failed": "商店没能打开。请稍后再试。",
+      "saveFailed": "无法保存你的收藏。请再试一次。",
+      "placed": "这件东西摆在你的家或院子里。移除后，那里也会一起消失。",
+      "confirmRemove": "移除",
+      "keep": "保留",
+      "empty": "这里还什么都没有。",
+      "consent": {
+        "body": "收藏会保存到你的账户，需要本次登录还没有的权限。请重新登录以允许。",
+        "allow": "重新登录",
+        "notNow": "暂不"
+      }
     }
   },
   "atmochi": {

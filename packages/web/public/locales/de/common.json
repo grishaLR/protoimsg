@@ -330,6 +330,16 @@
         "chip": "Toiletten · alle",
         "chipFof": "Toiletten · Freunde von Freunden",
         "enter": "Toiletten. Hier können dich alle sehen, und du kannst reden, wenn ihr nah beieinander seid."
+      },
+      "otAntiques": {
+        "chip": "Altstadt-Antiquitäten · alle",
+        "chipFof": "Altstadt-Antiquitäten · Freunde von Freunden",
+        "enter": "Altstadt-Antiquitäten. Hier kann dich jeder sehen, und du kannst reden, wenn du nah dran bist."
+      },
+      "otGarden": {
+        "chip": "Altstadt-Gartencenter · alle",
+        "chipFof": "Altstadt-Gartencenter · Freunde von Freunden",
+        "enter": "Altstadt-Gartencenter. Hier kann dich jeder sehen, und du kannst reden, wenn du nah dran bist."
       }
     },
     "doors": {
@@ -380,6 +390,10 @@
       "hallway": {
         "label": "Flur",
         "tooltip": "Zurück in den Flur."
+      },
+      "oldTown": {
+        "label": "Altstadt",
+        "tooltip": "Zurück auf die Straße der Altstadt."
       }
     },
     "buildings": {
@@ -416,7 +430,18 @@
       "soon": "Demnächst.",
       "restrooms": "Toiletten für alle Geschlechter.",
       "play": "{{name}} spielen",
-      "playHint": "Drück E oder tippe"
+      "playHint": "Drück E oder tippe",
+      "close": "Schließen",
+      "watch": {
+        "live": "Live",
+        "last": "Zuletzt: {{name}} · {{score}}",
+        "top": "Bestenliste",
+        "noScores": "Noch keine Punkte",
+        "gameOver": "Spiel vorbei",
+        "prompt": "{{name}} bei {{game}} zuschauen",
+        "title": "{{game}} zuschauen",
+        "notice": "Alle in der Spielhalle können herkommen und deinem Lauf zuschauen."
+      }
     },
     "signpost": {
       "label": "Weitere Nachbarschaften",
@@ -654,6 +679,7 @@
       },
       "hintPaint": "Klicken und ziehen zum Malen · Rechtsklick (oder Entfernen) zum Wegnehmen",
       "categories": {
+        "collected": "Deine Sammlung",
         "living": "Wohnzimmer",
         "kitchen": "Küche & Essen",
         "bedroom": "Schlafzimmer",
@@ -905,6 +931,44 @@
       "park": "Der Park",
       "here": "Du bist hier",
       "soonTag": "Bald"
+    },
+    "collect": {
+      "kinds": {
+        "furniture": "Möbel",
+        "lighting": "Lampe",
+        "plants": "Pflanze",
+        "decor": "Zierstück",
+        "rugs": "Teppich",
+        "garden": "Gartenstück",
+        "fences": "Zaun",
+        "paving": "Pflaster"
+      },
+      "shops": {
+        "antiques": "Altstadt-Antiquitäten",
+        "garden": "Altstadt-Gartencenter"
+      },
+      "prompt": "{{shop}} durchstöbern",
+      "close": "Schließen",
+      "collect": "Sammeln",
+      "collected": "Gesammelt",
+      "remove": "Aus deiner Sammlung entfernen",
+      "count": "{{count}} von {{max}} gesammelt",
+      "nearlyFull": "Deine Sammlung ist fast voll. Schaffe Platz, indem du entfernst, was du nicht nutzt.",
+      "full": "Deine Sammlung ist voll. Entferne etwas, um mehr zu sammeln.",
+      "all": "Alles",
+      "mine": "Deine Sammlung",
+      "loading": "Der Laden öffnet …",
+      "failed": "Der Laden konnte nicht öffnen. Versuch es gleich noch einmal.",
+      "saveFailed": "Deine Sammlung konnte nicht gespeichert werden. Versuch es noch einmal.",
+      "placed": "Das steht in deinem Zuhause oder Garten. Wenn du es entfernst, verschwindet es auch dort.",
+      "confirmRemove": "Entfernen",
+      "keep": "Behalten",
+      "empty": "Hier gibt es noch nichts.",
+      "consent": {
+        "body": "Sammeln speichert in deinem Konto und braucht eine Berechtigung, die diese Anmeldung noch nicht hat. Melde dich erneut an, um sie zu erlauben.",
+        "allow": "Erneut anmelden",
+        "notNow": "Nicht jetzt"
+      }
     }
   },
   "atmochi": {

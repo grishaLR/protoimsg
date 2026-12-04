@@ -330,6 +330,16 @@
         "chip": "Baños · todos",
         "chipFof": "Baños · amigos de amigos",
         "enter": "Baños. Cualquiera puede verte aquí y puedes hablar cuando estás cerca."
+      },
+      "otAntiques": {
+        "chip": "Antigüedades del Casco Antiguo · todos",
+        "chipFof": "Antigüedades del Casco Antiguo · amigos de amigos",
+        "enter": "Antigüedades del Casco Antiguo. Aquí te puede ver cualquiera, y puedes hablar cuando estás cerca."
+      },
+      "otGarden": {
+        "chip": "Vivero del Casco Antiguo · todos",
+        "chipFof": "Vivero del Casco Antiguo · amigos de amigos",
+        "enter": "Vivero del Casco Antiguo. Aquí te puede ver cualquiera, y puedes hablar cuando estás cerca."
       }
     },
     "doors": {
@@ -380,6 +390,10 @@
       "hallway": {
         "label": "Pasillo",
         "tooltip": "Vuelve al pasillo."
+      },
+      "oldTown": {
+        "label": "Casco Antiguo",
+        "tooltip": "Volver a la calle del Casco Antiguo."
       }
     },
     "buildings": {
@@ -416,7 +430,18 @@
       "soon": "Próximamente.",
       "restrooms": "Baños para todos los géneros.",
       "play": "Jugar {{name}}",
-      "playHint": "Pulsa E o toca"
+      "playHint": "Pulsa E o toca",
+      "close": "Cerrar",
+      "watch": {
+        "live": "En vivo",
+        "last": "Último: {{name}} · {{score}}",
+        "top": "Récords",
+        "noScores": "Aún no hay puntuaciones",
+        "gameOver": "Fin del juego",
+        "prompt": "Ver a {{name}} jugar a {{game}}",
+        "title": "Viendo {{game}}",
+        "notice": "Todos en la sala de juegos pueden acercarse a ver tu partida."
+      }
     },
     "signpost": {
       "label": "Más vecindarios",
@@ -654,6 +679,7 @@
       },
       "hintPaint": "Haz clic y arrastra para pintar · clic derecho (o Quitar) para borrar",
       "categories": {
+        "collected": "Tu colección",
         "living": "Sala",
         "kitchen": "Cocina y comedor",
         "bedroom": "Dormitorio",
@@ -905,6 +931,44 @@
       "park": "El Parque",
       "here": "Estás aquí",
       "soonTag": "Próximamente"
+    },
+    "collect": {
+      "kinds": {
+        "furniture": "Mueble",
+        "lighting": "Lámpara",
+        "plants": "Planta",
+        "decor": "Adorno",
+        "rugs": "Alfombra",
+        "garden": "Pieza de jardín",
+        "fences": "Valla",
+        "paving": "Pavimento"
+      },
+      "shops": {
+        "antiques": "Antigüedades del Casco Antiguo",
+        "garden": "Vivero del Casco Antiguo"
+      },
+      "prompt": "Explorar {{shop}}",
+      "close": "Cerrar",
+      "collect": "Coleccionar",
+      "collected": "Coleccionado",
+      "remove": "Quitar de tu colección",
+      "count": "{{count}} de {{max}} coleccionados",
+      "nearlyFull": "Tu colección está casi llena. Haz sitio quitando lo que no uses.",
+      "full": "Tu colección está llena. Quita algo para coleccionar más.",
+      "all": "Todo",
+      "mine": "Tu colección",
+      "loading": "Abriendo la tienda…",
+      "failed": "La tienda no pudo abrir. Inténtalo de nuevo en un momento.",
+      "saveFailed": "No se pudo guardar tu colección. Inténtalo de nuevo.",
+      "placed": "Esto está colocado en tu casa o jardín. Si lo quitas, también desaparece de allí.",
+      "confirmRemove": "Quitarlo",
+      "keep": "Conservarlo",
+      "empty": "Aún no hay nada aquí.",
+      "consent": {
+        "body": "Coleccionar guarda en tu cuenta y necesita un permiso que este inicio de sesión aún no tiene. Vuelve a iniciar sesión para permitirlo.",
+        "allow": "Volver a iniciar sesión",
+        "notNow": "Ahora no"
+      }
     }
   },
   "atmochi": {

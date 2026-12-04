@@ -723,6 +723,59 @@ export const schemaDict = {
       },
     },
   },
+  AppProtoimsgTownCollection: {
+    lexicon: 1,
+    id: 'app.protoimsg.town.collection',
+    defs: {
+      main: {
+        type: 'record',
+        description:
+          "What you've collected in proto town's district shops, to place in your home and yard. One record, key 'self'. Public, like every record: it holds item ids only (the art is the app's).",
+        key: 'literal:self',
+        record: {
+          type: 'object',
+          required: ['items', 'updatedAt'],
+          properties: {
+            items: {
+              type: 'array',
+              description: 'Collected items, oldest first (at most 400).',
+              maxLength: 400,
+              items: {
+                type: 'ref',
+                ref: 'lex:app.protoimsg.town.collection#item',
+              },
+            },
+            updatedAt: {
+              type: 'string',
+              format: 'datetime',
+            },
+          },
+        },
+      },
+      item: {
+        type: 'object',
+        description: 'One collected item.',
+        required: ['id'],
+        properties: {
+          id: {
+            type: 'string',
+            maxLength: 64,
+            description:
+              "The item's id in the app's catalog: '<pack>/<item>' (e.g. 'georgianRow/2-4-7').",
+          },
+          from: {
+            type: 'string',
+            maxLength: 64,
+            description: "The shop it came from (e.g. 'oldTown.decor').",
+          },
+          addedAt: {
+            type: 'string',
+            format: 'datetime',
+          },
+        },
+      },
+    },
+  },
   AppProtoimsgTownLayout: {
     lexicon: 1,
     id: 'app.protoimsg.town.layout',
@@ -909,5 +962,6 @@ export const ids = {
   AppProtoimsgChatRole: 'app.protoimsg.chat.role',
   AppProtoimsgChatRoom: 'app.protoimsg.chat.room',
   AppProtoimsgChatVote: 'app.protoimsg.chat.vote',
+  AppProtoimsgTownCollection: 'app.protoimsg.town.collection',
   AppProtoimsgTownLayout: 'app.protoimsg.town.layout',
 };

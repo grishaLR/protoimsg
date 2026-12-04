@@ -1784,6 +1784,7 @@ describe('TownRoom with relationships (visiting, mutuals, gates, friends of frie
           layouts.onChange?.(owner, space);
           return Promise.resolve();
         }),
+        refreshCollection: vi.fn(() => Promise.resolve()),
         onChange: undefined as ((owner: string, space: 'home' | 'yard') => void) | undefined,
       };
       return layouts;

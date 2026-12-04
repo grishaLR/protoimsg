@@ -101,6 +101,7 @@ export type {
   SkeeBallStateEvent,
   BasketballMessage,
   BasketballStateEvent,
+  ArcadeCabinetStateEvent,
   TheaterMessage,
   TheaterScreenEvent,
   TownKnockRequestEvent,
@@ -144,6 +145,10 @@ export {
   TOWN_STATION_BOARDING,
   TOWN_STATION_PLATFORM,
   TOWN_OLD_TOWN_LAYOUT,
+  TOWN_SHOP_IDS,
+  TOWN_SHOPS,
+  TOWN_DISTRICT_SHOP_KINDS,
+  townShopIn,
   TOWN_DISTRICT_KINDS,
   townSceneDistrict,
   townBoardingAt,
@@ -191,6 +196,24 @@ export {
   TOWN_DEFAULT_STYLE,
   townHouseStyle,
 } from './town-build.js';
+export {
+  TOWN_COLLECTION_COLLECTION,
+  TOWN_COLLECTION_RKEY,
+  TOWN_COLLECTION_MAX,
+  TOWN_COLLECTION_WARN,
+  TOWN_ITEM_CATEGORIES,
+  TOWN_ITEM_SOLID,
+  TOWN_ITEM_FLAT,
+  TOWN_ITEM_HOME,
+  TOWN_ITEM_YARD,
+  isTownItemId,
+  townItemPack,
+  townItemDef,
+  registerTownPack,
+  townItem,
+  townCollection,
+} from './town-catalog.js';
+export type { TownItemCategory, TownItemEntry, TownPackManifest } from './town-catalog.js';
 export type {
   TownSpace,
   TownPlacement,
@@ -215,6 +238,8 @@ export type {
   TownScreenKind,
   TownShopKind,
   TownRect,
+  TownShopId,
+  TownDistrictShopKind,
   TownTheaterShow,
   TownTheaterVideo,
   TownTheaterPerson,
@@ -254,3 +279,19 @@ export type {
   SkeeBallView,
   BasketballView,
 } from './arcadeRace.js';
+export {
+  ARCADE_CABINET_BROADCAST_MS,
+  ARCADE_CABINET_IDLE_MS,
+  ARCADE_CABINET_FINISH_MS,
+  ARCADE_CABINET_MAX_BATCH,
+  mergeCabinetView,
+} from './arcadeCabinet.js';
+export type {
+  ArcadeCabinetId,
+  ArcadeCabinetDifficulty,
+  ArcadeCabinetInputs,
+  ArcadeCabinetResult,
+  ArcadeCabinetView,
+  ArcadeCabinetMessage,
+  HopperInputWire,
+} from './arcadeCabinet.js';

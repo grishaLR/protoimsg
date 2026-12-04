@@ -178,7 +178,8 @@ function street(): OldTownProp[] {
     one('ot.topiary2', O.walk.x + O.walk.w - 1, O.walk.y + 3),
   ];
   const sidewalk = O.sidewalks[0].y;
-  [3, 9, 15, 20, 27, 32, 38, 44].forEach((x, i) => {
+  // Never in front of a shop's door (antiques 8–11, the garden centre 32–35).
+  [3, 7, 15, 20, 27, 31, 38, 44].forEach((x, i) => {
     out.push(one(LAMPS[i % LAMPS.length] ?? 'ot.lampA', x, sidewalk));
   });
   // Across the street, along the Green's railings.
@@ -285,6 +286,10 @@ export function oldTownBlocks(): Set<string> {
   block({ x: end, y: 3, w: O.w - end, h: 4 });
   for (const t of O.terraces) block(t);
   for (const p of OLD_TOWN_PROPS) if (!p.flat && !p.through) block(p);
+  // The shops' front doors: you walk in through them.
+  for (const d of Object.values(O.shopDoors)) {
+    for (let dx = 0; dx < d.w; dx++) out.delete(`${String(d.x + dx)},${String(d.y)}`);
+  }
   return out;
 }
 

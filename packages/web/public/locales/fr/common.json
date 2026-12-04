@@ -330,6 +330,16 @@
         "chip": "Toilettes · tout le monde",
         "chipFof": "Toilettes · amis d’amis",
         "enter": "Toilettes. Tout le monde peut te voir ici, et tu peux parler quand tu es proche."
+      },
+      "otAntiques": {
+        "chip": "Antiquités de la Vieille Ville · tout le monde",
+        "chipFof": "Antiquités de la Vieille Ville · amis d’amis",
+        "enter": "Antiquités de la Vieille Ville. Tout le monde peut te voir ici, et tu peux parler quand tu es proche."
+      },
+      "otGarden": {
+        "chip": "Jardinerie de la Vieille Ville · tout le monde",
+        "chipFof": "Jardinerie de la Vieille Ville · amis d’amis",
+        "enter": "Jardinerie de la Vieille Ville. Tout le monde peut te voir ici, et tu peux parler quand tu es proche."
       }
     },
     "doors": {
@@ -380,6 +390,10 @@
       "hallway": {
         "label": "Couloir",
         "tooltip": "Retour au couloir."
+      },
+      "oldTown": {
+        "label": "Vieille Ville",
+        "tooltip": "Ressortir dans la rue de la Vieille Ville."
       }
     },
     "buildings": {
@@ -416,7 +430,18 @@
       "soon": "Bientôt.",
       "restrooms": "Toilettes non genrées.",
       "play": "Jouer au {{name}}",
-      "playHint": "Appuie sur E ou touche"
+      "playHint": "Appuie sur E ou touche",
+      "close": "Fermer",
+      "watch": {
+        "live": "En direct",
+        "last": "Dernier : {{name}} · {{score}}",
+        "top": "Meilleurs scores",
+        "noScores": "Pas encore de scores",
+        "gameOver": "Partie terminée",
+        "prompt": "Regarder {{name}} jouer à {{game}}",
+        "title": "{{game}} en direct",
+        "notice": "Tout le monde dans la salle d’arcade peut venir regarder ta partie."
+      }
     },
     "signpost": {
       "label": "Plus de quartiers",
@@ -654,6 +679,7 @@
       },
       "hintPaint": "Clique et glisse pour peindre · clic droit (ou Retirer) pour enlever",
       "categories": {
+        "collected": "Ta collection",
         "living": "Salon",
         "kitchen": "Cuisine et salle à manger",
         "bedroom": "Chambre",
@@ -905,6 +931,44 @@
       "park": "Le Parc",
       "here": "Tu es ici",
       "soonTag": "Bientôt"
+    },
+    "collect": {
+      "kinds": {
+        "furniture": "Meuble",
+        "lighting": "Lampe",
+        "plants": "Plante",
+        "decor": "Bibelot",
+        "rugs": "Tapis",
+        "garden": "Élément de jardin",
+        "fences": "Clôture",
+        "paving": "Pavage"
+      },
+      "shops": {
+        "antiques": "Antiquités de la Vieille Ville",
+        "garden": "Jardinerie de la Vieille Ville"
+      },
+      "prompt": "Parcourir {{shop}}",
+      "close": "Fermer",
+      "collect": "Collectionner",
+      "collected": "Collectionné",
+      "remove": "Retirer de ta collection",
+      "count": "{{count}} sur {{max}} collectionnés",
+      "nearlyFull": "Ta collection est presque pleine. Fais de la place en retirant ce que tu n’utilises pas.",
+      "full": "Ta collection est pleine. Retire quelque chose pour en collectionner davantage.",
+      "all": "Tout",
+      "mine": "Ta collection",
+      "loading": "Ouverture de la boutique…",
+      "failed": "La boutique n’a pas pu ouvrir. Réessaie dans un instant.",
+      "saveFailed": "Impossible d’enregistrer ta collection. Réessaie.",
+      "placed": "Cet objet est placé dans ta maison ou ton jardin. Le retirer l’enlève aussi de là.",
+      "confirmRemove": "Le retirer",
+      "keep": "Le garder",
+      "empty": "Rien ici pour l’instant.",
+      "consent": {
+        "body": "Collectionner enregistre dans ton compte et nécessite une autorisation que cette connexion n’a pas encore. Reconnecte-toi pour l’accorder.",
+        "allow": "Se reconnecter",
+        "notNow": "Pas maintenant"
+      }
     }
   },
   "atmochi": {

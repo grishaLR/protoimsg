@@ -43,8 +43,17 @@ export type TownScreenKind =
   | 'screen8'
   | 'screen9';
 
+/** The shops in Old Town's terraces, inside (where you collect for your home and yard). */
+export type TownDistrictShopKind = 'otAntiques' | 'otGarden';
+export const TOWN_DISTRICT_SHOP_KINDS: readonly TownDistrictShopKind[] = ['otAntiques', 'otGarden'];
+
 /** Rooms inside town's buildings that are drawn from one plan each (not the arcade). */
-export type TownInteriorKind = TownShopKind | 'theaterHall' | TownScreenKind | 'arcadeRestroom';
+export type TownInteriorKind =
+  | TownShopKind
+  | 'theaterHall'
+  | TownScreenKind
+  | 'arcadeRestroom'
+  | TownDistrictShopKind;
 
 export const TOWN_SHOP_KINDS: readonly TownShopKind[] = [
   'theater',
@@ -76,6 +85,7 @@ export const TOWN_INTERIOR_KINDS: readonly TownInteriorKind[] = [
   'theaterHall',
   ...TOWN_SCREEN_KINDS,
   'arcadeRestroom',
+  ...TOWN_DISTRICT_SHOP_KINDS,
 ];
 
 /**
@@ -449,7 +459,42 @@ export const TOWN_OLD_TOWN_LAYOUT = {
   ],
   /** Where the paths cross. */
   well: { x: 24, y: 20, w: 2, h: 2 },
+  /**
+   * The district's shops, each a townhouse in a terrace: its front, and the
+   * sidewalk in front of its door where you stand to browse.
+   */
+  shops: {
+    antiques: { x: 8, y: 7, w: 4, h: 4 },
+    garden: { x: 32, y: 7, w: 4, h: 4 },
+  },
+  /** Their front doors (on the terrace's bottom row): step in to go inside. */
+  shopDoors: {
+    antiques: { x: 9, y: 10, w: 2, h: 1 },
+    garden: { x: 34, y: 10, w: 1, h: 1 },
+  },
 } as const;
+
+/** A shop in a district: where you collect things for your home and yard. */
+export type TownShopId = 'antiques' | 'garden';
+export const TOWN_SHOP_IDS: readonly TownShopId[] = ['antiques', 'garden'];
+
+/** What each shop sells: the packs it's stocked from, and for which space. */
+export const TOWN_SHOPS: Readonly<
+  Record<
+    TownShopId,
+    { packs: readonly string[]; space: 'home' | 'yard'; scene: TownDistrictShopKind }
+  >
+> = {
+  antiques: { packs: ['georgianRow', 'renaissance-villa'], space: 'home', scene: 'otAntiques' },
+  garden: { packs: ['georgianRow', 'renaissance-villa'], space: 'yard', scene: 'otGarden' },
+};
+
+/** The shop whose inside this is, if it's one. */
+export function townShopIn(kind: TownSceneKind): TownShopId | null {
+  if (kind === 'otAntiques') return 'antiques';
+  if (kind === 'otGarden') return 'garden';
+  return null;
+}
 
 /** Where you stand to board a train in a scene (its platform's yellow line), if it has one. */
 export function townBoardingAt(kind: TownSceneKind, tx: number, ty: number): boolean {
@@ -518,6 +563,9 @@ export const TOWN_INTERIOR_LAYOUTS: Record<TownInteriorKind, TownInteriorLayout>
   greenhouse: room(20, 13),
   // Off the arcade's back wall: all-gender, a row of stalls and the sinks.
   arcadeRestroom: room(14, 10),
+  // Old Town's shops, in its terrace: a counter at the back where you browse.
+  otAntiques: room(16, 12),
+  otGarden: room(16, 12),
   // The tracks and the platform at the back, the turnstiles, the ticket hall by the door.
   station: room(26, 16),
   ...(Object.fromEntries(TOWN_SCREEN_KINDS.map((k) => [k, SCREEN_ROOM])) as Record<
@@ -616,8 +664,17 @@ export const TOWN_LAYOUTS: Record<TownSceneKind, TownLayout> = {
   oldTown: {
     w: TOWN_OLD_TOWN_LAYOUT.w,
     h: TOWN_OLD_TOWN_LAYOUT.h,
-    doorways: [],
-    arrivals: {},
+    // Its shops' front doors; back out of one, on the sidewalk below it.
+    doorways: TOWN_SHOP_IDS.map((id) => ({
+      ...TOWN_OLD_TOWN_LAYOUT.shopDoors[id],
+      to: TOWN_SHOPS[id].scene,
+    })),
+    arrivals: Object.fromEntries(
+      TOWN_SHOP_IDS.map((id) => {
+        const d = TOWN_OLD_TOWN_LAYOUT.shopDoors[id];
+        return [TOWN_SHOPS[id].scene, between(d.x + d.w / 2 - 1, d.y + 1, DIR_DOWN)];
+      }),
+    ),
     spawn: {
       x: TOWN_OLD_TOWN_LAYOUT.platform.x * TOWN_TILE,
       y: TOWN_OLD_TOWN_LAYOUT.platform.y * TOWN_TILE + TOWN_TILE / 2,
@@ -632,6 +689,7 @@ export function townInteriorOut(kind: TownInteriorKind): TownSceneKind {
   if (screen >= TOWN_LOBBY_SCREENS) return 'theaterHall';
   if (screen >= 0 || kind === 'theaterHall') return 'theater';
   if (kind === 'arcadeRestroom') return 'arcade';
+  if ((TOWN_DISTRICT_SHOP_KINDS as readonly string[]).includes(kind)) return 'oldTown';
   return 'square';
 }
 

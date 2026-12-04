@@ -328,6 +328,16 @@
         "chip": "Vyoo · kila mtu",
         "chipFof": "Vyoo · marafiki wa marafiki",
         "enter": "Vyoo. Mtu yeyote anaweza kukuona hapa, na unaweza kuongea ukiwa karibu."
+      },
+      "otAntiques": {
+        "chip": "Vitu vya Kale vya Mji wa Kale · kila mtu",
+        "chipFof": "Vitu vya Kale vya Mji wa Kale · marafiki wa marafiki",
+        "enter": "Vitu vya Kale vya Mji wa Kale. Mtu yeyote anaweza kukuona hapa, na unaweza kuongea ukiwa karibu."
+      },
+      "otGarden": {
+        "chip": "Kituo cha Bustani cha Mji wa Kale · kila mtu",
+        "chipFof": "Kituo cha Bustani cha Mji wa Kale · marafiki wa marafiki",
+        "enter": "Kituo cha Bustani cha Mji wa Kale. Mtu yeyote anaweza kukuona hapa, na unaweza kuongea ukiwa karibu."
       }
     },
     "doors": {
@@ -378,6 +388,10 @@
       "hallway": {
         "label": "Ushoroba",
         "tooltip": "Rudi kwenye ushoroba."
+      },
+      "oldTown": {
+        "label": "Mji wa Kale",
+        "tooltip": "Rudi nje kwenye mtaa wa Mji wa Kale."
       }
     },
     "buildings": {
@@ -414,7 +428,18 @@
       "soon": "Inakuja hivi karibuni.",
       "restrooms": "Vyoo vya jinsia zote.",
       "play": "Cheza {{name}}",
-      "playHint": "Bonyeza E au gusa"
+      "playHint": "Bonyeza E au gusa",
+      "close": "Funga",
+      "watch": {
+        "live": "Moja kwa moja",
+        "last": "Mwisho: {{name}} · {{score}}",
+        "top": "Alama za juu",
+        "noScores": "Bado hakuna alama",
+        "gameOver": "Mchezo umekwisha",
+        "prompt": "Tazama {{name}} akicheza {{game}}",
+        "title": "Unatazama {{game}}",
+        "notice": "Kila mtu kwenye ukumbi wa michezo anaweza kuja kutazama mchezo wako."
+      }
     },
     "signpost": {
       "label": "Mitaa zaidi",
@@ -652,6 +677,7 @@
       },
       "hintPaint": "Bofya na uburute kupaka · bofya kulia (au Ondoa) kuondoa",
       "categories": {
+        "collected": "Mkusanyiko wako",
         "living": "Sebule",
         "kitchen": "Jiko na chakula",
         "bedroom": "Chumba cha kulala",
@@ -903,6 +929,44 @@
       "park": "Bustani ya Umma",
       "here": "Uko hapa",
       "soonTag": "Inakuja hivi karibuni"
+    },
+    "collect": {
+      "kinds": {
+        "furniture": "Fanicha",
+        "lighting": "Taa",
+        "plants": "Mmea",
+        "decor": "Pambo",
+        "rugs": "Zulia",
+        "garden": "Kitu cha bustani",
+        "fences": "Uzio",
+        "paving": "Sakafu ya mawe"
+      },
+      "shops": {
+        "antiques": "Vitu vya Kale vya Mji wa Kale",
+        "garden": "Kituo cha Bustani cha Mji wa Kale"
+      },
+      "prompt": "Tazama {{shop}}",
+      "close": "Funga",
+      "collect": "Kusanya",
+      "collected": "Kimekusanywa",
+      "remove": "Ondoa kwenye mkusanyiko wako",
+      "count": "{{count}} kati ya {{max}} vimekusanywa",
+      "nearlyFull": "Mkusanyiko wako unakaribia kujaa. Tengeneza nafasi kwa kuondoa usivyotumia.",
+      "full": "Mkusanyiko wako umejaa. Ondoa kitu ili kukusanya zaidi.",
+      "all": "Vyote",
+      "mine": "Mkusanyiko wako",
+      "loading": "Duka linafunguliwa…",
+      "failed": "Duka halikufunguka. Jaribu tena baada ya muda mfupi.",
+      "saveFailed": "Imeshindikana kuhifadhi mkusanyiko wako. Jaribu tena.",
+      "placed": "Hiki kimewekwa nyumbani au uani kwako. Ukikiondoa, kinaondoka huko pia.",
+      "confirmRemove": "Kiondoe",
+      "keep": "Kibakize",
+      "empty": "Bado hakuna kitu hapa.",
+      "consent": {
+        "body": "Kukusanya kunahifadhi kwenye akaunti yako, na kunahitaji ruhusa ambayo kuingia huku bado hakuna. Ingia tena ili kuiruhusu.",
+        "allow": "Ingia tena",
+        "notNow": "Si sasa"
+      }
     }
   },
   "atmochi": {

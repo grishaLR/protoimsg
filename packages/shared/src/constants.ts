@@ -70,4 +70,4 @@ export const DM_LIMITS = {
 /* -------------------------------------------------------------------------- */
 
 export const OAUTH_SCOPE =
-  'atproto include:app.protoimsg.chat.authFull repo:actor.rpg.stats repo:equipment.rpg.item repo:app.protoimsg.town.layout repo:games.atmosphere.status repo:place.stream.chat.message';
+  'atproto include:app.protoimsg.chat.authFull repo:actor.rpg.stats repo:equipment.rpg.item repo:app.protoimsg.town.layout repo:app.protoimsg.town.collection repo:games.atmosphere.status repo:place.stream.chat.message';

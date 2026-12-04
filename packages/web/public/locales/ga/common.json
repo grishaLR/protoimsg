@@ -330,6 +330,16 @@
         "chip": "Leithris · gach duine",
         "chipFof": "Leithris · cairde cairde",
         "enter": "Leithris. Is féidir le duine ar bith tú a fheiceáil anseo, agus is féidir leat labhairt nuair atá tú gar."
+      },
+      "otAntiques": {
+        "chip": "Seandachtaí an tSeanbhaile · gach duine",
+        "chipFof": "Seandachtaí an tSeanbhaile · cairde cairde",
+        "enter": "Seandachtaí an tSeanbhaile. Is féidir le duine ar bith tú a fheiceáil anseo, agus is féidir leat labhairt nuair atá tú gar."
+      },
+      "otGarden": {
+        "chip": "Ionad Garraíodóireachta an tSeanbhaile · gach duine",
+        "chipFof": "Ionad Garraíodóireachta an tSeanbhaile · cairde cairde",
+        "enter": "Ionad Garraíodóireachta an tSeanbhaile. Is féidir le duine ar bith tú a fheiceáil anseo, agus is féidir leat labhairt nuair atá tú gar."
       }
     },
     "doors": {
@@ -380,6 +390,10 @@
       "hallway": {
         "label": "Pasáiste",
         "tooltip": "Ar ais amach chuig an bpasáiste."
+      },
+      "oldTown": {
+        "label": "An Seanbhaile",
+        "tooltip": "Amach ar shráid an tSeanbhaile arís."
       }
     },
     "buildings": {
@@ -416,7 +430,18 @@
       "soon": "Ag teacht go luath.",
       "restrooms": "Leithris uilinscne.",
       "play": "Imir {{name}}",
-      "playHint": "Brúigh E nó tapáil"
+      "playHint": "Brúigh E nó tapáil",
+      "close": "Dún",
+      "watch": {
+        "live": "Beo",
+        "last": "Deireanach: {{name}} · {{score}}",
+        "top": "Scóir is airde",
+        "noScores": "Gan scóir fós",
+        "gameOver": "Cluiche thart",
+        "prompt": "Féach ar {{name}} ag imirt {{game}}",
+        "title": "Ag féachaint ar {{game}}",
+        "notice": "Is féidir le gach duine san stuara teacht anall agus féachaint ar do bhabhta."
+      }
     },
     "signpost": {
       "label": "Tuilleadh comharsanachtaí",
@@ -654,6 +679,7 @@
       },
       "hintPaint": "Cliceáil agus tarraing chun péinteáil · deaschliceáil (nó Bain) chun baint",
       "categories": {
+        "collected": "Do bhailiúchán",
         "living": "Seomra suí",
         "kitchen": "Cistin agus bia",
         "bedroom": "Seomra leapa",
@@ -905,6 +931,44 @@
       "park": "An Pháirc",
       "here": "Tá tú anseo",
       "soonTag": "Ag teacht go luath"
+    },
+    "collect": {
+      "kinds": {
+        "furniture": "Troscán",
+        "lighting": "Lampa",
+        "plants": "Planda",
+        "decor": "Ornáid",
+        "rugs": "Ruga",
+        "garden": "Píosa gairdín",
+        "fences": "Fál",
+        "paving": "Pábháil"
+      },
+      "shops": {
+        "antiques": "Seandachtaí an tSeanbhaile",
+        "garden": "Ionad Garraíodóireachta an tSeanbhaile"
+      },
+      "prompt": "Brabhsáil {{shop}}",
+      "close": "Dún",
+      "collect": "Bailigh",
+      "collected": "Bailithe",
+      "remove": "Bain as do bhailiúchán",
+      "count": "{{count}} as {{max}} bailithe",
+      "nearlyFull": "Tá do bhailiúchán beagnach lán. Déan spás trí rudaí nach n-úsáideann tú a bhaint.",
+      "full": "Tá do bhailiúchán lán. Bain rud éigin chun tuilleadh a bhailiú.",
+      "all": "Gach rud",
+      "mine": "Do bhailiúchán",
+      "loading": "Ag oscailt an tsiopa…",
+      "failed": "Níor oscail an siopa. Bain triail eile as i gceann nóiméid.",
+      "saveFailed": "Níorbh fhéidir do bhailiúchán a shábháil. Bain triail eile as.",
+      "placed": "Tá sé seo curtha i do theach nó i do chlós. Má bhaineann tú é, imíonn sé as sin freisin.",
+      "confirmRemove": "Bain é",
+      "keep": "Coinnigh é",
+      "empty": "Níl aon rud anseo fós.",
+      "consent": {
+        "body": "Sábháiltear bailiúchán i do chuntas, agus tá cead ag teastáil nach bhfuil ag an logáil isteach seo fós. Logáil isteach arís chun é a cheadú.",
+        "allow": "Logáil isteach arís",
+        "notNow": "Ní anois"
+      }
     }
   },
   "atmochi": {

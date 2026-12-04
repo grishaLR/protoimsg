@@ -14,6 +14,7 @@ import * as AppProtoimsgChatPoll from './types/app/protoimsg/chat/poll';
 import * as AppProtoimsgChatRole from './types/app/protoimsg/chat/role';
 import * as AppProtoimsgChatRoom from './types/app/protoimsg/chat/room';
 import * as AppProtoimsgChatVote from './types/app/protoimsg/chat/vote';
+import * as AppProtoimsgTownCollection from './types/app/protoimsg/town/collection';
 import * as AppProtoimsgTownLayout from './types/app/protoimsg/town/layout';
 
 export * as AppProtoimsgChatAllowlist from './types/app/protoimsg/chat/allowlist';
@@ -26,6 +27,7 @@ export * as AppProtoimsgChatPoll from './types/app/protoimsg/chat/poll';
 export * as AppProtoimsgChatRole from './types/app/protoimsg/chat/role';
 export * as AppProtoimsgChatRoom from './types/app/protoimsg/chat/room';
 export * as AppProtoimsgChatVote from './types/app/protoimsg/chat/vote';
+export * as AppProtoimsgTownCollection from './types/app/protoimsg/town/collection';
 export * as AppProtoimsgTownLayout from './types/app/protoimsg/town/layout';
 
 export class AtpBaseClient extends XrpcClient {
@@ -669,11 +671,76 @@ export class VoteRecord {
 
 export class AppProtoimsgTownNS {
   _client: XrpcClient;
+  collection: CollectionRecord;
   layout: LayoutRecord;
 
   constructor(client: XrpcClient) {
     this._client = client;
+    this.collection = new CollectionRecord(client);
     this.layout = new LayoutRecord(client);
+  }
+}
+
+export class CollectionRecord {
+  _client: XrpcClient;
+
+  constructor(client: XrpcClient) {
+    this._client = client;
+  }
+
+  async list(params: Omit<ComAtprotoRepoListRecords.QueryParams, 'collection'>): Promise<{
+    cursor?: string;
+    records: { uri: string; value: AppProtoimsgTownCollection.Record }[];
+  }> {
+    const res = await this._client.call('com.atproto.repo.listRecords', {
+      collection: 'app.protoimsg.town.collection',
+      ...params,
+    });
+    return res.data;
+  }
+
+  async get(params: Omit<ComAtprotoRepoGetRecord.QueryParams, 'collection'>): Promise<{
+    uri: string;
+    cid: string;
+    value: AppProtoimsgTownCollection.Record;
+  }> {
+    const res = await this._client.call('com.atproto.repo.getRecord', {
+      collection: 'app.protoimsg.town.collection',
+      ...params,
+    });
+    return res.data;
+  }
+
+  async create(
+    params: Omit<ComAtprotoRepoCreateRecord.InputSchema, 'collection' | 'record'>,
+    record: AppProtoimsgTownCollection.Record,
+    headers?: Record<string, string>,
+  ): Promise<{ uri: string; cid: string }> {
+    record.$type = 'app.protoimsg.town.collection';
+    const res = await this._client.call(
+      'com.atproto.repo.createRecord',
+      undefined,
+      {
+        collection: 'app.protoimsg.town.collection',
+        rkey: 'self',
+        ...params,
+        record,
+      },
+      { encoding: 'application/json', headers },
+    );
+    return res.data;
+  }
+
+  async delete(
+    params: Omit<ComAtprotoRepoDeleteRecord.InputSchema, 'collection'>,
+    headers?: Record<string, string>,
+  ): Promise<void> {
+    await this._client.call(
+      'com.atproto.repo.deleteRecord',
+      undefined,
+      { collection: 'app.protoimsg.town.collection', ...params },
+      { headers },
+    );
   }
 }
 

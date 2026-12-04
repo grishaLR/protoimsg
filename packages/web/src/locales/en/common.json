@@ -503,6 +503,16 @@
         "chip": "Restrooms · everyone",
         "chipFof": "Restrooms · friends of friends",
         "enter": "Restrooms. Anyone can see you here, and you can talk when you're close."
+      },
+      "otAntiques": {
+        "chip": "Old Town Antiques · everyone",
+        "chipFof": "Old Town Antiques · friends of friends",
+        "enter": "Old Town Antiques. Anyone can see you here, and you can talk when you're close."
+      },
+      "otGarden": {
+        "chip": "Old Town Garden Centre · everyone",
+        "chipFof": "Old Town Garden Centre · friends of friends",
+        "enter": "Old Town Garden Centre. Anyone can see you here, and you can talk when you're close."
       }
     },
     "doors": {
@@ -553,6 +563,10 @@
       "hallway": {
         "label": "Hallway",
         "tooltip": "Back out to the hallway."
+      },
+      "oldTown": {
+        "label": "Old Town",
+        "tooltip": "Back out onto Old Town's street."
       }
     },
     "buildings": {
@@ -589,7 +603,18 @@
       "soon": "Coming soon.",
       "restrooms": "All-gender restrooms.",
       "play": "Play {{name}}",
-      "playHint": "Press E or tap"
+      "playHint": "Press E or tap",
+      "close": "Close",
+      "watch": {
+        "live": "Live",
+        "last": "Last: {{name}} · {{score}}",
+        "top": "High scores",
+        "noScores": "No scores yet",
+        "gameOver": "Game over",
+        "prompt": "Watch {{name}} play {{game}}",
+        "title": "Watching {{game}}",
+        "notice": "Everyone in the arcade can walk up and watch your run."
+      }
     },
     "signpost": {
       "label": "More neighborhoods",
@@ -827,6 +852,7 @@
       },
       "hintPaint": "Click and drag to paint · right-click (or Remove) to take away",
       "categories": {
+        "collected": "Your collection",
         "living": "Living room",
         "kitchen": "Kitchen & dining",
         "bedroom": "Bedroom",
@@ -1078,6 +1104,44 @@
       "park": "The Park",
       "here": "You are here",
       "soonTag": "Coming soon"
+    },
+    "collect": {
+      "kinds": {
+        "furniture": "Furniture",
+        "lighting": "Lamp",
+        "plants": "Plant",
+        "decor": "Ornament",
+        "rugs": "Rug",
+        "garden": "Garden piece",
+        "fences": "Fence",
+        "paving": "Paving"
+      },
+      "shops": {
+        "antiques": "Old Town Antiques",
+        "garden": "Old Town Garden Centre"
+      },
+      "prompt": "Browse {{shop}}",
+      "close": "Close",
+      "collect": "Collect",
+      "collected": "Collected",
+      "remove": "Remove from your collection",
+      "count": "{{count}} of {{max}} collected",
+      "nearlyFull": "Your collection is nearly full. Make room by removing things you don't use.",
+      "full": "Your collection is full. Remove something to collect more.",
+      "all": "Everything",
+      "mine": "Your collection",
+      "loading": "Opening the shop…",
+      "failed": "The shop couldn't open. Try again in a moment.",
+      "saveFailed": "Couldn't save your collection. Try again.",
+      "placed": "This is placed in your home or yard. Removing it takes it out of there too.",
+      "confirmRemove": "Remove it",
+      "keep": "Keep it",
+      "empty": "Nothing here yet.",
+      "consent": {
+        "body": "Collecting saves to your account, and needs a permission this sign-in doesn't have yet. Sign in again to allow it.",
+        "allow": "Sign in again",
+        "notNow": "Not now"
+      }
     }
   },
   "atmochi": {

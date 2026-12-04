@@ -16,6 +16,8 @@ import {
   townScenePublic,
 } from '@protoimsg/shared';
 import type {
+  ArcadeCabinetId,
+  ArcadeCabinetMessage,
   BasketballMessage,
   BasketballShotWire,
   PoolMessage,
@@ -54,6 +56,16 @@ import {
   SKEE_BALL_RULES,
   type ArcadeRaceCommand,
 } from './arcade-race.js';
+import {
+  ArcadeCabinet,
+  CABINET_MAX_BATCHES_PER_SECOND,
+  type CabinetRuns,
+} from './arcade-cabinet.js';
+
+/** Cabinet input messages a socket may send a second (a player sends four; past this, dropped). */
+const CABINET_INPUTS_PER_SECOND = CABINET_MAX_BATCHES_PER_SECOND + 5;
+/** At most one `look` (a cabinet's whole run so far) a second per socket. */
+const CABINET_LOOK_GAP_MS = 1000;
 import { TheaterScreens } from './theater-screens.js';
 import type { TheaterService } from '../town/theater.js';
 
@@ -378,6 +390,15 @@ export class TownRoom {
   /** The arcade's race machines: three skee-ball lanes, three basketball hoops. */
   private skeeBallLanes = new ArcadeRace<SkeeBallRollWire>(this.arcadeHost, SKEE_BALL_RULES);
   private basketballHoops = new ArcadeRace<BasketballShotWire>(this.arcadeHost, BASKETBALL_RULES);
+  /** Each socket's cabinet input messages this second (see `arcadeCabinet`). */
+  private cabinetBuckets = new WeakMap<WebSocket, { at: number; n: number }>();
+  /** When each socket last asked for a cabinet's whole run (`look`). */
+  private cabinetLooks = new WeakMap<WebSocket, number>();
+  /** The arcade's scored cabinets, each run watched live on its wall screen. */
+  private cabinets: Record<ArcadeCabinetId, ArcadeCabinet> = {
+    hopper: new ArcadeCabinet(this.arcadeHost, 'hopper'),
+    hurdles: new ArcadeCabinet(this.arcadeHost, 'hurdles'),
+  };
 
   /** The theater's free screens: the remote, and what's playing, in each screening room with nothing live. */
   private theaterScreens: TheaterScreens | null = null;
@@ -389,6 +410,8 @@ export class TownRoom {
     private ownerBlockLists: OwnerBlocks = { ...UNKNOWN_OWNER_BLOCKS },
     private layouts: TownLayouts = defaultTownLayouts(),
     theater: TheaterService | null = null,
+    /** The games' run tickets: a cabinet's run goes up on its player's own ticket. */
+    private runs: CabinetRuns | null = null,
   ) {
     if (theater) {
       const screens = new TheaterScreens({
@@ -590,6 +613,60 @@ export class TownRoom {
     this.basketballHoops.command(ws, m.did, cmd);
   }
 
+  /**
+   * Something asked of a Hopper or Hurdles cabinet — only from inside the
+   * arcade. A start reads the player's run ticket first, so this one waits.
+   */
+  /**
+   * Whether this socket may send a cabinet input batch now: only from inside
+   * the arcade, and within its own allowance (four or so a second). The
+   * batches skip the general limiter, so this is their limit: anything else
+   * is dropped before it costs more.
+   */
+  cabinetInputAllowed(ws: WebSocket): boolean {
+    if (this.members.get(ws)?.kind !== 'arcade') return false;
+    const now = Date.now();
+    const b = this.cabinetBuckets.get(ws);
+    if (!b || now - b.at >= 1000) {
+      this.cabinetBuckets.set(ws, { at: now, n: 1 });
+      return true;
+    }
+    return ++b.n <= CABINET_INPUTS_PER_SECOND;
+  }
+
+  async arcadeCabinet(ws: WebSocket, msg: ArcadeCabinetMessage): Promise<void> {
+    const m = this.members.get(ws);
+    if (!m || m.kind !== 'arcade') return;
+    const cabinet = this.cabinets[msg.station];
+    switch (msg.action) {
+      case 'look': {
+        // A look sends the whole run so far: once a second per socket at most.
+        const now = Date.now();
+        if (now - (this.cabinetLooks.get(ws) ?? 0) < CABINET_LOOK_GAP_MS) return;
+        this.cabinetLooks.set(ws, now);
+        cabinet.greet(ws, m.did);
+        return;
+      }
+      case 'start': {
+        if (!this.runs) return;
+        const ok = await cabinet.start(ws, m.did, msg.runId, this.runs, () => {
+          const now = this.members.get(ws);
+          return now?.kind === 'arcade' && now.did === m.did;
+        });
+        // Refused (someone else is playing, not your ticket): your screen shows how it stands.
+        if (!ok && this.members.get(ws)?.kind === 'arcade') cabinet.greet(ws, m.did);
+        return;
+      }
+      case 'input':
+        // Already charged to this socket's allowance (cabinetInputAllowed).
+        cabinet.input(ws, m.did, msg.ticks, msg.from, msg);
+        return;
+      case 'end':
+        cabinet.end(ws, m.did, msg.score);
+        return;
+    }
+  }
+
   /** Something asked of a free screen's remote — only from inside that screening room. */
   theater(ws: WebSocket, msg: TheaterMessage): void {
     const m = this.members.get(ws);
@@ -611,6 +688,8 @@ export class TownRoom {
     this.poolTable.broadcast();
     this.skeeBallLanes.broadcast();
     this.basketballHoops.broadcast();
+    this.cabinets.hopper.recheck();
+    this.cabinets.hurdles.recheck();
   }
 
   /** Forward a community-list sync to the graph (it calls back via onChange). */
@@ -852,6 +931,8 @@ export class TownRoom {
       this.poolTable.greet(ws, did);
       this.skeeBallLanes.greet(ws, did);
       this.basketballHoops.greet(ws, did);
+      this.cabinets.hopper.greet(ws, did);
+      this.cabinets.hurdles.greet(ws, did);
     }
     if (isScreenKind(scene.kind) && prev?.scene !== id) {
       this.theaterScreens?.greet(ws, did, scene.kind);
@@ -1271,6 +1352,15 @@ export class TownRoom {
     });
   }
 
+  /** The owner saved their collection: read it from their repo (their spaces redraw). */
+  collectionSaved(ws: WebSocket): void {
+    const m = this.members.get(ws);
+    if (!m) return;
+    this.layouts.refreshCollection(m.did).catch((err: unknown) => {
+      log.warn({ err }, 'Could not refresh a saved town collection');
+    });
+  }
+
   /** A design changed: redraw it for everyone standing in that space. */
   private layoutChanged(owner: string, space: TownSpace): void {
     const id = townSceneId({ kind: space === 'home' ? 'home' : 'neighborhood', owner });
@@ -1352,6 +1442,8 @@ export class TownRoom {
       this.poolTable.leaveArcade(m.did);
       this.skeeBallLanes.leaveArcade(m.did);
       this.basketballHoops.leaveArcade(m.did);
+      this.cabinets.hopper.leaveArcade(m.did);
+      this.cabinets.hurdles.leaveArcade(m.did);
     }
     // A knock, or a request to join, is withdrawn by walking away.
     for (const k of [...this.knocks.values()]) {
@@ -1391,6 +1483,8 @@ export class TownRoom {
     this.poolTable.recheck();
     this.skeeBallLanes.recheck();
     this.basketballHoops.recheck();
+    this.cabinets.hopper.recheck();
+    this.cabinets.hurdles.recheck();
     this.theaterScreens?.recheck();
     const removed: TownMember[] = [];
     for (const m of this.members.values()) {
@@ -1404,7 +1498,11 @@ export class TownRoom {
             data: { gates: row.gates, moreGates: row.more },
           });
         }
-      } else if (m.owner && !this.admits(m.did, { kind: m.kind, owner: m.owner })) {
+      } else if (
+        m.owner &&
+        // Only homes and yards have owners (too many kinds for TS to narrow this itself).
+        !this.admits(m.did, { kind: m.kind, owner: m.owner } as TownScene)
+      ) {
         removed.push(m);
       } else if (m.kind === 'neighborhood' && m.owner && m.owner !== m.did) {
         // The owner may have edited their inner circle: keep the door honest.
@@ -1677,6 +1775,8 @@ export class TownRoom {
     this.poolTable.dispose();
     this.skeeBallLanes.dispose();
     this.basketballHoops.dispose();
+    this.cabinets.hopper.dispose();
+    this.cabinets.hurdles.dispose();
     this.theaterScreens?.dispose();
     if (this.proximityTimer) clearTimeout(this.proximityTimer);
     if (this.viewTimer) clearTimeout(this.viewTimer);

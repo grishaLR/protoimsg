@@ -2,7 +2,10 @@ import {
   HopperSim,
   PLAYER_H,
   type HopperDifficulty,
+  type HopperInput,
+  type HopperInputEvent,
   type HopperInputLog,
+  type HopperState,
   type Plat,
   type Alien,
   type BlackHole,
@@ -49,6 +52,21 @@ export interface HopperRun {
 
 type Phase = 'start' | 'playing' | 'suck' | 'deadDelay' | 'dead';
 
+interface HopperSfx {
+  jetpack: HTMLAudioElement;
+  alien: HTMLAudioElement;
+  alienProximity: HTMLAudioElement;
+  blackHole: HTMLAudioElement;
+  lose: HTMLAudioElement;
+  win: HTMLAudioElement;
+  achievement: HTMLAudioElement;
+  ambience: HTMLAudioElement;
+  boing: HTMLAudioElement;
+  land: HTMLAudioElement;
+  enemyDeath: HTMLAudioElement;
+  start: HTMLAudioElement;
+}
+
 /**
  * Renderer + audio + input layer wrapped around the deterministic HopperSim.
  *
@@ -66,12 +84,15 @@ export class HopperEngine {
   onScore?: (score: number, difficulty: HopperDifficulty) => void;
   /** Fired once per run when NOT in practice mode — host submits to server. */
   onSubmitRun?: (run: HopperRun) => void;
+  /** Each change to the input log as it's recorded (a run can be watched live from these). */
+  onInput?: (ev: HopperInputEvent) => void;
   onClose?: () => void;
 
   private canvas: HTMLCanvasElement;
   private ctx: CanvasRenderingContext2D;
   private difficulty: HopperDifficulty;
   private practiceMode: boolean;
+  private readonly watching: boolean;
 
   private sim: HopperSim;
   private inputLog: HopperInputLog = [];
@@ -100,19 +121,8 @@ export class HopperEngine {
   private FH = 16;
   private COLS = 3;
 
-  // Audio
-  private sfxJetpack: HTMLAudioElement;
-  private sfxAlien: HTMLAudioElement;
-  private sfxAlienProximity: HTMLAudioElement;
-  private sfxBlackHole: HTMLAudioElement;
-  private sfxLose: HTMLAudioElement;
-  private sfxWin: HTMLAudioElement;
-  private sfxAchievement: HTMLAudioElement;
-  private sfxAmbience: HTMLAudioElement;
-  private sfxBoing: HTMLAudioElement;
-  private sfxLand: HTMLAudioElement;
-  private sfxEnemyDeath: HTMLAudioElement;
-  private sfxStart: HTMLAudioElement;
+  // Audio (none when watching).
+  private sfx: HopperSfx | null = null;
 
   private keys = { left: false, right: false };
   private touchLeft = false;
@@ -128,7 +138,7 @@ export class HopperEngine {
 
   constructor(
     canvas: HTMLCanvasElement,
-    config: { difficulty: HopperDifficulty; practiceMode?: boolean; seed: number },
+    config: { difficulty: HopperDifficulty; practiceMode?: boolean; seed: number; watch?: boolean },
   ) {
     this.canvas = canvas;
     const ctx = canvas.getContext('2d');
@@ -145,32 +155,6 @@ export class HopperEngine {
       brightness: 0.3 + Math.random() * 0.7,
     }));
 
-    const muted = localStorage.getItem('protoimsg:sfx-muted') === 'true';
-    const a = (src: string, opts?: { loop?: boolean; vol?: number }) => {
-      const el = new Audio(src);
-      el.preload = 'auto';
-      if (opts?.loop) el.loop = true;
-      if (opts?.vol !== undefined) el.volume = opts.vol;
-      if (muted) el.muted = true;
-      return el;
-    };
-    this.sfxJetpack = a('/assets/games/sfx/WarpDrive_01.mp3');
-    this.sfxAlien = a('/assets/games/sfx/Robot_Talk_02.mp3');
-    this.sfxAlienProximity = a('/assets/games/sfx/SpaceShip_Engine_Small_Loop_00.mp3', {
-      loop: true,
-      vol: 0,
-    });
-    this.sfxBlackHole = a('/assets/games/sfx/Ambience_BlackHole_00.mp3', { loop: true, vol: 0 });
-    this.sfxLose = a('/assets/games/sfx/Jingle_Lose_00.mp3');
-    this.sfxWin = a('/assets/games/sfx/Jingle_Win_00.mp3');
-    this.sfxAchievement = a('/assets/games/sfx/Jingle_Achievement_00.mp3');
-    this.sfxAmbience = a('/assets/games/sfx/Ambience_Space_00.mp3', { loop: true, vol: 0.35 });
-    this.sfxBoing = a('/assets/games/sfx/boing.mp3');
-    this.sfxLand = a('/assets/games/sfx/SoundBlowDull.mp3');
-    this.sfxEnemyDeath = a('/assets/games/sfx/SoundEnemyDeath.mp3');
-    this.sfxStart = a('/assets/games/sfx/SoundStartLevel.mp3');
-    if (!muted) void this.sfxAmbience.play().catch(() => {});
-
     const loadImg = (src: string, cb: (img: HTMLImageElement) => void) => {
       const img = new Image();
       img.src = src;
@@ -184,6 +168,40 @@ export class HopperEngine {
     loadImg('/assets/games/spring.png', (img) => {
       this.springImg = img;
     });
+
+    // Watching someone else's run (an arcade wall screen): drawn only, and
+    // driven by the watcher — no sound, no keys, no loop of its own, no scores.
+    this.watching = config.watch ?? false;
+    if (this.watching) return;
+
+    const muted = localStorage.getItem('protoimsg:sfx-muted') === 'true';
+    const a = (src: string, opts?: { loop?: boolean; vol?: number }) => {
+      const el = new Audio(src);
+      el.preload = 'auto';
+      if (opts?.loop) el.loop = true;
+      if (opts?.vol !== undefined) el.volume = opts.vol;
+      if (muted) el.muted = true;
+      return el;
+    };
+    const sfx: HopperSfx = {
+      jetpack: a('/assets/games/sfx/WarpDrive_01.mp3'),
+      alien: a('/assets/games/sfx/Robot_Talk_02.mp3'),
+      alienProximity: a('/assets/games/sfx/SpaceShip_Engine_Small_Loop_00.mp3', {
+        loop: true,
+        vol: 0,
+      }),
+      blackHole: a('/assets/games/sfx/Ambience_BlackHole_00.mp3', { loop: true, vol: 0 }),
+      lose: a('/assets/games/sfx/Jingle_Lose_00.mp3'),
+      win: a('/assets/games/sfx/Jingle_Win_00.mp3'),
+      achievement: a('/assets/games/sfx/Jingle_Achievement_00.mp3'),
+      ambience: a('/assets/games/sfx/Ambience_Space_00.mp3', { loop: true, vol: 0.35 }),
+      boing: a('/assets/games/sfx/boing.mp3'),
+      land: a('/assets/games/sfx/SoundBlowDull.mp3'),
+      enemyDeath: a('/assets/games/sfx/SoundEnemyDeath.mp3'),
+      start: a('/assets/games/sfx/SoundStartLevel.mp3'),
+    };
+    this.sfx = sfx;
+    if (!muted) void sfx.ambience.play().catch(() => {});
 
     window.addEventListener('keydown', this.onKey);
     window.addEventListener('keyup', this.onKey);
@@ -240,30 +258,33 @@ export class HopperEngine {
   }
 
   setSfxMuted(muted: boolean): void {
+    const sfx = this.sfx;
+    if (!sfx) return;
     localStorage.setItem('protoimsg:sfx-muted', String(muted));
     const all = [
-      this.sfxJetpack,
-      this.sfxAlien,
-      this.sfxAlienProximity,
-      this.sfxBlackHole,
-      this.sfxLose,
-      this.sfxWin,
-      this.sfxAchievement,
-      this.sfxBoing,
-      this.sfxLand,
-      this.sfxEnemyDeath,
-      this.sfxStart,
-      this.sfxAmbience,
+      sfx.jetpack,
+      sfx.alien,
+      sfx.alienProximity,
+      sfx.blackHole,
+      sfx.lose,
+      sfx.win,
+      sfx.achievement,
+      sfx.boing,
+      sfx.land,
+      sfx.enemyDeath,
+      sfx.start,
+      sfx.ambience,
     ];
     for (const el of all) el.muted = muted;
-    if (muted) this.sfxAmbience.pause();
-    else void this.sfxAmbience.play().catch(() => {});
+    if (muted) sfx.ambience.pause();
+    else void sfx.ambience.play().catch(() => {});
   }
 
   startGame(): void {
     this.phase = 'playing';
-    this.sfxStart.currentTime = 0;
-    void this.sfxStart.play().catch(() => {});
+    if (!this.sfx) return;
+    this.sfx.start.currentTime = 0;
+    void this.sfx.start.play().catch(() => {});
   }
 
   /** Begin a fresh run with a new seed. Host supplies the seed. */
@@ -285,13 +306,16 @@ export class HopperEngine {
     this.animFrame = 0;
     this.animTick = 0;
     this.prevHi = this.hi;
-    this.sfxBlackHole.volume = 0;
-    this.sfxBlackHole.pause();
-    this.sfxAlienProximity.volume = 0;
-    this.sfxAlienProximity.pause();
-    for (const el of [this.sfxLose, this.sfxWin, this.sfxAchievement]) {
-      el.pause();
-      el.currentTime = 0;
+    const sfx = this.sfx;
+    if (sfx) {
+      sfx.blackHole.volume = 0;
+      sfx.blackHole.pause();
+      sfx.alienProximity.volume = 0;
+      sfx.alienProximity.pause();
+      for (const el of [sfx.lose, sfx.win, sfx.achievement]) {
+        el.pause();
+        el.currentTime = 0;
+      }
     }
     this.startGame();
   }
@@ -319,7 +343,8 @@ export class HopperEngine {
         e.preventDefault();
       }
     }
-    if (e.key === 'Escape') this.onClose?.();
+    // Unless a window around the game (the town's cabinet) is closing it already.
+    if (e.key === 'Escape' && !e.defaultPrevented) this.onClose?.();
   };
 
   private onTouch = (e: TouchEvent) => {
@@ -390,8 +415,10 @@ export class HopperEngine {
       right: this.keys.right || this.touchRight,
     };
     if (input.left !== this.prevInput.left || input.right !== this.prevInput.right) {
-      this.inputLog.push({ t: this.sim.state.tick, l: input.left, r: input.right });
+      const ev = { t: this.sim.state.tick, l: input.left, r: input.right };
+      this.inputLog.push(ev);
       this.prevInput = { ...input };
+      this.onInput?.(ev);
     }
 
     this.sim.step(input);
@@ -412,24 +439,25 @@ export class HopperEngine {
   }
 
   private playStepSfx(): void {
+    const sfx = this.sfx;
+    if (!sfx) return;
     for (const ev of this.sim.events) {
-      if (ev === 'land' || ev === 'crumble') {
-        this.sfxLand.currentTime = 0;
-        void this.sfxLand.play().catch(() => {});
-      } else if (ev === 'spring') {
-        this.sfxBoing.currentTime = 0;
-        void this.sfxBoing.play().catch(() => {});
-      } else if (ev === 'stomp') {
-        this.sfxEnemyDeath.currentTime = 0;
-        void this.sfxEnemyDeath.play().catch(() => {});
-      } else {
-        this.sfxJetpack.currentTime = 0;
-        void this.sfxJetpack.play().catch(() => {});
-      }
+      const el =
+        ev === 'land' || ev === 'crumble'
+          ? sfx.land
+          : ev === 'spring'
+            ? sfx.boing
+            : ev === 'stomp'
+              ? sfx.enemyDeath
+              : sfx.jetpack;
+      el.currentTime = 0;
+      void el.play().catch(() => {});
     }
   }
 
   private updateProximityAudio(): void {
+    const sfx = this.sfx;
+    if (!sfx) return;
     const st = this.sim.state;
     const cy = st.py + PLAYER_H / 2;
     const ALIEN_WARN = 340;
@@ -442,10 +470,10 @@ export class HopperEngine {
     }
     if (closestAlienDist < ALIEN_WARN) {
       const vol = Math.max(0, Math.min(0.7, 1 - closestAlienDist / ALIEN_WARN));
-      if (this.sfxAlienProximity.paused) void this.sfxAlienProximity.play().catch(() => {});
-      this.sfxAlienProximity.volume = vol;
+      if (sfx.alienProximity.paused) void sfx.alienProximity.play().catch(() => {});
+      sfx.alienProximity.volume = vol;
     } else {
-      this.sfxAlienProximity.volume = 0;
+      sfx.alienProximity.volume = 0;
     }
 
     let closestBhDist = Infinity;
@@ -455,10 +483,10 @@ export class HopperEngine {
     }
     if (closestBhDist < BH_WARN) {
       const vol = Math.max(0, Math.min(1, 1 - (closestBhDist - BH_RADIUS) / (BH_WARN - BH_RADIUS)));
-      if (this.sfxBlackHole.paused) void this.sfxBlackHole.play().catch(() => {});
-      this.sfxBlackHole.volume = vol;
+      if (sfx.blackHole.paused) void sfx.blackHole.play().catch(() => {});
+      sfx.blackHole.volume = vol;
     } else {
-      this.sfxBlackHole.volume = 0;
+      sfx.blackHole.volume = 0;
     }
   }
 
@@ -501,8 +529,10 @@ export class HopperEngine {
       }
       this.suckBhX = nearest ? nearest.x : st.px;
       this.suckBhY = nearest ? nearest.y : st.py;
-      this.sfxBlackHole.volume = 0;
-      this.sfxBlackHole.pause();
+      if (this.sfx) {
+        this.sfx.blackHole.volume = 0;
+        this.sfx.blackHole.pause();
+      }
     } else {
       let killer: Alien | null = null;
       let best = Infinity;
@@ -515,37 +545,40 @@ export class HopperEngine {
       }
       this.suckBhX = killer ? killer.x + 24 : st.px;
       this.suckBhY = killer ? killer.y + 24 : st.py;
-      for (const el of [
-        this.sfxAlienProximity,
-        this.sfxBlackHole,
-        this.sfxAmbience,
-        this.sfxLand,
-        this.sfxBoing,
-        this.sfxEnemyDeath,
-        this.sfxStart,
-        this.sfxJetpack,
-      ]) {
-        el.pause();
-        el.currentTime = 0;
+      const sfx = this.sfx;
+      if (sfx) {
+        for (const el of [
+          sfx.alienProximity,
+          sfx.blackHole,
+          sfx.ambience,
+          sfx.land,
+          sfx.boing,
+          sfx.enemyDeath,
+          sfx.start,
+          sfx.jetpack,
+        ]) {
+          el.pause();
+          el.currentTime = 0;
+        }
+        sfx.alien.currentTime = 0;
+        void sfx.alien.play().catch(() => {});
       }
-      this.sfxAlien.currentTime = 0;
-      void this.sfxAlien.play().catch(() => {});
     }
     this.suckTimer = 70;
     this.phase = 'suck';
   }
 
   private playDeathJingle(): void {
-    if (this.deathResult === 'leaderboard') {
-      this.sfxWin.currentTime = 0;
-      void this.sfxWin.play().catch(() => {});
-    } else if (this.deathResult === 'best') {
-      this.sfxAchievement.currentTime = 0;
-      void this.sfxAchievement.play().catch(() => {});
-    } else {
-      this.sfxLose.currentTime = 0;
-      void this.sfxLose.play().catch(() => {});
-    }
+    const sfx = this.sfx;
+    if (!sfx) return;
+    const el =
+      this.deathResult === 'leaderboard'
+        ? sfx.win
+        : this.deathResult === 'best'
+          ? sfx.achievement
+          : sfx.lose;
+    el.currentTime = 0;
+    void el.play().catch(() => {});
   }
 
   // ── Render ─────────────────────────────────────────────────────────────
@@ -557,6 +590,12 @@ export class HopperEngine {
   }
 
   private renderWorld(): void {
+    this.renderWorldScene();
+    this.drawHud();
+  }
+
+  /** The world as it stands, without the score box. */
+  private renderWorldScene(): void {
     const st = this.sim.state;
     for (const bh of st.blackHoles) this.drawBlackHole(bh);
     for (const p of st.plats) this.drawPlat(p);
@@ -581,7 +620,6 @@ export class HopperEngine {
       ctx.fillStyle = '#fbbf24';
       ctx.fillRect(4, CH - 8, Math.floor((st.jetpackFrames / JETPACK_DURATION) * (CW - 8)) - 2, 2);
     }
-    this.drawHud();
   }
 
   private renderSuck(): void {
@@ -628,12 +666,13 @@ export class HopperEngine {
     if (this.suckTimer <= 0) {
       this.phase = 'deadDelay';
       this.deadDelay = 50;
-      if (this.deathCause === 'alien' && !this.sfxAlien.paused) {
+      const alien = this.sfx?.alien;
+      if (this.deathCause === 'alien' && alien && !alien.paused) {
         this.alienEndedHandler = () => {
           this.alienEndedHandler = null;
           this.playDeathJingle();
         };
-        this.sfxAlien.addEventListener('ended', this.alienEndedHandler, { once: true });
+        alien.addEventListener('ended', this.alienEndedHandler, { once: true });
       } else {
         this.playDeathJingle();
       }
@@ -901,19 +940,71 @@ export class HopperEngine {
     ctx.fillText(`BEST ${hi}`, CW - 8, 32);
   }
 
+  // ── Watching ───────────────────────────────────────────────────────────
+  // An arcade wall screen replays someone else's run from its seed and their
+  // inputs, drawn with the game's own look. Only for an engine built with
+  // `watch: true`: the watcher steps and draws it, nothing else does.
+
+  /** Watch a run from its start. */
+  watchReset(seed: number, difficulty: HopperDifficulty): void {
+    this.difficulty = difficulty;
+    this.sim = new HopperSim(seed, difficulty);
+    this.phase = 'playing';
+    this.animFrame = 0;
+    this.animTick = 0;
+  }
+
+  /** Ticks the current run has played. */
+  get ticks(): number {
+    return this.sim.state.tick;
+  }
+
+  /** The watched run's sim state (its tick, score, whether it's over). */
+  get watchState(): Readonly<HopperState> {
+    return this.sim.state;
+  }
+
+  /** One tick of the watched run, with what the player was holding. */
+  watchStep(input: HopperInput): void {
+    if (this.sim.state.dead) return;
+    this.sim.step(input);
+    this.animTick++;
+    if (this.animTick >= 8) {
+      this.animFrame = (this.animFrame + 1) % this.COLS;
+      this.animTick = 0;
+    }
+  }
+
+  /** Draw the watched run as it stands (once over, what got them stays on the screen). */
+  watchDraw(): void {
+    this.drawBg();
+    if (!this.sim.state.dead) {
+      this.renderWorldScene();
+      return;
+    }
+    this.deathCause = this.sim.state.deathCause;
+    const st = this.sim.state;
+    for (const p of st.plats) this.drawPlat(p);
+    if (this.deathCause === 'blackhole') for (const bh of st.blackHoles) this.drawBlackHole(bh);
+    if (this.deathCause === 'alien') for (const al of st.aliens) this.drawAlien(al);
+  }
+
   destroy(): void {
+    if (this.watching) return;
     cancelAnimationFrame(this.raf);
     window.removeEventListener('keydown', this.onKey);
     window.removeEventListener('keyup', this.onKey);
     this.canvas.removeEventListener('touchstart', this.onTouch);
     this.canvas.removeEventListener('touchmove', this.onTouch);
     this.canvas.removeEventListener('touchend', this.onTouchEnd);
+    const sfx = this.sfx;
+    if (!sfx) return;
     if (this.alienEndedHandler) {
-      this.sfxAlien.removeEventListener('ended', this.alienEndedHandler);
+      sfx.alien.removeEventListener('ended', this.alienEndedHandler);
       this.alienEndedHandler = null;
     }
-    this.sfxAmbience.pause();
-    this.sfxAlienProximity.pause();
-    this.sfxBlackHole.pause();
+    sfx.ambience.pause();
+    sfx.alienProximity.pause();
+    sfx.blackHole.pause();
   }
 }

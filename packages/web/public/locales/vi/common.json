@@ -330,6 +330,16 @@
         "chip": "Nhà vệ sinh · mọi người",
         "chipFof": "Nhà vệ sinh · bạn của bạn bè",
         "enter": "Nhà vệ sinh. Ai cũng có thể thấy bạn ở đây, và bạn có thể nói chuyện khi ở gần."
+      },
+      "otAntiques": {
+        "chip": "Đồ cổ Phố Cổ · mọi người",
+        "chipFof": "Đồ cổ Phố Cổ · bạn của bạn bè",
+        "enter": "Đồ cổ Phố Cổ. Ai cũng có thể thấy bạn ở đây, và bạn có thể nói chuyện khi ở gần."
+      },
+      "otGarden": {
+        "chip": "Trung tâm Cây cảnh Phố Cổ · mọi người",
+        "chipFof": "Trung tâm Cây cảnh Phố Cổ · bạn của bạn bè",
+        "enter": "Trung tâm Cây cảnh Phố Cổ. Ai cũng có thể thấy bạn ở đây, và bạn có thể nói chuyện khi ở gần."
       }
     },
     "doors": {
@@ -380,6 +390,10 @@
       "hallway": {
         "label": "Hành lang",
         "tooltip": "Quay lại hành lang."
+      },
+      "oldTown": {
+        "label": "Phố Cổ",
+        "tooltip": "Quay ra đường Phố Cổ."
       }
     },
     "buildings": {
@@ -416,7 +430,18 @@
       "soon": "Sắp ra mắt.",
       "restrooms": "Nhà vệ sinh cho mọi giới.",
       "play": "Chơi {{name}}",
-      "playHint": "Nhấn E hoặc chạm"
+      "playHint": "Nhấn E hoặc chạm",
+      "close": "Đóng",
+      "watch": {
+        "live": "Trực tiếp",
+        "last": "Lượt trước: {{name}} · {{score}}",
+        "top": "Điểm cao",
+        "noScores": "Chưa có điểm nào",
+        "gameOver": "Hết trò chơi",
+        "prompt": "Xem {{name}} chơi {{game}}",
+        "title": "Đang xem {{game}}",
+        "notice": "Mọi người trong khu trò chơi đều có thể lại gần xem lượt chơi của bạn."
+      }
     },
     "signpost": {
       "label": "Thêm khu phố",
@@ -654,6 +679,7 @@
       },
       "hintPaint": "Nhấp và kéo để lát · nhấp chuột phải (hoặc Gỡ) để bỏ",
       "categories": {
+        "collected": "Bộ sưu tập của bạn",
         "living": "Phòng khách",
         "kitchen": "Bếp và phòng ăn",
         "bedroom": "Phòng ngủ",
@@ -905,6 +931,44 @@
       "park": "Công viên",
       "here": "Bạn đang ở đây",
       "soonTag": "Sắp có"
+    },
+    "collect": {
+      "kinds": {
+        "furniture": "Đồ nội thất",
+        "lighting": "Đèn",
+        "plants": "Cây",
+        "decor": "Đồ trang trí",
+        "rugs": "Thảm",
+        "garden": "Đồ sân vườn",
+        "fences": "Hàng rào",
+        "paving": "Đá lát"
+      },
+      "shops": {
+        "antiques": "Đồ cổ Phố Cổ",
+        "garden": "Trung tâm Cây cảnh Phố Cổ"
+      },
+      "prompt": "Xem {{shop}}",
+      "close": "Đóng",
+      "collect": "Sưu tầm",
+      "collected": "Đã sưu tầm",
+      "remove": "Bỏ khỏi bộ sưu tập",
+      "count": "Đã sưu tầm {{count}}/{{max}}",
+      "nearlyFull": "Bộ sưu tập của bạn sắp đầy. Hãy bỏ bớt những thứ bạn không dùng.",
+      "full": "Bộ sưu tập của bạn đã đầy. Bỏ bớt một món để sưu tầm thêm.",
+      "all": "Tất cả",
+      "mine": "Bộ sưu tập của bạn",
+      "loading": "Đang mở cửa hàng…",
+      "failed": "Không mở được cửa hàng. Hãy thử lại sau ít phút.",
+      "saveFailed": "Không lưu được bộ sưu tập. Hãy thử lại.",
+      "placed": "Món này đang được đặt trong nhà hoặc sân của bạn. Bỏ nó đi thì nó cũng biến mất khỏi đó.",
+      "confirmRemove": "Bỏ đi",
+      "keep": "Giữ lại",
+      "empty": "Ở đây chưa có gì.",
+      "consent": {
+        "body": "Bộ sưu tập được lưu vào tài khoản của bạn và cần một quyền mà lần đăng nhập này chưa có. Hãy đăng nhập lại để cho phép.",
+        "allow": "Đăng nhập lại",
+        "notNow": "Để sau"
+      }
     }
   },
   "atmochi": {
