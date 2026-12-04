@@ -155,6 +155,16 @@ describe('wall and tabletop items', () => {
 
   it('hang on the back wall only, one thing a tile', () => {
     expect(townItem(tapestry)).toMatchObject({ mount: 'wall', solid: false, spaces: ['home'] });
+    // Hung pieces face the room: never mirrored.
+    expect(townItem(tapestry)?.mirrors).toBe(false);
+    expect(
+      validateTownLayout(
+        'home',
+        [{ builtin: tapestry, x: 3, y: 0, rotation: 2 }],
+        'did:plc:a',
+        owned,
+      ),
+    ).toEqual([{ builtin: tapestry, x: 3, y: 0 }]);
     const hung = { builtin: tapestry, x: 3, y: 0 };
     expect(validateTownLayout('home', [hung], 'did:plc:a', owned)).toEqual([hung]);
     // Off the wall, or overlapping another.
