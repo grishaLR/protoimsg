@@ -2,6 +2,7 @@ import {
   TOWN_DEFAULT_LAYOUT,
   TOWN_DEFAULT_STYLE,
   TOWN_LAYOUT_COLLECTION,
+  isTownItemId,
   townHouseStyle,
   validateTownLayout,
   upgradeTownLayout,
@@ -15,6 +16,7 @@ import type { Sql } from '../db/client.js';
 import { resolvePdsEndpoint } from '../auth/verify.js';
 import { createLogger } from '../logger.js';
 import { deleteTownLayout, getTownLayout, upsertTownLayout } from './queries.js';
+import { emptyTownCollections, type TownCollections } from './collections.js';
 
 const log = createLogger('town-layouts');
 
@@ -35,6 +37,8 @@ export interface TownLayouts {
   apply(owner: string, space: TownSpace, record: unknown, cid: string | null): Promise<void>;
   /** The owner just saved: read their record from their own PDS now. */
   refresh(owner: string, space: TownSpace): Promise<void>;
+  /** The owner just saved their collection: read it from their PDS now. */
+  refreshCollection(owner: string): Promise<void>;
   /** Called after a cached layout changes, so open scenes can redraw. */
   onChange?: (owner: string, space: TownSpace) => void;
 }
@@ -47,6 +51,7 @@ export function defaultTownLayouts(): TownLayouts {
     load: () => Promise.resolve(),
     apply: () => Promise.resolve(),
     refresh: () => Promise.resolve(),
+    refreshCollection: () => Promise.resolve(),
   };
 }
 
@@ -58,7 +63,18 @@ const MAX_RECORD_BYTES = 64 * 1024;
 // the owner's clock only this far.
 const MAX_CLOCK_SKEW_MS = 5 * 60_000;
 
-/** The placements `owner`'s record may show in `space` (wrong space, malformed → none). */
+/**
+ * Stored and cached layouts keep every collected item that fits: whether
+ * its owner still has it is asked when the layout is shown (their
+ * collection may load later, or change). Taking pieces out never walls
+ * anything off, so what's kept stays valid.
+ */
+const ANY_OWNED = { has: () => true };
+
+/**
+ * The placements `owner`'s record may hold in `space` (wrong space,
+ * malformed → none), collected items included: see `ANY_OWNED`.
+ */
 export function placementsFromRecord(
   owner: string,
   space: TownSpace,
@@ -80,7 +96,7 @@ export function placementsFromRecord(
     townLayoutVersion(r.version),
     r.updatedAt,
   );
-  return validateTownLayout(space, placements, owner);
+  return validateTownLayout(space, placements, owner, ANY_OWNED);
 }
 
 /** The style `owner`'s record chose for this space (unknown or none → the default). */
@@ -118,7 +134,15 @@ export class IndexedTownLayouts implements TownLayouts {
   constructor(
     private sql: Sql,
     private fetchRecord: LayoutFetcher = fetchLayoutRecord,
-  ) {}
+    private collections: TownCollections = emptyTownCollections(),
+  ) {
+    // What someone has collected changed (or just loaded): their spaces redraw.
+    collections.onChange = (owner) => {
+      for (const space of ['home', 'yard'] as const) {
+        if (this.cache.get(cacheKey(owner, space))) this.onChange?.(owner, space);
+      }
+    };
+  }
 
   /**
    * What to show now. A space nobody has loaded (someone was moved into it
@@ -134,7 +158,15 @@ export class IndexedTownLayouts implements TownLayouts {
         if (this.cache.get(k)) this.onChange?.(owner, space);
       });
     }
-    return this.cache.get(k)?.placements ?? TOWN_DEFAULT_LAYOUT[space];
+    const placements = this.cache.get(k)?.placements;
+    return placements ? this.owned(owner, placements) : TOWN_DEFAULT_LAYOUT[space];
+  }
+
+  /** A layout as it shows: collected items only while their owner has them. */
+  private owned(owner: string, placements: TownPlacement[]): TownPlacement[] {
+    if (!placements.some((p) => isTownItemId(p.builtin))) return placements;
+    const has = this.collections.owned(owner);
+    return placements.filter((p) => !isTownItemId(p.builtin) || !!has?.has(p.builtin ?? ''));
   }
 
   styleOf(owner: string, space: TownSpace): TownHouseStyle {
@@ -158,6 +190,7 @@ export class IndexedTownLayouts implements TownLayouts {
                 space,
                 upgradeTownLayout(space, stored.placements, stored.version, stored.updatedAt),
                 owner,
+                ANY_OWNED,
               ),
               style: stored.style,
             }
@@ -228,6 +261,10 @@ export class IndexedTownLayouts implements TownLayouts {
     return entry.done;
   }
 
+  refreshCollection(owner: string): Promise<void> {
+    return this.collections.refresh(owner);
+  }
+
   private update(owner: string, space: TownSpace, layout: CachedLayout | null): void {
     this.remember(cacheKey(owner, space), layout);
     this.onChange?.(owner, space);
@@ -268,27 +305,38 @@ async function readJsonCapped(res: Response, max: number): Promise<unknown> {
   return JSON.parse(Buffer.concat(chunks).toString('utf8')) as unknown;
 }
 
+/** Read `owner`'s layout record for a space straight from their PDS. */
+function fetchLayoutRecord(
+  owner: string,
+  space: TownSpace,
+): Promise<{ record: unknown; cid: string | null } | null> {
+  return fetchRepoRecord(owner, TOWN_LAYOUT_COLLECTION, space);
+}
+
 /**
- * Read `owner`'s layout record straight from their PDS (public). `null` =
+ * Read one of `owner`'s records straight from their PDS (public). `null` =
  * there is none; throws on anything else (the caller keeps what it has).
  * No redirects: the PDS host was checked, wherever it points next was not.
  */
-async function fetchLayoutRecord(
+export async function fetchRepoRecord(
   owner: string,
-  space: TownSpace,
+  collection: string,
+  rkey: string,
+  /** The most of the response to read (a hostile PDS could stream forever). */
+  maxBytes = MAX_RECORD_BYTES,
 ): Promise<{ record: unknown; cid: string | null } | null> {
   const pds = await resolvePdsEndpoint(owner);
   if (!pds) throw new Error('No PDS for DID');
   const url = new URL('/xrpc/com.atproto.repo.getRecord', pds);
   url.searchParams.set('repo', owner);
-  url.searchParams.set('collection', TOWN_LAYOUT_COLLECTION);
-  url.searchParams.set('rkey', space);
+  url.searchParams.set('collection', collection);
+  url.searchParams.set('rkey', rkey);
   const res = await fetch(url, {
     redirect: 'error',
     signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
   });
   if (res.status === 404) return null;
-  const body = (await readJsonCapped(res, MAX_RECORD_BYTES)) as {
+  const body = (await readJsonCapped(res, maxBytes)) as {
     value?: unknown;
     cid?: string;
     error?: string;

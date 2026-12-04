@@ -1,4 +1,4 @@
-import { Container, Rectangle, Sprite, Texture } from 'pixi.js';
+import { Container, Graphics, Rectangle, Sprite, Texture } from 'pixi.js';
 import {
   TOWN_HOME_LAYOUT,
   townHomeFloor,
@@ -456,6 +456,55 @@ const YARD: Record<TownHouseStyle, { fence: SckrObject }> = {
 const SUB_EAVES = 34 / CELL;
 
 /**
+ * The wall behind the suburb's front, in its own wall colour. Its panels' edges are soft (see-through for a pixel or two), so without
+ * it the grass shows through in lines where the panels meet.
+ */
+const BACKING: Partial<Record<TownHouseStyle, { color: number; top: number }>> = {
+  suburb: { color: 0xd5c2a3, top: SUB_EAVES },
+};
+
+/** How far (world px) a house's shadow falls to its right, and how dark it is (as the square's). */
+const HOUSE_SHADOW_REACH = 14;
+const HOUSE_SHADOW_ALPHA = 0.22;
+
+/**
+ * Each style's front, in tiles from the footprint's top left: the columns it
+ * spans and where its roof starts (the chimneys don't cast one).
+ */
+const FRONT: Record<TownHouseStyle, { left: number; right: number; top: number }> = {
+  georgian: { left: 0, right: 8, top: -1 },
+  cottage: { left: 0, right: 8, top: -1 },
+  villa: { left: 0, right: 8, top: -2 },
+  suburb: { left: 1, right: 7, top: SUB_EAVES - 1 },
+};
+
+/**
+ * The house's shadow on the ground down its right side, the light coming
+ * from the top left, as the square's buildings have.
+ */
+function houseShadow(style: TownHouseStyle): Graphics {
+  const r = TOWN_NEIGHBORHOOD_LAYOUT.house;
+  const f = FRONT[style];
+  const x = (r.x + f.right) * T;
+  const top = (r.y + f.top) * T + HOUSE_SHADOW_REACH;
+  const bottom = (r.y + r.h) * T;
+  const g = new Graphics();
+  g.poly([
+    x,
+    top - HOUSE_SHADOW_REACH,
+    x + HOUSE_SHADOW_REACH,
+    top,
+    x + HOUSE_SHADOW_REACH,
+    bottom,
+    x,
+    bottom,
+  ]);
+  g.fill({ color: 0x000000, alpha: HOUSE_SHADOW_ALPHA });
+  g.zIndex = GROUND_Z + 1;
+  return g;
+}
+
+/**
  * The house, in its style, on its footprint (8×4 tiles; the roof rises
  * above it). The door is always on the footprint's bottom row over the
  * doorway's left tile (the doorway is two wide).
@@ -471,6 +520,20 @@ function buildHouse(art: SckrArt, style: TownHouseStyle): Container {
     node.addChild(s);
   };
   const cols = Array.from({ length: r.w }, (_, i) => i);
+  const backing = BACKING[style];
+  if (backing) {
+    // Inset by a source pixel each side: the panels' outermost column is empty.
+    const f = FRONT[style];
+    const wall = new Graphics();
+    wall.rect(
+      f.left * T + SCKR_SCALE,
+      backing.top * T,
+      (f.right - f.left) * T - 2 * SCKR_SCALE,
+      (r.h - backing.top) * T,
+    );
+    wall.fill(backing.color);
+    node.addChild(wall);
+  }
   switch (style) {
     case 'georgian': {
       // A London terrace: three floors of sash windows under slate, chimneys
@@ -509,17 +572,11 @@ function buildHouse(art: SckrArt, style: TownHouseStyle): Container {
       break;
     }
     case 'villa': {
-      // Flat-roofed and glassy: a slab along the top, a balcony floor, glass
-      // all along the ground floor around the double glass door.
-      const slab = art.bake('villa-roof', 6, 1, [
-        { tile: 'path.villa', covers: (x) => x >= 0 && x < 6 },
-      ]);
-      slab.position.set(1 * T, -0.5 * T);
-      node.addChild(slab);
-      for (const c of [1, 3, 5]) put('vil.upper', c, 0);
-      put('vil.glass', 1, 2);
-      put('vil.door', 3, 2);
-      put('vil.glass', 5, 2);
+      // A Renaissance villa: white stucco under a clay roof, twin arched
+      // windows either side of a Juliet balcony, an arched wooden door
+      // between arched windows, fluted columns at the corners (one piece,
+      // composed by the packer so its blocks meet without seams).
+      put('vil.front', 0, -2);
       break;
     }
     case 'suburb': {
@@ -576,12 +633,12 @@ export function buildSckrYard(art: SckrArt, style: TownHouseStyle): Container[] 
     }
   }
 
-  out.push(buildHouse(art, style));
-  // The narrower fronts leave their footprint's corners for shrubs.
-  if (style === 'suburb' || style === 'villa') {
+  out.push(houseShadow(style), buildHouse(art, style));
+  // The suburb's narrower front leaves its footprint's corners for shrubs.
+  if (style === 'suburb') {
     const r = N.house;
     for (const x of [r.x, r.x + r.w - 1]) {
-      const s = art.object(style === 'villa' ? 'pine' : 'bush');
+      const s = art.object('bush');
       s.position.set((x + 0.5) * T, (r.y + r.h) * T);
       s.zIndex = (r.y + r.h) * T - 1;
       out.push(s);

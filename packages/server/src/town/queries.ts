@@ -82,3 +82,38 @@ export async function getTownLayout(
       }
     : null;
 }
+
+/**
+ * Upsert an indexed collection (idempotent: Jetstream may replay). An older
+ * write never replaces a newer one. Returns false when the stored one was newer.
+ */
+export async function upsertTownCollection(
+  sql: Sql,
+  input: { did: string; items: string[]; cid: string | null; updatedAt: Date },
+): Promise<boolean> {
+  const rows = await sql`
+    INSERT INTO town_collections (did, items, cid, updated_at, indexed_at)
+    VALUES (${input.did}, ${sql.json(input.items)}, ${input.cid}, ${input.updatedAt}, NOW())
+    ON CONFLICT (did) DO UPDATE SET
+      items = EXCLUDED.items,
+      cid = EXCLUDED.cid,
+      updated_at = EXCLUDED.updated_at,
+      indexed_at = NOW()
+    WHERE town_collections.updated_at <= EXCLUDED.updated_at
+    RETURNING did
+  `;
+  return rows.length > 0;
+}
+
+export async function deleteTownCollection(sql: Sql, did: string): Promise<void> {
+  await sql`DELETE FROM town_collections WHERE did = ${did}`;
+}
+
+/** The indexed collection's item ids (still to be checked), or null if none. */
+export async function getTownCollection(sql: Sql, did: string): Promise<unknown[] | null> {
+  const rows = await sql<Array<{ items: unknown }>>`
+    SELECT items FROM town_collections WHERE did = ${did}
+  `;
+  const row = rows[0];
+  return row ? (Array.isArray(row.items) ? (row.items as unknown[]) : []) : null;
+}

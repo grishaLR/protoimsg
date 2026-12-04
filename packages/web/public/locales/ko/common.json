@@ -330,6 +330,16 @@
         "chip": "화장실 · 모두",
         "chipFof": "화장실 · 친구의 친구",
         "enter": "화장실. 여기서는 누구나 나를 볼 수 있고, 가까이 있으면 대화할 수 있어요."
+      },
+      "otAntiques": {
+        "chip": "올드타운 앤티크 · 모두",
+        "chipFof": "올드타운 앤티크 · 친구의 친구",
+        "enter": "올드타운 앤티크. 여기서는 누구나 나를 볼 수 있고, 가까이 있으면 대화할 수 있어요."
+      },
+      "otGarden": {
+        "chip": "올드타운 가든센터 · 모두",
+        "chipFof": "올드타운 가든센터 · 친구의 친구",
+        "enter": "올드타운 가든센터. 여기서는 누구나 나를 볼 수 있고, 가까이 있으면 대화할 수 있어요."
       }
     },
     "doors": {
@@ -380,6 +390,10 @@
       "hallway": {
         "label": "복도",
         "tooltip": "복도로 돌아가기."
+      },
+      "oldTown": {
+        "label": "올드타운",
+        "tooltip": "올드타운 거리로 다시 나가요."
       }
     },
     "buildings": {
@@ -416,7 +430,18 @@
       "soon": "곧 열려요.",
       "restrooms": "모든 성별을 위한 화장실.",
       "play": "{{name}} 하기",
-      "playHint": "E를 누르거나 탭하세요"
+      "playHint": "E를 누르거나 탭하세요",
+      "close": "닫기",
+      "watch": {
+        "live": "라이브",
+        "last": "최근: {{name}} · {{score}}",
+        "top": "최고 점수",
+        "noScores": "아직 점수가 없어요",
+        "gameOver": "게임 오버",
+        "prompt": "{{name}}님의 {{game}} 구경하기",
+        "title": "{{game}} 구경 중",
+        "notice": "오락실에 있는 누구나 다가와서 당신의 플레이를 볼 수 있어요."
+      }
     },
     "signpost": {
       "label": "다른 동네",
@@ -654,6 +679,7 @@
       },
       "hintPaint": "클릭하고 끌어서 칠하기 · 오른쪽 클릭(또는 치우기)으로 치우기",
       "categories": {
+        "collected": "내 컬렉션",
         "living": "거실",
         "kitchen": "주방과 식당",
         "bedroom": "침실",
@@ -905,6 +931,44 @@
       "park": "공원",
       "here": "현재 위치",
       "soonTag": "곧 열려요"
+    },
+    "collect": {
+      "kinds": {
+        "furniture": "가구",
+        "lighting": "램프",
+        "plants": "식물",
+        "decor": "장식품",
+        "rugs": "러그",
+        "garden": "정원 소품",
+        "fences": "울타리",
+        "paving": "포장석"
+      },
+      "shops": {
+        "antiques": "올드타운 앤티크",
+        "garden": "올드타운 가든센터"
+      },
+      "prompt": "{{shop}} 둘러보기",
+      "close": "닫기",
+      "collect": "모으기",
+      "collected": "모음",
+      "remove": "컬렉션에서 빼기",
+      "count": "{{max}}개 중 {{count}}개 모음",
+      "nearlyFull": "컬렉션이 거의 찼어요. 쓰지 않는 것을 빼서 자리를 만드세요.",
+      "full": "컬렉션이 가득 찼어요. 더 모으려면 무언가를 빼세요.",
+      "all": "전체",
+      "mine": "내 컬렉션",
+      "loading": "가게 여는 중…",
+      "failed": "가게를 열지 못했어요. 잠시 후 다시 시도하세요.",
+      "saveFailed": "컬렉션을 저장하지 못했어요. 다시 시도하세요.",
+      "placed": "이건 집이나 마당에 놓여 있어요. 빼면 거기서도 없어져요.",
+      "confirmRemove": "빼기",
+      "keep": "그대로 두기",
+      "empty": "아직 아무것도 없어요.",
+      "consent": {
+        "body": "모은 것은 계정에 저장되며, 이번 로그인에는 아직 없는 권한이 필요해요. 허용하려면 다시 로그인하세요.",
+        "allow": "다시 로그인",
+        "notNow": "나중에"
+      }
     }
   },
   "atmochi": {

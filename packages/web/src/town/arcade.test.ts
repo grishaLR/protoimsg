@@ -116,10 +116,13 @@ describe('the restrooms', () => {
 describe('the arcade’s labels', () => {
   it('label only what you can play or use (games not playable yet stay unlabelled)', () => {
     const ids = sceneSigns('arcade', [], false).map((s) => s.id);
-    for (const id of ['pool', 'restrooms', 'concessions', 'prizes']) {
+    for (const id of ['pool', 'hopper', 'restrooms', 'concessions', 'prizes']) {
       expect(ids).toContain(`station:${id}`);
     }
-    for (const id of ['hopper', 'hurdles', 'racer', 'claw', 'jukebox', 'airHockey']) {
+    // Hurdles where it's switched on (labelled exactly when it's playable).
+    const hurdles = ARCADE_PLAYABLE.has('hurdles');
+    expect(ids.includes('station:hurdles')).toBe(hurdles);
+    for (const id of ['racer', 'claw', 'jukebox', 'airHockey']) {
       expect(ids).not.toContain(`station:${id}`);
     }
     expect(ids).not.toContain('station:skeeBall');
@@ -128,6 +131,6 @@ describe('the arcade’s labels', () => {
     for (const id of TOWN_ARCADE_STATION_IDS) {
       expect(ids.includes(`station:${id}`)).toBe(arcadeStationLabelled(id));
     }
-    expect([...ARCADE_PLAYABLE]).toEqual(['pool']);
+    expect([...ARCADE_PLAYABLE]).toEqual(['pool', 'hopper', ...(hurdles ? ['hurdles'] : [])]);
   });
 });

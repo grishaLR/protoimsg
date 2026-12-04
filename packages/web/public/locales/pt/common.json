@@ -330,6 +330,16 @@
         "chip": "Banheiros · todos",
         "chipFof": "Banheiros · amigos de amigos",
         "enter": "Banheiros. Qualquer pessoa pode te ver aqui, e você pode conversar quando estiver perto."
+      },
+      "otAntiques": {
+        "chip": "Antiguidades da Cidade Velha · todos",
+        "chipFof": "Antiguidades da Cidade Velha · amigos de amigos",
+        "enter": "Antiguidades da Cidade Velha. Qualquer pessoa pode te ver aqui, e você pode conversar quando estiver perto."
+      },
+      "otGarden": {
+        "chip": "Centro de Jardinagem da Cidade Velha · todos",
+        "chipFof": "Centro de Jardinagem da Cidade Velha · amigos de amigos",
+        "enter": "Centro de Jardinagem da Cidade Velha. Qualquer pessoa pode te ver aqui, e você pode conversar quando estiver perto."
       }
     },
     "doors": {
@@ -380,6 +390,10 @@
       "hallway": {
         "label": "Corredor",
         "tooltip": "Voltar para o corredor."
+      },
+      "oldTown": {
+        "label": "Cidade Velha",
+        "tooltip": "Voltar para a rua da Cidade Velha."
       }
     },
     "buildings": {
@@ -416,7 +430,18 @@
       "soon": "Em breve.",
       "restrooms": "Banheiros para todos os gêneros.",
       "play": "Jogar {{name}}",
-      "playHint": "Aperte E ou toque"
+      "playHint": "Aperte E ou toque",
+      "close": "Fechar",
+      "watch": {
+        "live": "Ao vivo",
+        "last": "Último: {{name}} · {{score}}",
+        "top": "Recordes",
+        "noScores": "Ainda sem pontuações",
+        "gameOver": "Fim de jogo",
+        "prompt": "Ver {{name}} jogar {{game}}",
+        "title": "Assistindo a {{game}}",
+        "notice": "Todos no fliperama podem chegar perto e assistir à sua partida."
+      }
     },
     "signpost": {
       "label": "Mais vizinhanças",
@@ -654,6 +679,7 @@
       },
       "hintPaint": "Clique e arraste para pintar · clique direito (ou Remover) para tirar",
       "categories": {
+        "collected": "Sua coleção",
         "living": "Sala",
         "kitchen": "Cozinha e jantar",
         "bedroom": "Quarto",
@@ -905,6 +931,44 @@
       "park": "O Parque",
       "here": "Você está aqui",
       "soonTag": "Em breve"
+    },
+    "collect": {
+      "kinds": {
+        "furniture": "Móvel",
+        "lighting": "Luminária",
+        "plants": "Planta",
+        "decor": "Enfeite",
+        "rugs": "Tapete",
+        "garden": "Peça de jardim",
+        "fences": "Cerca",
+        "paving": "Pavimento"
+      },
+      "shops": {
+        "antiques": "Antiguidades da Cidade Velha",
+        "garden": "Centro de Jardinagem da Cidade Velha"
+      },
+      "prompt": "Explorar {{shop}}",
+      "close": "Fechar",
+      "collect": "Colecionar",
+      "collected": "Colecionado",
+      "remove": "Remover da sua coleção",
+      "count": "{{count}} de {{max}} colecionados",
+      "nearlyFull": "Sua coleção está quase cheia. Abra espaço removendo o que você não usa.",
+      "full": "Sua coleção está cheia. Remova algo para colecionar mais.",
+      "all": "Tudo",
+      "mine": "Sua coleção",
+      "loading": "Abrindo a loja…",
+      "failed": "A loja não abriu. Tente de novo daqui a pouco.",
+      "saveFailed": "Não foi possível salvar sua coleção. Tente de novo.",
+      "placed": "Isto está colocado na sua casa ou quintal. Removê-lo também o tira de lá.",
+      "confirmRemove": "Remover",
+      "keep": "Manter",
+      "empty": "Ainda não tem nada aqui.",
+      "consent": {
+        "body": "O que você coleciona é salvo na sua conta e precisa de uma permissão que este login ainda não tem. Entre de novo para permitir.",
+        "allow": "Entrar de novo",
+        "notNow": "Agora não"
+      }
     }
   },
   "atmochi": {

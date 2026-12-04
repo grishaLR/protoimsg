@@ -9,12 +9,16 @@ import { TownRoom } from './town.js';
 import { CommunityTownGraph } from './town-graph.js';
 import { CachedOwnerBlocks } from './town-blocks.js';
 import { IndexedTownLayouts } from '../town/layouts.js';
+import { IndexedTownCollections } from '../town/collections.js';
+import { TOWN_PACKS } from '../town/catalog/index.js';
+import { registerTownPack } from '@protoimsg/shared';
 import {
   batchCheckInnerCircle,
   getCommunityMemberDids,
   getCommunityOwnerDids,
 } from '../community/queries.js';
 import type { TownVoice } from '../calls/town-voice.js';
+import type { CabinetRuns } from './arcade-cabinet.js';
 import { attachHeartbeat } from './heartbeat.js';
 import type { PresenceService } from '../presence/service.js';
 import type { DmService } from '../dms/service.js';
@@ -118,6 +122,8 @@ export interface WsServer {
     record: unknown,
     cid: string | null,
   ) => Promise<void>;
+  /** Someone's collection (town.collection record) changed — from the firehose. */
+  townCollectionChanged: (owner: string, record: unknown, cid: string | null) => Promise<void>;
   /** A community list changed outside this server's WebSocket (the firehose). */
   communityChanged: (owner: string, members: string[], innerCircle: string[]) => void;
   close: () => Promise<void>;
@@ -140,6 +146,7 @@ export function createWsServer(
   groupCallService?: GroupCallService | null,
   townVoice?: TownVoice | null,
   theater?: TheaterService | null,
+  runs?: CabinetRuns | null,
 ): WsServer {
   const connectionTracker = new WsConnectionTracker();
 
@@ -171,7 +178,10 @@ export function createWsServer(
     loadOwners: (d) => getCommunityOwnerDids(sql, d),
     loadInnerOwners: (d, owners) => batchCheckInnerCircle(sql, [...owners], d),
   });
-  const townLayouts = new IndexedTownLayouts(sql);
+  // Every pack's items, so any layout or collection can be checked.
+  for (const pack of TOWN_PACKS) registerTownPack(pack);
+  const townCollections = new IndexedTownCollections(sql);
+  const townLayouts = new IndexedTownLayouts(sql, undefined, townCollections);
   const townRoom = new TownRoom(
     blockService,
     townVoice ?? null,
@@ -179,6 +189,7 @@ export function createWsServer(
     new CachedOwnerBlocks(),
     townLayouts,
     theater ?? null,
+    runs ?? null,
   );
   const pendingCleanup = new Set<Promise<void>>();
 
@@ -433,6 +444,7 @@ export function createWsServer(
 
   return {
     townLayoutChanged: (owner, space, record, cid) => townLayouts.apply(owner, space, record, cid),
+    townCollectionChanged: (owner, record, cid) => townCollections.apply(owner, record, cid),
     communityChanged: (owner: string, members: string[], innerCircle: string[]) => {
       townRoom.communityChanged(owner, members, innerCircle);
     },

@@ -328,6 +328,16 @@
         "chip": "Banɗakuna · kowa",
         "chipFof": "Banɗakuna · abokan abokai",
         "enter": "Banɗakuna. Kowa zai iya ganin ka a nan, kuma za ka iya magana idan kuna kusa."
+      },
+      "otAntiques": {
+        "chip": "Kayan Tarihi na Tsohon Gari · kowa",
+        "chipFof": "Kayan Tarihi na Tsohon Gari · abokan abokai",
+        "enter": "Kayan Tarihi na Tsohon Gari. Kowa zai iya ganinka a nan, kuma za ka iya magana idan kana kusa."
+      },
+      "otGarden": {
+        "chip": "Cibiyar Lambu ta Tsohon Gari · kowa",
+        "chipFof": "Cibiyar Lambu ta Tsohon Gari · abokan abokai",
+        "enter": "Cibiyar Lambu ta Tsohon Gari. Kowa zai iya ganinka a nan, kuma za ka iya magana idan kana kusa."
       }
     },
     "doors": {
@@ -378,6 +388,10 @@
       "hallway": {
         "label": "Hanya",
         "tooltip": "Koma zuwa hanyar."
+      },
+      "oldTown": {
+        "label": "Tsohon Gari",
+        "tooltip": "Koma titin Tsohon Gari."
       }
     },
     "buildings": {
@@ -414,7 +428,18 @@
       "soon": "Ana zuwa nan ba da jimawa ba.",
       "restrooms": "Bandakuna na kowane jinsi.",
       "play": "Yi wasan {{name}}",
-      "playHint": "Danna E ko taɓa"
+      "playHint": "Danna E ko taɓa",
+      "close": "Rufe",
+      "watch": {
+        "live": "Kai tsaye",
+        "last": "Na ƙarshe: {{name}} · {{score}}",
+        "top": "Maki mafi girma",
+        "noScores": "Babu maki tukuna",
+        "gameOver": "Wasa ya ƙare",
+        "prompt": "Kalli {{name}} yana wasan {{game}}",
+        "title": "Ana kallon {{game}}",
+        "notice": "Kowa da ke cikin dakin wasanni zai iya zuwa ya kalli wasanka."
+      }
     },
     "signpost": {
       "label": "Ƙarin unguwanni",
@@ -652,6 +677,7 @@
       },
       "hintPaint": "Danna ka ja don shafa · danna dama (ko Cire) don cirewa",
       "categories": {
+        "collected": "Tarinka",
         "living": "Falo",
         "kitchen": "Kicin da cin abinci",
         "bedroom": "Ɗakin kwana",
@@ -903,6 +929,44 @@
       "park": "Wurin shakatawa",
       "here": "Kana nan",
       "soonTag": "Nan gaba"
+    },
+    "collect": {
+      "kinds": {
+        "furniture": "Kayan daki",
+        "lighting": "Fitila",
+        "plants": "Shuka",
+        "decor": "Kayan ado",
+        "rugs": "Kafet",
+        "garden": "Kayan ado na lambu",
+        "fences": "Shinge",
+        "paving": "Shimfiɗa"
+      },
+      "shops": {
+        "antiques": "Kayan Tarihi na Tsohon Gari",
+        "garden": "Cibiyar Lambu ta Tsohon Gari"
+      },
+      "prompt": "Duba {{shop}}",
+      "close": "Rufe",
+      "collect": "Tara",
+      "collected": "An tara",
+      "remove": "Cire daga tarinka",
+      "count": "An tara {{count}} cikin {{max}}",
+      "nearlyFull": "Tarinka ya kusa cika. Ka samar da wuri ta cire abin da ba ka amfani da shi.",
+      "full": "Tarinka ya cika. Cire wani abu don ka ƙara tarawa.",
+      "all": "Komai",
+      "mine": "Tarinka",
+      "loading": "Ana buɗe shagon…",
+      "failed": "Shagon bai buɗe ba. Sake gwadawa nan da ɗan lokaci.",
+      "saveFailed": "Ba a iya ajiye tarinka ba. Sake gwadawa.",
+      "placed": "An ajiye wannan a gidanka ko farfajiyarka. Cire shi zai cire shi daga can ma.",
+      "confirmRemove": "Cire shi",
+      "keep": "Ajiye shi",
+      "empty": "Babu komai a nan tukuna.",
+      "consent": {
+        "body": "Tarawa yana ajiyewa a asusunka, kuma yana buƙatar izinin da wannan shiga bai da shi tukuna. Sake shiga don ba da izinin.",
+        "allow": "Sake shiga",
+        "notNow": "Ba yanzu ba"
+      }
     }
   },
   "atmochi": {

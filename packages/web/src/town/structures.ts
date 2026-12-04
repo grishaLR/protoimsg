@@ -7,6 +7,8 @@ import {
   TOWN_INTERIOR_LAYOUTS,
   TOWN_LAYOUTS,
   TOWN_NEIGHBORHOOD_LAYOUT,
+  TOWN_OLD_TOWN_LAYOUT,
+  TOWN_SHOP_IDS,
   TOWN_SHOP_KINDS,
   TOWN_SQUARE_LAYOUT,
   TOWN_TILE,
@@ -21,6 +23,7 @@ import type {
   TownGate,
   TownPlacement,
   TownSceneKind,
+  TownShopId,
 } from '@protoimsg/shared';
 import {
   ARCADE_DECOR,
@@ -733,6 +736,8 @@ export type SignId =
   | `gate:${string}`
   | `building:${TownBuildingId}`
   | `station:${TownArcadeStationId}`
+  /** A district shop, over its door. */
+  | `shop:${TownShopId}`
   /** Not floating: the name board on a building's front (see marquee.ts). */
   | `marquee:${TownBuildingId}`
   | 'signpost';
@@ -850,8 +855,19 @@ export function sceneSigns(
       },
     ];
   }
-  // Everything below is the square's: a district (Old Town) has none of it.
-  if (kind !== 'square') return [];
+  if (kind === 'oldTown') {
+    // Its shops' names, over their roofs.
+    return TOWN_SHOP_IDS.map((id) => {
+      const r = TOWN_OLD_TOWN_LAYOUT.shops[id];
+      return {
+        id: `shop:${id}`,
+        x: (r.x + r.w / 2) * TOWN_TILE,
+        y: r.y * TOWN_TILE - 2,
+        anchorY: 1,
+      };
+    });
+  }
+  // Everything below is the square's (every other kind is handled above).
   const signs: SignSpec[] = gates.map((g) => ({
     id: `gate:${g.owner}`,
     x: ((SL.gateSlots[g.slot] ?? 0) + 1) * TOWN_TILE,

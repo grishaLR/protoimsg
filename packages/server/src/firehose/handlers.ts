@@ -1,4 +1,9 @@
-import { NSID, TOWN_LAYOUT_COLLECTION } from '@protoimsg/shared';
+import {
+  NSID,
+  TOWN_COLLECTION_COLLECTION,
+  TOWN_COLLECTION_RKEY,
+  TOWN_LAYOUT_COLLECTION,
+} from '@protoimsg/shared';
 import type { Sql } from '../db/client.js';
 import { upsertCommunityList, syncCommunityMembers } from '../community/queries.js';
 import type { WsServer } from '../ws/server.js';
@@ -26,6 +31,15 @@ export function createHandlers(db: Sql, wss: WsServer, _labelerService: LabelerS
       await wss.townLayoutChanged(
         event.did,
         event.rkey,
+        event.operation === 'delete' ? null : event.record,
+        event.cid,
+      );
+    },
+    // What someone has collected: one record, its items checked on the way in.
+    [TOWN_COLLECTION_COLLECTION]: async (event) => {
+      if (event.rkey !== TOWN_COLLECTION_RKEY) return;
+      await wss.townCollectionChanged(
+        event.did,
         event.operation === 'delete' ? null : event.record,
         event.cid,
       );

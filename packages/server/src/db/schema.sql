@@ -123,3 +123,12 @@ CREATE TABLE IF NOT EXISTS town_layouts (
   PRIMARY KEY (did, space)
 );
 
+-- town_collections: indexed from app.protoimsg.town.collection records (rkey 'self')
+CREATE TABLE IF NOT EXISTS town_collections (
+  did         TEXT PRIMARY KEY,
+  items       JSONB NOT NULL DEFAULT '[]',
+  cid         TEXT,
+  updated_at  TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  indexed_at  TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+

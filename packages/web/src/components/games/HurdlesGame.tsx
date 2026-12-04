@@ -16,6 +16,7 @@ import {
   type HurdlesRun,
 } from './HurdlesEngine';
 import { ShareStatusToggle } from './ShareStatusToggle';
+import { useCabinetStream, type CabinetLink } from './useCabinetStream';
 import styles from './HurdlesGame.module.css';
 
 interface HurdlesGameProps {
@@ -25,6 +26,8 @@ interface HurdlesGameProps {
   pds?: string;
   difficulty: Difficulty;
   practiceMode?: boolean;
+  /** Played at an arcade cabinet: the run goes out as it's played, for its wall screen. */
+  live?: CabinetLink;
 }
 
 interface RunTicket {
@@ -76,7 +79,14 @@ async function writeHurdlesStats(
   }
 }
 
-export function HurdlesGame({ onClose, onScore, did, difficulty, practiceMode }: HurdlesGameProps) {
+export function HurdlesGame({
+  onClose,
+  onScore,
+  did,
+  difficulty,
+  practiceMode,
+  live,
+}: HurdlesGameProps) {
   const { agent, did: viewerDid, refreshGifts } = useAuth();
   const status = useGameStatus('hurdles', difficulty, practiceMode);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -90,6 +100,13 @@ export function HurdlesGame({ onClose, onScore, did, difficulty, practiceMode }:
   onCloseRef.current = onClose;
   const onScoreRef = useRef(onScore);
   onScoreRef.current = onScore;
+  const stream = useCabinetStream(
+    practiceMode ? undefined : live,
+    (inputs: HurdlesInputLog) => ({ station: 'hurdles', inputs }),
+    () => engineRef.current?.ticks ?? null,
+  );
+  const streamRef = useRef(stream);
+  streamRef.current = stream;
 
   const [sfxMuted, setSfxMuted] = useState(
     () => localStorage.getItem('protoimsg:sfx-muted') === 'true',
@@ -193,7 +210,11 @@ export function HurdlesGame({ onClose, onScore, did, difficulty, practiceMode }:
           setDeathInfo(info);
           setUiPhase('dead');
         };
+        engine.onInput = (tick) => {
+          streamRef.current.push(tick);
+        };
         engine.onScore = (score, diff) => {
+          streamRef.current.finish(score, engine?.ticks ?? 0);
           markRunEndedRef.current();
           onScoreRef.current?.(score, diff);
         };
@@ -310,6 +331,7 @@ export function HurdlesGame({ onClose, onScore, did, difficulty, practiceMode }:
 
   const handlePlay = () => {
     engineRef.current?.startGame();
+    stream.begin(ticketRef.current?.runId);
     status.markPlaying();
     setUiPhase('playing');
   };
@@ -344,6 +366,7 @@ export function HurdlesGame({ onClose, onScore, did, difficulty, practiceMode }:
         if (!mountedRef.current || !engineRef.current) return;
         ticketRef.current = ticket;
         engineRef.current.restart(ticket.seed);
+        stream.begin(ticket.runId);
         status.markPlaying();
         setUiPhase('playing');
       })

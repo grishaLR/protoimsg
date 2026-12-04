@@ -29,6 +29,9 @@ import {
   townBoardingAt,
   townArrival,
   townBuiltin,
+  townShopIn,
+  isTownItemId,
+  townItem,
   townDoorwayAtTile,
   townSceneInterior,
   townDisplaySlots,
@@ -40,6 +43,7 @@ import {
 } from '@protoimsg/shared';
 import type {
   TownArcadeStationId,
+  TownShopId,
   TownBuiltin,
   TownBuiltinId,
   TownDisplayed,
@@ -95,6 +99,7 @@ import {
   type SckrAutotile,
 } from './sckr';
 import { SCKR_AUTOTILES } from './sckrAtlas';
+import { townCatalog } from './catalog';
 import { TRAIN_LABEL, buildSckrOldTown } from './sckrOldTown';
 import { OLD_TOWN_CATS } from './oldTown';
 import { TownCats } from './cats';
@@ -182,14 +187,16 @@ const REMOVE_COLOR = 0xffc14d;
 /** What build mode shows the panel: where, and which piece is in hand. */
 /** The piece selected in build mode, for the floating toolbar. */
 export interface TownBuildSelection {
-  builtin: TownBuiltinId;
+  /** A starter piece's id, or a collected item's (`<pack>/<item>`). */
+  builtin: string;
   canRotate: boolean;
 }
 
 export interface TownBuildView {
   space: TownSpace;
-  items: TownBuiltinId[];
-  item: TownBuiltinId;
+  /** Starter pieces' ids, then the collected items that go here. */
+  items: string[];
+  item: string;
   /** The piece in hand fits where it's aimed. */
   canPlace: boolean;
   /** The piece in hand turns. */
@@ -295,11 +302,14 @@ function buildKeysApply(target: EventTarget | null): boolean {
 }
 
 /** The starter pieces that fit a space, in catalog order (a streamer's screen only for streamers). */
-function buildItems(space: TownSpace, streamer: boolean): TownBuiltinId[] {
-  return (Object.keys(TOWN_BUILTINS) as TownBuiltinId[]).filter((id) => {
+function buildItems(space: TownSpace, streamer: boolean, owned: ReadonlySet<string>): string[] {
+  const starters = (Object.keys(TOWN_BUILTINS) as TownBuiltinId[]).filter((id) => {
     const def: TownBuiltin = TOWN_BUILTINS[id];
     return def.spaces.includes(space) && (streamer || !def.streamer);
   });
+  // What you've collected that goes here (once its pack has loaded).
+  const collected = [...owned].filter((id) => townItem(id)?.spaces.includes(space));
+  return [...starters, ...collected];
 }
 
 /** A wardrobe's picks as one comparable string (item and look, in order). */
@@ -469,6 +479,7 @@ export class WorldEngine {
   private guideNear = false;
   /** The arcade station you're standing beside, if any. */
   private stationNear: TownArcadeStationId | null = null;
+  private shopNear: TownShopId | null = null;
   /** You stream on stream.place: the builder offers you a screen for your yard. */
   private streamer = false;
   /** What a yard's screen shows (a stream, playing in this video), and whether you're near it. */
@@ -573,7 +584,7 @@ export class WorldEngine {
   /** Build mode: which piece is in hand (null = not building). */
   private build: {
     space: TownSpace;
-    items: TownBuiltinId[];
+    items: string[];
     index: number;
     /** Quarter turns for the piece in hand. */
     rotation: number;
@@ -637,6 +648,10 @@ export class WorldEngine {
   onStationNear?: (station: TownArcadeStationId | null) => void;
   /** Asked to use the station you're beside: E, or the panel's button. */
   onStationUse?: (station: TownArcadeStationId) => void;
+  /** Walked up to (an id) or away from (null) a district shop's door. */
+  onShopNear?: (shop: TownShopId | null) => void;
+  /** Asked to browse the shop you're at: E, or the panel's button. */
+  onShopUse?: (shop: TownShopId) => void;
 
   /** Build mode started, changed (piece, what's in front of you) or ended (null). */
   onBuildChange?: (view: TownBuildView | null) => void;
@@ -967,6 +982,19 @@ export class WorldEngine {
     this.layoutBlocked = layoutBlocks(this.layout);
     this.layoutVersion++;
     if (this.selected && !this.layout.includes(this.selected)) this.select(null);
+    // Collected items show once their packs have loaded (only those this
+    // space uses): then they're drawn, and block where they stand.
+    const waiting = this.layout.filter(
+      (p) => isTownItemId(p.builtin) && !townCatalog.ready(p.builtin),
+    );
+    if (waiting.length === 0) return;
+    const layout = this.layout;
+    void townCatalog.ensure(waiting.map((p) => p.builtin)).then(() => {
+      if (this.destroyed || this.layout !== layout) return;
+      this.layoutBlocked = layoutBlocks(this.layout);
+      this.layoutVersion++;
+      if (this.ready) this.drawLayout();
+    });
   }
 
   /** B pressed where you may design: the panel loads your design and begins. */
@@ -999,11 +1027,13 @@ export class WorldEngine {
     if (!space || space !== sceneSpace(this.map.kind) || !this.ready) return;
     this.build = {
       space,
-      items: buildItems(space, this.streamer),
+      items: buildItems(space, this.streamer, this.owned),
       index: 0,
       rotation: 0,
       carrying: null,
     };
+    // What you've collected (its packs load now, the first time you design).
+    this.offerCollection();
     this.pointerTile = null;
     const grid = new Graphics();
     const area = TOWN_BUILD_AREA[space];
@@ -1042,7 +1072,7 @@ export class WorldEngine {
   }
 
   /** Take a different piece in hand (a carried one goes back first). */
-  selectBuildItem(id: TownBuiltinId): void {
+  selectBuildItem(id: string): void {
     if (!this.build) return;
     const i = this.build.items.indexOf(id);
     if (i < 0) return;
@@ -1160,7 +1190,9 @@ export class WorldEngine {
     const next = this.withPiece(c);
     if (!next) return false;
     if (next.length > this.layout.length && !this.roomFor(c.builtin)) return false;
-    return validateTownLayout(this.build.space, next, this.selfDid).length === next.length;
+    return (
+      validateTownLayout(this.build.space, next, this.selfDid, this.owned).length === next.length
+    );
   }
 
   /** Is the piece in hand a floor (then you aim at floors, and nothing else)? */
@@ -1234,7 +1266,7 @@ export class WorldEngine {
     const build = this.build;
     if (!build || build.carrying) return;
     const piece = i >= 0 ? this.layout[i] : undefined;
-    const index = piece?.builtin ? build.items.indexOf(piece.builtin as TownBuiltinId) : -1;
+    const index = piece?.builtin ? build.items.indexOf(piece.builtin) : -1;
     if (!piece || index < 0) return;
     build.carrying = { piece, before: this.layout };
     build.index = index;
@@ -1358,7 +1390,7 @@ export class WorldEngine {
   private paintLayout(next: TownPlacement[]): void {
     if (!this.build || !this.painting) return;
     this.painting.changed = true;
-    this.setLayoutData(validateTownLayout(this.build.space, next, this.selfDid));
+    this.setLayoutData(validateTownLayout(this.build.space, next, this.selfDid, this.owned));
     this.drawLayout();
     this.ghostKey = '';
     this.updateGhost();
@@ -1472,7 +1504,7 @@ export class WorldEngine {
     const space = this.build.space;
     // Only what the rules keep: take a wall out from beside a door and the
     // door goes too (left in, nothing else would ever fit again).
-    next = validateTownLayout(space, next, this.selfDid);
+    next = validateTownLayout(space, next, this.selfDid, this.owned);
     this.setLayoutData(next);
     this.drawLayout();
     this.ghostKey = '';
@@ -1585,6 +1617,7 @@ export class WorldEngine {
   private placementNode(p: TownPlacement): Container | null {
     // Floors and walls are baked into the room (refreshHomeRoom).
     if (p.builtin === 'wall' || townBuiltin(p.builtin)?.kind === 'floor') return null;
+    if (isTownItemId(p.builtin)) return this.itemNode(p);
     const art = this.sckrScene() ? this.sckr : null;
     const sckrId = art && p.builtin ? SCKR_PIECES[p.builtin] : undefined;
     const fp = townFootprint(p);
@@ -1626,6 +1659,27 @@ export class WorldEngine {
     const node = drawPlacement(this.art, p);
     if (node && p.builtin === 'wardrobe' && p.display?.length) this.dressWardrobe(node, p.display);
     return node;
+  }
+
+  /**
+   * A collected item, at the world's scale: centred on its tiles, standing
+   * on their bottom row (or lying flat across them). Nothing until its pack
+   * has loaded (setLayoutData draws it then).
+   */
+  private itemNode(p: TownPlacement): Container | null {
+    const id = p.builtin ?? '';
+    const tex = townCatalog.texture(id);
+    const def = townItem(id);
+    if (!tex || !def) return null;
+    const s = new Sprite(tex);
+    s.anchor.set(0.5, 1);
+    s.scale.set(SCKR_SCALE);
+    const feet = def.solid
+      ? (p.y + def.h) * TILE - 2
+      : (p.y + def.h) * TILE - (def.h * TILE - s.height) / 2;
+    s.position.set(this.snap((p.x + def.w / 2) * TILE), this.snap(feet));
+    s.zIndex = def.solid ? (p.y + def.h) * TILE - 1 : -9500;
+    return s;
   }
 
   /**
@@ -2025,7 +2079,35 @@ export class WorldEngine {
   setStreamer(streamer: boolean): void {
     if (streamer === this.streamer) return;
     this.streamer = streamer;
-    if (this.build) this.build.items = buildItems(this.build.space, streamer);
+    if (this.build) this.build.items = buildItems(this.build.space, streamer, this.owned);
+  }
+
+  /** What you've collected in the shops (your collection record's item ids). */
+  private owned: ReadonlySet<string> = new Set();
+
+  /**
+   * Your collection changed (read, or an item added or taken out): its packs
+   * load, and the builder offers what goes in the space you're designing.
+   */
+  setCollection(ids: readonly string[]): void {
+    this.owned = new Set(ids);
+    // Only while designing: arriving in town never fetches your packs.
+    if (this.build) this.offerCollection();
+  }
+
+  /** Load your collection's packs, then offer what goes in the space you're designing. */
+  private offerCollection(): void {
+    void townCatalog.ensure(this.owned).then(() => {
+      if (this.destroyed) return;
+      const build = this.build;
+      if (!build) return;
+      const item = build.items[build.index];
+      build.items = buildItems(build.space, this.streamer, this.owned);
+      const keep = item ? build.items.indexOf(item) : -1;
+      build.index = keep >= 0 ? keep : Math.min(build.index, build.items.length - 1);
+      this.ghostKey = '';
+      this.updateGhost();
+    });
   }
 
   /** Hang a wardrobe's items on it: hats up top, clothes on the rail, the rest below. */
@@ -2172,7 +2254,8 @@ export class WorldEngine {
    * A small picture of a piece for the Decorator (a data URL), from the
    * art the town is drawn in. Null until that art is in.
    */
-  thumbnail(id: TownBuiltinId): string | null {
+  thumbnail(id: string): string | null {
+    if (isTownItemId(id)) return townCatalog.preview(id, THUMB_PX) || null;
     const key = id === 'wall' ? `wall:${this.houseStyle}` : id;
     const known = this.thumbs.get(key);
     if (known) return known;
@@ -2185,7 +2268,7 @@ export class WorldEngine {
           : id === 'wall'
             ? `ceiling.${this.houseStyle}`
             : null;
-      const object = SCKR_PIECES[id];
+      const object = SCKR_PIECES[id as TownBuiltinId];
       if (tile && tile in SCKR_AUTOTILES) {
         url = art.preview({ tile: tile as SckrAutotile }, THUMB_PX);
       } else if (object) {
@@ -2258,7 +2341,7 @@ export class WorldEngine {
       const { rotation: _old, ...rest } = p;
       const turned: TownPlacement = rotation ? { ...rest, rotation } : rest;
       const next = this.layout.map((q, j) => (j === i ? turned : q));
-      if (validateTownLayout(build.space, next, this.selfDid).length === next.length) {
+      if (validateTownLayout(build.space, next, this.selfDid, this.owned).length === next.length) {
         this.commitLayout(next);
         this.select(turned);
         this.onBuildAction?.('rotated');
@@ -2701,6 +2784,17 @@ export class WorldEngine {
     this.onStationNear?.(near);
   }
 
+  /**
+   * Which district shop you're in, if any: anywhere inside it, you can
+   * browse (its counter is just where it's sold from).
+   */
+  private updateShop(): void {
+    const near = this.atDoor ? null : townShopIn(this.map.kind);
+    if (near === this.shopNear) return;
+    this.shopNear = near;
+    this.onShopNear?.(near);
+  }
+
   /** Whether you're near the yard's screen (the panel then offers what's on and the sound). */
   private updateScreen(): void {
     let near = false;
@@ -3061,6 +3155,10 @@ export class WorldEngine {
       this.stationNear = null;
       this.onStationNear?.(null);
     }
+    if (this.shopNear) {
+      this.shopNear = null;
+      this.onShopNear?.(null);
+    }
   }
 
   /** Hold still while a hand-off not started from a doorway (the signpost) runs. */
@@ -3263,6 +3361,20 @@ export class WorldEngine {
       e.preventDefault();
       return;
     }
+    if (
+      this.shopNear &&
+      e.key.toLowerCase() === TALK_KEY &&
+      !e.repeat &&
+      !e.metaKey &&
+      !e.ctrlKey &&
+      !e.altKey &&
+      !isTextEntry(e.target) &&
+      !panelOwnsKeys(e.target)
+    ) {
+      this.onShopUse?.(this.shopNear);
+      e.preventDefault();
+      return;
+    }
     if (e.key === SPRINT_KEY) {
       // Leave Space to a field or a keyboard-focused control; otherwise it's
       // the run key (and shouldn't scroll the page or click a stray button).
@@ -3397,6 +3509,7 @@ export class WorldEngine {
     this.checkDoorway();
     this.updateGuide(dtMs);
     this.updateStation();
+    this.updateShop();
     this.updateScreen();
     // Walking aims in front of you again (until the mouse moves).
     if (moving && this.pointerTile) {

@@ -2,10 +2,12 @@
 // builder offers needs a category here (the Record makes a new one fail to
 // typecheck until it has one), so adding a pack means adding entries, not UI.
 
+import { isTownItemId } from '@protoimsg/shared';
 import type { TownBuiltinId } from '@protoimsg/shared';
 
 /** The Decorator's tabs, in order. */
 export const DECOR_CATEGORIES = [
+  'collected',
   'living',
   'kitchen',
   'bedroom',
@@ -19,7 +21,12 @@ export const DECOR_CATEGORIES = [
 
 export type DecorCategory = (typeof DECOR_CATEGORIES)[number];
 
-export const DECOR_CATEGORY: Record<TownBuiltinId, DecorCategory> = {
+/** A piece's shelf: what you've collected in the shops has a shelf of its own. */
+export function decorShelf(id: string): DecorCategory {
+  return isTownItemId(id) ? 'collected' : DECOR_CATEGORY[id as TownBuiltinId];
+}
+
+export const DECOR_CATEGORY: Record<TownBuiltinId, Exclude<DecorCategory, 'collected'>> = {
   // Living room
   couch: 'living',
   armchair: 'living',
@@ -83,7 +90,7 @@ export const DECOR_CATEGORY: Record<TownBuiltinId, DecorCategory> = {
 };
 
 /** The piece each shelf's button shows (its first piece if this one isn't offered here). */
-export const DECOR_SHELF_ICON: Record<DecorCategory, TownBuiltinId> = {
+export const DECOR_SHELF_ICON: Record<Exclude<DecorCategory, 'collected'>, TownBuiltinId> = {
   living: 'couch',
   kitchen: 'stove',
   bedroom: 'bed',

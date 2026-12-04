@@ -10,6 +10,7 @@
 // items its owner picks, worn ones included (nothing until they choose).
 
 import { TOWN_HOME_LAYOUT, TOWN_NEIGHBORHOOD_LAYOUT, townHomeFloor } from './town.js';
+import { isTownItemId, townItem } from './town-catalog.js';
 
 export const TOWN_LAYOUT_COLLECTION = 'app.protoimsg.town.layout';
 export const RPG_ITEM_COLLECTION = 'equipment.rpg.item';
@@ -166,7 +167,12 @@ export const TOWN_BUILTINS = {
 
 export type TownBuiltinId = keyof typeof TOWN_BUILTINS;
 
+/**
+ * What the rules know of a placeable piece: a starter piece, or a collected
+ * item (`<pack>/<item>`) once its pack is registered (town-catalog.ts).
+ */
 export function townBuiltin(id: string | undefined): TownBuiltin | null {
+  if (isTownItemId(id)) return townItem(id);
   if (!id || !Object.hasOwn(TOWN_BUILTINS, id)) return null;
   return TOWN_BUILTINS[id as TownBuiltinId];
 }
@@ -469,25 +475,28 @@ export const TOWN_DEFAULT_LAYOUT: Record<TownSpace, TownPlacement[]> = {
  * "fixed" (a later valid placement isn't affected by an earlier bad one).
  * Owned rpg.actor items are skipped until they can describe themselves as
  * world objects. A display piece keeps only items in `owner`'s own repo
- * (`townDisplay`).
+ * (`townDisplay`). A collected item stays only if `owned` (its owner's
+ * collection) has it: none at all without one.
  */
 export function validateTownLayout(
   space: TownSpace,
   placements: unknown,
   owner: string | null,
+  owned: { has(id: string): boolean } | null = null,
 ): TownPlacement[] {
   if (!Array.isArray(placements)) return [];
   // Most layouts wall nothing off: check reachability once, for everything.
   // Only if something does, go piece by piece (dropping the one that does).
-  const quick = keepPlacements(space, placements, owner, false);
+  const quick = keepPlacements(space, placements, owner, owned, false);
   if (allReachable(space, quick.solid)) return quick.kept;
-  return keepPlacements(space, placements, owner, true).kept;
+  return keepPlacements(space, placements, owner, owned, true).kept;
 }
 
 function keepPlacements(
   space: TownSpace,
   placements: unknown[],
   owner: string | null,
+  owned: { has(id: string): boolean } | null,
   /** Check every solid piece leaves every tile reachable (else: checked once, after). */
   eachReachable: boolean,
 ): { kept: TownPlacement[]; solid: Set<string> } {
@@ -513,6 +522,7 @@ function keepPlacements(
     const builtin = typeof p.builtin === 'string' ? p.builtin : undefined;
     const def = townBuiltin(builtin);
     if (!builtin || !def?.spaces.includes(space)) continue;
+    if (isTownItemId(builtin) && !owned?.has(builtin)) continue;
     const kind = def.kind ?? 'furniture';
     if (perKind[kind] >= KIND_MAX[kind]) continue;
     const count = counts.get(builtin) ?? 0;

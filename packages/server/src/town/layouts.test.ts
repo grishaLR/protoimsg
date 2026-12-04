@@ -1,5 +1,8 @@
 import { beforeEach, describe, it, expect, vi } from 'vitest';
 import {
+  TOWN_ITEM_SOLID,
+  TOWN_ITEM_YARD,
+  registerTownPack,
   TOWN_DEFAULT_LAYOUT,
   TOWN_HOME_ROOMS_STARTER,
   TOWN_HOME_STRUCTURE,
@@ -7,6 +10,7 @@ import {
   type TownPlacement,
 } from '@protoimsg/shared';
 import type { Sql } from '../db/client.js';
+import type { TownCollections } from './collections.js';
 import {
   IndexedTownLayouts,
   placementsFromRecord,
@@ -170,5 +174,64 @@ describe('recordTime', () => {
     expect(recordTime({ updatedAt: '2026-10-24T09:00:00Z' }, now).getTime()).toBe(now - 3_600_000);
     expect(recordTime({ updatedAt: '2030-01-01T00:00:00Z' }, now).getTime()).toBe(now + 300_000);
     expect(recordTime({ updatedAt: 'soon' }, now).getTime()).toBe(now);
+  });
+});
+
+// ── Collected items: kept in the index, shown only while their owner has them ──
+
+registerTownPack({
+  pack: 'testPack',
+  pages: [],
+  items: { '1-2-3': [0, 0, 0, 40, 60, 1, 1, TOWN_ITEM_SOLID | TOWN_ITEM_YARD, 'garden'] },
+});
+
+describe('IndexedTownLayouts with collected items', () => {
+  const urn: TownPlacement = { builtin: 'testPack/1-2-3', x: 5, y: 5 };
+  const yard = (updatedAt: string) => ({
+    space: 'yard',
+    placements: [urn, { builtin: 'pine', x: 8, y: 8 }],
+    updatedAt,
+  });
+  function fakeCollections(owned: ReadonlySet<string> | null): TownCollections & {
+    set: (next: ReadonlySet<string> | null) => void;
+  } {
+    let has = owned;
+    const c = {
+      owned: () => has,
+      load: () => Promise.resolve(),
+      apply: () => Promise.resolve(),
+      refresh: () => Promise.resolve(),
+      onChange: undefined as ((owner: string) => void) | undefined,
+      set: (next: ReadonlySet<string> | null) => {
+        has = next;
+        c.onChange?.(A);
+      },
+    };
+    return c;
+  }
+
+  beforeEach(() => {
+    table.clear();
+    readGate = null;
+  });
+
+  it('stores an item even before its owner’s collection is known', async () => {
+    const layouts = new IndexedTownLayouts(sql, () => Promise.resolve(null), fakeCollections(null));
+    await layouts.apply(A, 'yard', yard('2026-12-03T10:00:00Z'), 'cid');
+    expect(table.get(`${A}|yard`)?.placements).toContainEqual(urn);
+    // Not shown until the collection says they have it.
+    expect(layouts.get(A, 'yard')).not.toContainEqual(urn);
+  });
+
+  it('shows an item while its owner has it, and redraws when that changes', async () => {
+    const collections = fakeCollections(new Set([urn.builtin ?? '']));
+    const layouts = new IndexedTownLayouts(sql, () => Promise.resolve(null), collections);
+    const changed = vi.fn();
+    await layouts.apply(A, 'yard', yard('2026-12-03T10:00:00Z'), 'cid');
+    layouts.onChange = changed;
+    expect(layouts.get(A, 'yard')).toContainEqual(urn);
+    collections.set(new Set());
+    expect(changed).toHaveBeenCalledWith(A, 'yard');
+    expect(layouts.get(A, 'yard')).toEqual([{ builtin: 'pine', x: 8, y: 8 }]);
   });
 });

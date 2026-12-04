@@ -25,13 +25,16 @@ export function GameSelect({
   game,
   onPick,
   onLaunch,
+  only,
 }: {
   /** The game whose difficulty screen is open, or null for the landing. */
   game: GameId | null;
   onPick: (game: GameId | null) => void;
   onLaunch: (game: GameId, difficulty: Difficulty) => void;
+  /** Just this game (its cabinet in the town's arcade): no landing, no way back to it. */
+  only?: GameId;
 }) {
-  const onlyGame = AVAILABLE_GAMES.length === 1 ? AVAILABLE_GAMES[0] : undefined;
+  const onlyGame = only ?? (AVAILABLE_GAMES.length === 1 ? AVAILABLE_GAMES[0] : undefined);
   const shown = game && AVAILABLE_GAMES.includes(game) ? game : (onlyGame ?? null);
 
   // The two steps swap whole subtrees, so the pressed button unmounts and focus

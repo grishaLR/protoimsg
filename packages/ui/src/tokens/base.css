@@ -15,6 +15,11 @@
   --cm-town-video-w: 160px;
   /* An arcade game's window (pool): wide enough for the table to read, until you resize it. */
   --cm-game-window-w: 1000px;
+  /* An arcade cabinet's game (Hopper, Hurdles) over the town: its width (it's as tall as it needs, up to the town's). */
+  --cm-cabinet-window-w: 860px;
+  /* A district shop's window, and each item's square in it. */
+  --cm-shop-window-w: 760px;
+  --cm-shop-tile: 76px;
   /* Pool cloths, from the table art (the same in every theme: they're the tables' colours). */
   --cm-pool-cloth-green: #55aa00;
   --cm-pool-cloth-blue: #55aaff;

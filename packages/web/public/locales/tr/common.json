@@ -330,6 +330,16 @@
         "chip": "Tuvaletler · herkes",
         "chipFof": "Tuvaletler · arkadaşların arkadaşları",
         "enter": "Tuvaletler. Burada herkes seni görebilir ve yakındayken konuşabilirsin."
+      },
+      "otAntiques": {
+        "chip": "Eski Şehir Antikacısı · herkes",
+        "chipFof": "Eski Şehir Antikacısı · arkadaşların arkadaşları",
+        "enter": "Eski Şehir Antikacısı. Burada herkes seni görebilir, yakındayken konuşabilirsin."
+      },
+      "otGarden": {
+        "chip": "Eski Şehir Bahçe Merkezi · herkes",
+        "chipFof": "Eski Şehir Bahçe Merkezi · arkadaşların arkadaşları",
+        "enter": "Eski Şehir Bahçe Merkezi. Burada herkes seni görebilir, yakındayken konuşabilirsin."
       }
     },
     "doors": {
@@ -380,6 +390,10 @@
       "hallway": {
         "label": "Koridor",
         "tooltip": "Koridora geri dön."
+      },
+      "oldTown": {
+        "label": "Eski Şehir",
+        "tooltip": "Eski Şehir sokağına geri çık."
       }
     },
     "buildings": {
@@ -416,7 +430,18 @@
       "soon": "Yakında.",
       "restrooms": "Her cinsiyete açık tuvaletler.",
       "play": "{{name}} oyna",
-      "playHint": "E’ye bas veya dokun"
+      "playHint": "E’ye bas veya dokun",
+      "close": "Kapat",
+      "watch": {
+        "live": "Canlı",
+        "last": "Son: {{name}} · {{score}}",
+        "top": "En yüksek skorlar",
+        "noScores": "Henüz skor yok",
+        "gameOver": "Oyun bitti",
+        "prompt": "{{name}} adlı kişinin {{game}} oynayışını izle",
+        "title": "{{game}} izleniyor",
+        "notice": "Salondaki herkes yanına gelip oyununu izleyebilir."
+      }
     },
     "signpost": {
       "label": "Diğer mahalleler",
@@ -654,6 +679,7 @@
       },
       "hintPaint": "Boyamak için tıklayıp sürükle · kaldırmak için sağ tık (veya Kaldır)",
       "categories": {
+        "collected": "Koleksiyonun",
         "living": "Oturma odası",
         "kitchen": "Mutfak ve yemek",
         "bedroom": "Yatak odası",
@@ -905,6 +931,44 @@
       "park": "Park",
       "here": "Buradasın",
       "soonTag": "Yakında"
+    },
+    "collect": {
+      "kinds": {
+        "furniture": "Mobilya",
+        "lighting": "Lamba",
+        "plants": "Bitki",
+        "decor": "Süs eşyası",
+        "rugs": "Halı",
+        "garden": "Bahçe parçası",
+        "fences": "Çit",
+        "paving": "Döşeme"
+      },
+      "shops": {
+        "antiques": "Eski Şehir Antikacısı",
+        "garden": "Eski Şehir Bahçe Merkezi"
+      },
+      "prompt": "{{shop}} dükkânına göz at",
+      "close": "Kapat",
+      "collect": "Topla",
+      "collected": "Koleksiyonda",
+      "remove": "Koleksiyonundan çıkar",
+      "count": "{{max}} içinden {{count}} toplandı",
+      "nearlyFull": "Koleksiyonun neredeyse dolu. Kullanmadıklarını çıkararak yer aç.",
+      "full": "Koleksiyonun dolu. Daha fazla toplamak için bir şey çıkar.",
+      "all": "Hepsi",
+      "mine": "Koleksiyonun",
+      "loading": "Dükkân açılıyor…",
+      "failed": "Dükkân açılamadı. Biraz sonra tekrar dene.",
+      "saveFailed": "Koleksiyonun kaydedilemedi. Tekrar dene.",
+      "placed": "Bu, evinde ya da bahçende duruyor. Çıkarırsan oradan da kalkar.",
+      "confirmRemove": "Çıkar",
+      "keep": "Kalsın",
+      "empty": "Burada henüz bir şey yok.",
+      "consent": {
+        "body": "Topladıkların hesabına kaydedilir ve bu oturumda henüz olmayan bir izin gerekir. İzin vermek için yeniden giriş yap.",
+        "allow": "Yeniden giriş yap",
+        "notNow": "Şimdi değil"
+      }
     }
   },
   "atmochi": {

@@ -1,0 +1,125 @@
+/* A cabinet's game, in a window over the town: centred, the town showing round it. */
+.cabinet {
+  position: absolute;
+  z-index: var(--cm-z-local-top);
+  inset: var(--cm-space-0);
+  margin: auto;
+  inline-size: min(calc(100% - var(--cm-space-16)), var(--cm-cabinet-window-w));
+  /* As tall as the game and its scores need (no scrollbar), up to the town's height. */
+  block-size: fit-content;
+  max-block-size: calc(100% - var(--cm-space-16));
+  display: flex;
+  flex-direction: column;
+  color: var(--color-base-content);
+  background: var(--color-base-100);
+  border: var(--cm-space-0-5) solid var(--color-base-300);
+  border-radius: var(--cm-radius-md);
+  box-shadow: var(--cm-raised);
+  overflow: hidden;
+}
+
+/* Focused programmatically so the game's keys and Escape work; no ring for the box itself. */
+.cabinet:focus {
+  outline: none;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--cm-space-3);
+  padding: var(--cm-space-3) var(--cm-space-5);
+  border-block-end: var(--cm-space-0-5) solid var(--color-base-300);
+}
+
+.title {
+  margin: var(--cm-space-0);
+  font-size: var(--cm-text-sm);
+  font-weight: 700;
+}
+
+.close {
+  padding: var(--cm-space-1) var(--cm-space-4);
+  font-size: var(--cm-text-xs);
+  color: var(--color-base-content);
+  background: var(--cm-surface-button);
+  border: var(--cm-space-0-5) solid var(--color-base-300);
+  border-radius: var(--cm-radius-sm);
+  box-shadow: var(--cm-raised);
+  cursor: pointer;
+}
+
+.close:hover {
+  background: var(--color-base-200);
+}
+
+.close:active {
+  box-shadow: var(--cm-pressed);
+}
+
+.close:focus-visible {
+  outline: var(--cm-focus-thin) solid var(--cm-focus);
+  outline-offset: var(--cm-focus-offset);
+}
+
+.body {
+  flex: 1;
+  min-block-size: 0;
+  overflow: auto;
+}
+
+/* Phones: the whole town panel. */
+@media (max-width: 767px) {
+  .cabinet {
+    inline-size: 100%;
+    block-size: 100%;
+    max-block-size: 100%;
+    border-radius: var(--cm-space-0);
+  }
+}
+
+/* 44px touch targets. */
+@media (pointer: coarse) {
+  .close {
+    min-block-size: calc(var(--cm-space-16) + var(--cm-space-6));
+  }
+}
+
+/* Watching: the cabinet's screen, as big as the window allows, crisp pixels. */
+.watchBody {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--cm-space-4);
+  overflow: hidden;
+  background: var(--color-neutral);
+}
+
+/* The watch window takes the town's height: the screen grows to fill it. */
+.watching {
+  block-size: calc(100% - var(--cm-space-16));
+}
+
+.watchScreen {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+/* Playing: who can watch. */
+.notice {
+  margin: var(--cm-space-0);
+  padding: var(--cm-space-2) var(--cm-space-5);
+  font-size: var(--cm-text-xs);
+  color: var(--color-base-content);
+  opacity: 0.75;
+  border-block-end: var(--cm-space-0-5) solid var(--color-base-300);
+}
+
+@media (max-width: 767px) {
+  .watching {
+    block-size: 100%;
+  }
+}

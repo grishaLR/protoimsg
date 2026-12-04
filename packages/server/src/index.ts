@@ -210,6 +210,7 @@ async function main() {
     groupCallService,
     townVoice,
     theater,
+    runStore,
   );
   log.info('WebSocket server attached');
 

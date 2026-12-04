@@ -1,6 +1,8 @@
 import { z } from 'zod';
-import { LIMITS, BOT } from '@protoimsg/shared';
+import { LIMITS, BOT, ARCADE_CABINET_MAX_BATCH } from '@protoimsg/shared';
+import { CABINET_MAX_INPUTS } from './arcade-cabinet.js';
 import type {
+  ArcadeCabinetMessage,
   BasketballMessage,
   IceCandidateInit,
   PoolMessage,
@@ -8,6 +10,7 @@ import type {
   TheaterMessage,
 } from '@protoimsg/shared';
 import {
+  MAX_TICKS,
   BB_ANGLE_MAX,
   BB_ANGLE_MIN,
   BB_MAX_POWER,
@@ -215,6 +218,8 @@ const townLayoutSaved = z.object({
   space: z.enum(['home', 'yard']),
 });
 
+const townCollectionSaved = z.object({ type: z.literal('town_collection_saved') });
+
 const townJoinAnswer = z.object({
   type: z.literal('town_join_answer'),
   requestId: z.string().min(1).max(64),
@@ -291,6 +296,61 @@ export function toBasketballMessage(m: z.infer<typeof basketball>): BasketballMe
 }
 
 /**
+ * The arcade's Hopper and Hurdles cabinets, from their player. Bounded here;
+ * `toArcadeCabinetMessage` checks each action carries what it needs (inputs
+ * in its game's format), and the cabinet checks it's yours and in order.
+ */
+const cabinetTick = z.number().int().min(0).max(MAX_TICKS);
+
+const arcadeCabinet = z.object({
+  type: z.literal('arcade_cabinet'),
+  action: z.enum(['look', 'start', 'input', 'end']),
+  station: z.enum(['hopper', 'hurdles']),
+  runId: z.string().min(1).max(64).optional(),
+  ticks: cabinetTick.optional(),
+  from: z.number().int().min(0).max(CABINET_MAX_INPUTS).optional(),
+  inputs: z
+    .array(z.union([cabinetTick, z.object({ t: cabinetTick, l: z.boolean(), r: z.boolean() })]))
+    .max(ARCADE_CABINET_MAX_BATCH)
+    .optional(),
+  score: z.number().int().min(0).max(100_000_000).optional(),
+});
+
+/** A validated cabinet message as its typed action, or null if it's missing a part. */
+export function toArcadeCabinetMessage(
+  m: z.infer<typeof arcadeCabinet>,
+): ArcadeCabinetMessage | null {
+  const type = 'arcade_cabinet';
+  const { station } = m;
+  switch (m.action) {
+    case 'look':
+      return { type, action: 'look', station };
+    case 'start':
+      return m.runId ? { type, action: 'start', station, runId: m.runId } : null;
+    case 'end':
+      return m.score !== undefined ? { type, action: 'end', station, score: m.score } : null;
+    case 'input': {
+      if (m.ticks === undefined || m.from === undefined || !m.inputs) return null;
+      const { ticks, from } = m;
+      if (station === 'hurdles') {
+        const jumps: number[] = [];
+        for (const e of m.inputs) {
+          if (typeof e !== 'number') return null;
+          jumps.push(e);
+        }
+        return { type, action: 'input', ticks, from, station, inputs: jumps };
+      }
+      const changes: { t: number; l: boolean; r: boolean }[] = [];
+      for (const e of m.inputs) {
+        if (typeof e === 'number') return null;
+        changes.push({ t: e.t, l: e.l, r: e.r });
+      }
+      return { type, action: 'input', ticks, from, station, inputs: changes };
+    }
+  }
+}
+
+/**
  * A free screen's remote (the theater). Bounded here; `toTheaterMessage`
  * checks each action carries what it needs, and the screens check it's yours.
  */
@@ -343,6 +403,7 @@ const clientMessage = z.discriminatedUnion('type', [
   pool,
   skeeBall,
   basketball,
+  arcadeCabinet,
   theater,
   statusChange,
   ping,
@@ -376,6 +437,7 @@ const clientMessage = z.discriminatedUnion('type', [
   townKnocking,
   townJoinAsk,
   townLayoutSaved,
+  townCollectionSaved,
   townJoinAnswer,
   townChat,
   townLeave,

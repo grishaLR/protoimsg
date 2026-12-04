@@ -1,0 +1,20 @@
+{
+  "lexicon": 1,
+  "id": "app.protoimsg.town.authFull",
+  "defs": {
+    "main": {
+      "type": "permission-set",
+      "title": "Full proto town access",
+      "title:lang": {},
+      "detail": "Design your home and yard, and keep what you collect in the shops.",
+      "detail:lang": {},
+      "permissions": [
+        {
+          "type": "permission",
+          "resource": "repo",
+          "collection": ["app.protoimsg.town.layout", "app.protoimsg.town.collection"]
+        }
+      ]
+    }
+  }
+}

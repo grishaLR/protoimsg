@@ -6,6 +6,7 @@ import type {
   SkeeBallRollWire,
   SkeeBallView,
 } from './arcadeRace.js';
+import type { ArcadeCabinetMessage, ArcadeCabinetView } from './arcadeCabinet.js';
 import type { TownGate, TownTheaterScreenView } from './town.js';
 import type { TownHouseStyle, TownPlacement, TownSpace } from './town-build.js';
 
@@ -334,6 +335,11 @@ export interface TownLayoutSavedMessage extends WsMessageBase {
   space: TownSpace;
 }
 
+/** You just saved your collection to your repo: your home and yard show it. */
+export interface TownCollectionSavedMessage extends WsMessageBase {
+  type: 'town_collection_saved';
+}
+
 /** Client lost (or never made) its voice connection — ask for a fresh token. */
 export interface TownVoiceRefreshMessage extends WsMessageBase {
   type: 'town_voice_refresh';
@@ -407,9 +413,11 @@ export type ClientMessage =
   | TownJoinAskMessage
   | TownJoinAnswerMessage
   | TownLayoutSavedMessage
+  | TownCollectionSavedMessage
   | PoolMessage
   | SkeeBallMessage
   | BasketballMessage
+  | ArcadeCabinetMessage
   | TheaterMessage;
 
 // Server → Client messages
@@ -724,6 +732,12 @@ export interface BasketballStateEvent extends WsMessageBase {
   data: BasketballView;
 }
 
+/** A Hopper or Hurdles cabinet as you see it — sent to everyone in the arcade when it changes. */
+export interface ArcadeCabinetStateEvent extends WsMessageBase {
+  type: 'arcade_cabinet_state';
+  data: ArcadeCabinetView;
+}
+
 /** A free screen's state — sent to everyone in that screening room when it changes. */
 export interface TheaterScreenEvent extends WsMessageBase {
   type: 'theater_screen';
@@ -867,6 +881,7 @@ export type ServerMessage =
   | PoolStateEvent
   | SkeeBallStateEvent
   | BasketballStateEvent
+  | ArcadeCabinetStateEvent
   | TheaterScreenEvent
   | TownKnockRequestEvent
   | TownKnockEndEvent
