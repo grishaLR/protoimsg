@@ -108,9 +108,10 @@ export function townItemDef(entry: TownItemEntry): TownBuiltin & { category: Tow
     solid: !wall && !table && !through && (flags & TOWN_ITEM_SOLID) !== 0,
     spaces,
     // Drawn from above and in front: turned, it would lie on its side; it
-    // mirrors instead (faces the other way).
+    // mirrors instead (faces the other way). Hung pieces always face the
+    // room, as the rpg.actor proposal has it (rotations 1).
     rotates: false,
-    mirrors: true,
+    mirrors: !wall,
     category: category(cat),
     ...(wall ? { mount: 'wall' as const } : table ? { mount: 'table' as const } : {}),
     ...((flags & TOWN_ITEM_SURFACE) !== 0 ? { surface: true } : {}),
