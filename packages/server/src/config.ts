@@ -66,7 +66,11 @@ const envSchema = z.object({
   RESEND_FROM: z.string().default('proto instant messenger <noreply@protoimsg.app>'),
   ADMIN_API_KEY: z.string().optional(),
   TURNSTILE_SECRET_KEY: z.string().optional(),
-  /** Account creation on our PDS through /api/auth/signup. Off by default. */
+  /**
+   * Account creation on our PDS through /api/auth/signup. Off by default.
+   * The PDS requires invite codes and this route sends none, so turning it on
+   * also needs an invite code in the createAccount call.
+   */
   SIGNUP_ENABLED: z
     .enum(['true', 'false'])
     .default('false')
