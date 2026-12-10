@@ -203,10 +203,16 @@ jobs:
         env:
           FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
 
+  # The one PDS (protoimsg-pds) serves both staging and production, so it
+  # deploys only from merges here, never from staging PR deploys. Runs queue
+  # rather than overlap, so two snapshots or deploys never run at once.
   deploy-pds:
     needs: changes
     if: needs.changes.outputs.pds == 'true'
     runs-on: ubuntu-latest
+    concurrency:
+      group: pds-deploy
+      cancel-in-progress: false
     steps:
       - uses: actions/checkout@v6
 
