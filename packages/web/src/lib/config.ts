@@ -5,8 +5,8 @@ export const API_URL: string = import.meta.env.VITE_API_URL ?? '';
 export const PDS_URL: string =
   (import.meta.env.VITE_PDS_URL as string | undefined) ?? 'https://pds.protoimsg.app';
 
-/** Feature flag: set VITE_SIGNUP_ENABLED=false to hide full account creation signup. */
-export const SIGNUP_ENABLED: boolean = import.meta.env.VITE_SIGNUP_ENABLED !== 'false';
+/** Feature flag: set VITE_SIGNUP_ENABLED=true to show account creation on our PDS. Off by default. */
+export const SIGNUP_ENABLED: boolean = import.meta.env.VITE_SIGNUP_ENABLED === 'true';
 
 /** Feature flag: set VITE_BOT_ENABLED=true to enable ProtoBuddy bot. */
 export const BOT_ENABLED: boolean = import.meta.env.VITE_BOT_ENABLED === 'true';
