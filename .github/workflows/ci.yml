@@ -203,14 +203,44 @@ jobs:
         env:
           FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
 
+  # The one PDS (protoimsg-pds) serves both staging and production, so it
+  # deploys only from merges here, never from staging PR deploys. Runs queue
+  # rather than overlap, so two snapshots or deploys never run at once.
   deploy-pds:
     needs: changes
     if: needs.changes.outputs.pds == 'true'
     runs-on: ubuntu-latest
+    concurrency:
+      group: pds-deploy
+      cancel-in-progress: false
     steps:
       - uses: actions/checkout@v6
 
       - uses: superfly/flyctl-actions/setup-flyctl@master
+
+      - name: Snapshot the PDS volume
+        # The restore point if a deploy breaks the PDS: waits until the snapshot exists.
+        run: |
+          vol=$(flyctl volumes list -a protoimsg-pds --json \
+            | jq -r '[.[] | select(.name == "pds_data" and .attached_machine_id != null)][0].id')
+          if [ -z "$vol" ] || [ "$vol" = null ]; then echo "No attached pds_data volume"; exit 1; fi
+          # Snapshots list as "running" with no created_at until done, so match
+          # the new one by an id that wasn't there before the request.
+          before=$(flyctl volumes snapshots list "$vol" -a protoimsg-pds --json | jq -c '[.[].id]')
+          flyctl volumes snapshots create "$vol" -a protoimsg-pds
+          for _ in $(seq 1 270); do
+            list=$(flyctl volumes snapshots list "$vol" -a protoimsg-pds --json)
+            new=$(echo "$list" | jq -c --argjson before "$before" \
+              '[.[] | select(.id as $id | $before | index($id) | not)][0] // empty')
+            if [ -n "$new" ]; then
+              echo "$new" | jq -c '{id, status}'
+              if [ "$(echo "$new" | jq -r .status)" = created ]; then exit 0; fi
+            fi
+            sleep 10
+          done
+          echo "Snapshot of $vol did not finish in 45 minutes"; exit 1
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
 
       - name: Deploy PDS to Fly.io
         run: flyctl deploy --remote-only --config fly.pds.toml
