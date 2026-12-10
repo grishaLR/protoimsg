@@ -78,6 +78,10 @@ export function authRouter(
 
   // POST /api/auth/signup — Turnstile-verified proxy to PDS createAccount
   router.post('/signup', createRateLimitMiddleware(signupLimiter), async (req, res, next) => {
+    if (!config.SIGNUP_ENABLED) {
+      res.status(404).json({ error: 'Not found' });
+      return;
+    }
     try {
       const parsed = signupBodySchema.safeParse(req.body);
       if (!parsed.success) {

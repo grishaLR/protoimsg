@@ -2,7 +2,7 @@ app = 'protoimsg-pds'
 primary_region = 'iad'
 
 [build]
-  # Custom fork of bluesky-social/pds — adds SMTP via Resend + email template tweaks.
+  # Custom fork of bluesky-social/pds (builds @atproto/pds from grishaLR/atproto).
   # See https://github.com/grishalr/pds for changes vs upstream.
   image = 'ghcr.io/grishalr/pds:latest'
 
@@ -21,8 +21,8 @@ primary_region = 'iad'
   PDS_DATA_DIRECTORY = '/pds'
   PDS_BLOBSTORE_DISK_LOCATION = '/pds/blocks'
   PDS_PORT = '3000'
-  PDS_INVITE_REQUIRED = 'false'
-  PDS_SQLITE_DISABLE_WAL_AUTO_CHECKPOINT = '1'
+  # fsync every commit: a small PDS values durability over write speed
+  PDS_SQLITE_SYNCHRONOUS_FULL = 'true'
   LOG_LEVEL = 'debug'
   LOG_ENABLED = 'true'
   PDS_SERVICE_NAME = 'proto instant messenger'                                                                       
