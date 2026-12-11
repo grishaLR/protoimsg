@@ -114,7 +114,8 @@ jobs:
           FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
 
   comment:
-    needs: [deploy-server, deploy-web, deploy-nllb, deploy-libretranslate, deploy-coturn]
+    # check-label must be listed: the needs context only holds listed jobs.
+    needs: [check-label, deploy-server, deploy-web, deploy-nllb, deploy-libretranslate, deploy-coturn]
     if: always() && needs.check-label.result == 'success'
     runs-on: ubuntu-latest
     permissions:
