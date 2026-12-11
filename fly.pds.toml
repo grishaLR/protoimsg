@@ -23,6 +23,10 @@ primary_region = 'iad'
   PDS_PORT = '3000'
   # fsync every commit: a small PDS values durability over write speed
   PDS_SQLITE_SYNCHRONOUS_FULL = 'true'
+  # Every account has its spaces encryption key published (9/9 on 2026-12-10),
+  # so the background migration is done. Activating an account now requires
+  # its DID document to carry that key.
+  PDS_SPACES_MIGRATION = 'complete'
   LOG_LEVEL = 'debug'
   LOG_ENABLED = 'true'
   PDS_SERVICE_NAME = 'proto instant messenger'                                                                       
