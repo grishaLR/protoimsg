@@ -2,14 +2,15 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-// The race machines' words (skee-ball, basketball, and what they share) must
-// exist in every language, with the same {{placeholders}} as the English —
-// a missing one falls back to English mid-game, a wrong one shows "{{n}}".
+// The arcade games' words (the race machines — skee-ball, basketball, and what
+// they share — and darts) must exist in every language, with the same
+// {{placeholders}} as the English: a missing one falls back to English
+// mid-game, a wrong one shows "{{n}}". So must the dartboard's name in town.
 
 type Tree = { [key: string]: string | Tree };
 
 const ROOT = join(__dirname, '..', '..', '..');
-const SECTIONS = ['race', 'skeeBall', 'basketball'] as const;
+const SECTIONS = ['race', 'skeeBall', 'basketball', 'darts'] as const;
 
 function load(path: string): Tree {
   return JSON.parse(readFileSync(path, 'utf8')) as Tree;
@@ -30,7 +31,7 @@ const english = load(join(ROOT, 'src', 'locales', 'en', 'common.json'));
 // `public/locales/en` holds other namespaces; English common.json is bundled from src.
 const languages = readdirSync(join(ROOT, 'public', 'locales')).filter((l) => l !== 'en');
 
-describe('race machine strings', () => {
+describe('race machine and darts strings', () => {
   it('covers every language', () => {
     expect(languages.length).toBeGreaterThanOrEqual(17);
   });
@@ -48,6 +49,12 @@ describe('race machine strings', () => {
           expect(t.trim().length).toBeGreaterThan(0);
         }
       }
+    });
+
+    it(`names the dartboard in the town in ${lng}`, () => {
+      const town = load(join(ROOT, 'public', 'locales', lng, 'common.json')).town as Tree;
+      const stations = (town.arcade as Tree).stations as Tree;
+      expect(stations.darts).toEqual(expect.stringMatching(/\S/));
     });
   }
 });

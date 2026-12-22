@@ -347,6 +347,7 @@ export type TownArcadeStationId =
   | 'claw'
   | 'jukebox'
   | 'pool'
+  | 'darts'
   | 'airHockey'
   | 'skeeBall'
   | 'basketball'
@@ -374,6 +375,7 @@ export const TOWN_ARCADE_LAYOUT = {
     jukebox: { x: 16, y: 2, w: 1, h: 1 },
     concessions: { x: 18, y: 5, w: 7, h: 1 },
     pool: { x: 3, y: 8, w: 4, h: 2 },
+    darts: { x: 6, y: 5, w: 2, h: 1 },
     airHockey: { x: 10, y: 8, w: 3, h: 2 },
     skeeBall: { x: 3, y: 13, w: 3, h: 2 },
     basketball: { x: 10, y: 13, w: 3, h: 2 },

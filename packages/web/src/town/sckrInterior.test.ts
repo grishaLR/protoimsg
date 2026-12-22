@@ -73,7 +73,7 @@ describe('the arcade in the SCKR art', () => {
   const plan = interiorPlan('arcade');
   const A = TOWN_ARCADE_LAYOUT;
 
-  it.each(TOWN_ARCADE_STATION_IDS.filter((id) => id !== 'pool'))(
+  it.each(TOWN_ARCADE_STATION_IDS.filter((id) => id !== 'pool' && id !== 'darts'))(
     'stands %s on its station',
     (id) => {
       const piece = plan?.pieces.find((p) => p.id === `station.${id}`);
@@ -98,6 +98,17 @@ describe('the arcade in the SCKR art', () => {
     }
     for (let dx = 0; dx < POOL_CHALKBOARD.w; dx++) {
       expect(blocks.has(tile(POOL_CHALKBOARD.x + dx, POOL_CHALKBOARD.y))).toBe(false);
+    }
+  });
+
+  it('leaves the dartboard, and the floor all round it, clear too', () => {
+    const blocks = interiorBlocks('arcade');
+    const darts = A.stations.darts;
+    expect(plan?.pieces.some((p) => p.id === 'station.darts')).toBe(false);
+    for (let x = darts.x - 1; x <= darts.x + darts.w; x++) {
+      for (let y = darts.y - 1; y <= darts.y + darts.h; y++) {
+        expect(blocks.has(tile(x, y)), tile(x, y)).toBe(false);
+      }
     }
   });
 });

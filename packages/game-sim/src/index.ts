@@ -99,3 +99,28 @@ export {
   BB_MAX_TICKS,
 } from './basketball.js';
 export type { BasketballShot, BasketballResult } from './basketball.js';
+export {
+  throwDart,
+  dartsScoreAt,
+  dartsSway,
+  DARTS_NUMBERS,
+  DARTS_R_BULL,
+  DARTS_R_OUTER_BULL,
+  DARTS_R_TREBLE_IN,
+  DARTS_R_TREBLE_OUT,
+  DARTS_R_DOUBLE_IN,
+  DARTS_R_DOUBLE_OUT,
+  DARTS_AIM_MAX,
+  DARTS_MAX_POWER,
+  DARTS_SWEET_POWER,
+  DARTS_SWEET_WINDOW,
+} from './darts.js';
+export type { DartsBed, DartThrow, DartScore, DartHit } from './darts.js';
+export {
+  newDartsGame,
+  dartsAfterThrow,
+  dartsTimeout,
+  dartsForfeit,
+  DARTS_PER_VISIT,
+} from './dartsRules.js';
+export type { DartsGame, DartsStart, DartsVisit } from './dartsRules.js';

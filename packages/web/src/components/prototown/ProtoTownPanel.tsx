@@ -34,6 +34,7 @@ import type {
   TownScene,
   TownDisplayed,
   PoolTableView,
+  DartsBoardView,
   TownArcadeStationId,
   TownBuildingId,
   TownSceneKind,
@@ -72,6 +73,7 @@ import { TownHere } from './TownHere';
 import { TownPublicNotice } from './TownPublicNotice';
 import { TownGuide, TownGuidePrompt } from './TownGuide';
 import { PoolGame } from '../games/PoolGame';
+import { DartsGame } from '../games/DartsGame';
 import { SkeeBallGame } from '../games/SkeeBallGame';
 import { BasketballGame } from '../games/BasketballGame';
 import { TownSignpost } from './TownSignpost';
@@ -415,6 +417,8 @@ export function ProtoTownPanel() {
     cabinetPlayerIn(cabinetPlayersRef.current, station);
   /** The arcade's pool table as the server shows it to you (while you're in the arcade). */
   const [poolTable, setPoolTable] = useState<PoolTableView | null>(null);
+  /** The arcade's dartboard, likewise. */
+  const [dartsBoard, setDartsBoard] = useState<DartsBoardView | null>(null);
   /** The screening room's free screen (its remote, and what's playing), as the server last said. */
   const [freeScreen, setFreeScreen] = useState<FreeScreenState | null>(null);
   // He keeps you company in your own yard too, unless you sent him off.
@@ -587,10 +591,21 @@ export function ProtoTownPanel() {
         if (d) out.add(d);
       }
     }
+    // Likewise at the dartboard.
+    if (dartsBoard) {
+      for (const d of [
+        ...dartsBoard.seats,
+        ...dartsBoard.queue,
+        dartsBoard.lastWinner?.did ?? null,
+      ]) {
+        if (d) out.add(d);
+      }
+    }
     if (did) out.delete(did);
     return [...out];
   }, [
     poolTable,
+    dartsBoard,
     gates,
     scene,
     noticeOwner,
@@ -667,7 +682,7 @@ export function ProtoTownPanel() {
     },
     [did],
   );
-  /** A name at the pool table — or "someone", for a player you can't see here. */
+  /** A name at the pool table or dartboard — or "someone", for a player you can't see here. */
   const poolNameOf = useCallback(
     (d: string | null) => (d ? nameOf(d) : t('town.pool.live.someone')),
     [nameOf, t],
@@ -1254,6 +1269,9 @@ export function ProtoTownPanel() {
         case 'pool_state':
           setPoolTable(msg.data);
           break;
+        case 'darts_state':
+          setDartsBoard(msg.data);
+          break;
         case 'arcade_cabinet_state':
           // The cabinet's wall screen replays the run (the town's engine draws it).
           {
@@ -1616,10 +1634,11 @@ export function ProtoTownPanel() {
     dismissPublicNotice();
   }, [toggleFof, dismissPublicNotice]);
 
-  // Out of the arcade: the pool table's no longer yours to see (or play at).
+  // Out of the arcade: the pool table and dartboard are no longer yours to see (or play at).
   useEffect(() => {
     if (scene?.kind === 'arcade') return;
     setPoolTable(null);
+    setDartsBoard(null);
     setPlaying(null);
     setWatching(null);
   }, [scene]);
@@ -2641,6 +2660,17 @@ export function ProtoTownPanel() {
       {playing === 'pool' && did && (
         <PoolGame
           table={poolTable}
+          did={did}
+          nameOf={poolNameOf}
+          send={send}
+          onClose={() => {
+            setPlaying(null);
+          }}
+        />
+      )}
+      {playing === 'darts' && did && (
+        <DartsGame
+          board={dartsBoard}
           did={did}
           nameOf={poolNameOf}
           send={send}

@@ -1,5 +1,6 @@
 /** WebSocket message types — shared contract between server and client */
 import type { PoolCloth, PoolShotWire, PoolTableView } from './pool.js';
+import type { DartsBoardView, DartsStartScore, DartThrowWire } from './darts.js';
 import type {
   BasketballShotWire,
   BasketballView,
@@ -186,6 +187,24 @@ export type PoolMessage = WsMessageBase & { type: 'pool' } & (
     | { action: 'cloth'; cloth: PoolCloth }
     | { action: 'team'; name: string }
     | { action: 'shot'; seq: number; shot: PoolShotWire }
+  );
+
+// Darts (the arcade's board) Client → Server messages
+
+/**
+ * Ask something of the arcade's dartboard. Only from inside the arcade.
+ * `join` takes a seat (or puts you on the waitlist), `leave` gives it up (or
+ * takes you off the list), `start` starts a leg with whoever's seated (seat
+ * 0, or anyone once they've waited too long), `startScore` picks 301 or 501
+ * (seat 0, between games), `throw` throws a dart (your turn; `seq` is the
+ * dart number it follows).
+ */
+export type DartsMessage = WsMessageBase & { type: 'darts' } & (
+    | { action: 'join' }
+    | { action: 'leave' }
+    | { action: 'start' }
+    | { action: 'startScore'; startScore: DartsStartScore }
+    | { action: 'throw'; seq: number; throw: DartThrowWire }
   );
 
 // Race machines (the arcade's skee-ball lanes and basketball hoops) Client → Server messages
@@ -415,6 +434,7 @@ export type ClientMessage =
   | TownLayoutSavedMessage
   | TownCollectionSavedMessage
   | PoolMessage
+  | DartsMessage
   | SkeeBallMessage
   | BasketballMessage
   | ArcadeCabinetMessage
@@ -720,6 +740,12 @@ export interface PoolStateEvent extends WsMessageBase {
   data: PoolTableView;
 }
 
+/** The arcade's dartboard as you see it — sent to everyone in the arcade when it changes. */
+export interface DartsStateEvent extends WsMessageBase {
+  type: 'darts_state';
+  data: DartsBoardView;
+}
+
 /** The arcade's skee-ball lanes as you see them — sent to everyone in the arcade when they change. */
 export interface SkeeBallStateEvent extends WsMessageBase {
   type: 'skee_ball_state';
@@ -879,6 +905,7 @@ export type ServerMessage =
   | TownDeniedEvent
   | TownGatesEvent
   | PoolStateEvent
+  | DartsStateEvent
   | SkeeBallStateEvent
   | BasketballStateEvent
   | ArcadeCabinetStateEvent

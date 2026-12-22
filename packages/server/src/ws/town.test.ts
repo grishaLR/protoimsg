@@ -1014,6 +1014,26 @@ describe('TownRoom with relationships (visiting, mutuals, gates, friends of frie
     expect(poolViews(b).at(-1)?.seats).toEqual([]);
   });
 
+  it('shows the dartboard to people in the arcade, and only takes requests from there', async () => {
+    const b = fakeWs();
+    const c = fakeWs();
+    await enter(b, B, 'arcade', 300, 300);
+    await enter(c, C, 'square', 300, 300);
+    const dartsViews = (s: FakeWs) =>
+      sent(s, 'darts_state').map((m) => m.data as { seats: (string | null)[] });
+    // Walking in: the board's state.
+    expect(dartsViews(b)).toHaveLength(1);
+    // From the square, a request does nothing.
+    town.darts(c.ws, { type: 'darts', action: 'join' });
+    expect(dartsViews(b).at(-1)?.seats).toEqual([]);
+    // From the arcade, it seats you — and leaving the arcade takes you off again.
+    town.darts(b.ws, { type: 'darts', action: 'join' });
+    expect(dartsViews(b).at(-1)?.seats).toEqual([B]);
+    await enter(b, B, 'square', 0, 0);
+    await enter(b, B, 'arcade', 0, 0);
+    expect(dartsViews(b).at(-1)?.seats).toEqual([]);
+  });
+
   it('shows the race machines to people in the arcade, and only takes requests from there', async () => {
     const b = fakeWs();
     const c = fakeWs();

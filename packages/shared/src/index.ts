@@ -97,6 +97,8 @@ export type {
   TownGatesEvent,
   PoolStateEvent,
   PoolMessage,
+  DartsStateEvent,
+  DartsMessage,
   SkeeBallMessage,
   SkeeBallStateEvent,
   BasketballMessage,
@@ -260,6 +262,24 @@ export {
   POOL_RECONNECT_MS,
 } from './pool.js';
 export type { PoolCloth, PoolBallWire, PoolShotWire, PoolGameWire, PoolTableView } from './pool.js';
+export {
+  DARTS_START_SCORES,
+  DARTS_MAX_SEATS,
+  DARTS_MIN_PLAYERS,
+  DARTS_MAX_QUEUE,
+  DARTS_TURN_MS,
+  DARTS_FLIGHT_MS,
+  DARTS_OPEN_START_MS,
+  DARTS_RECONNECT_MS,
+} from './darts.js';
+export type {
+  DartsStartScore,
+  DartThrowWire,
+  DartHitWire,
+  DartsVisitWire,
+  DartsGameWire,
+  DartsBoardView,
+} from './darts.js';
 export {
   ARCADE_RACE_LANES,
   ARCADE_RACE_MAX_QUEUE,
