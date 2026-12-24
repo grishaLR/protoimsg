@@ -1,0 +1,19 @@
+/* The dartboard: the window, sidebar and chalkboard are the pool table's
+   (PoolGame.module.css); these are the bits only darts has. */
+
+/* What's left to score: the number everyone's watching. */
+.left {
+  font-size: var(--cm-text-sm);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Practice: your score, and the darts it's taken. */
+.tally {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--cm-space-4);
+  margin: var(--cm-space-0);
+  font-size: var(--cm-text-sm);
+  font-variant-numeric: tabular-nums;
+}

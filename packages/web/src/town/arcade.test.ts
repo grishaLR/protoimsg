@@ -71,6 +71,16 @@ describe('the arcade', () => {
     }
   });
 
+  it('stands no furniture on a station', () => {
+    for (const id of TOWN_ARCADE_STATION_IDS) {
+      const s = A.stations[id];
+      for (const d of ARCADE_DECOR.filter((q) => !q.open)) {
+        const apart = d.x + d.w <= s.x || s.x + s.w <= d.x || d.y + d.h <= s.y || s.y + s.h <= d.y;
+        expect(apart, `${d.art} on ${id}`).toBe(true);
+      }
+    }
+  });
+
   it('can walk from the door up to every station', () => {
     const start = townArrival('arcade', 'square');
     expect(arcade.isBlockedTile(tile(start.x), tile(start.y))).toBe(false);
@@ -96,6 +106,15 @@ describe('the arcade', () => {
         id,
       ).toBe(true);
     }
+    // And all the way round the dartboard, which stands out on the floor.
+    const darts = A.stations.darts;
+    for (let x = darts.x - 1; x <= darts.x + darts.w; x++) {
+      for (let y = darts.y - 1; y <= darts.y + darts.h; y++) {
+        const board = x >= darts.x && x < darts.x + darts.w && y === darts.y;
+        const k = `${String(x)},${String(y)}`;
+        if (!board) expect(reached.has(k), k).toBe(true);
+      }
+    }
   });
 });
 
@@ -116,7 +135,7 @@ describe('the restrooms', () => {
 describe('the arcade’s labels', () => {
   it('label only what you can play or use (games not playable yet stay unlabelled)', () => {
     const ids = sceneSigns('arcade', [], false).map((s) => s.id);
-    for (const id of ['pool', 'hopper', 'restrooms', 'concessions', 'prizes']) {
+    for (const id of ['pool', 'darts', 'hopper', 'restrooms', 'concessions', 'prizes']) {
       expect(ids).toContain(`station:${id}`);
     }
     // Hurdles where it's switched on (labelled exactly when it's playable).
@@ -131,6 +150,11 @@ describe('the arcade’s labels', () => {
     for (const id of TOWN_ARCADE_STATION_IDS) {
       expect(ids.includes(`station:${id}`)).toBe(arcadeStationLabelled(id));
     }
-    expect([...ARCADE_PLAYABLE]).toEqual(['pool', 'hopper', ...(hurdles ? ['hurdles'] : [])]);
+    expect([...ARCADE_PLAYABLE]).toEqual([
+      'pool',
+      'darts',
+      'hopper',
+      ...(hurdles ? ['hurdles'] : []),
+    ]);
   });
 });

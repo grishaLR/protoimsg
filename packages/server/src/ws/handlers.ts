@@ -3,6 +3,7 @@ import { ERROR_CODES } from '@protoimsg/shared';
 import {
   toArcadeCabinetMessage,
   toBasketballMessage,
+  toDartsMessage,
   toPoolMessage,
   toSkeeBallMessage,
   toTheaterMessage,
@@ -854,6 +855,12 @@ export async function handleClientMessage(
     case 'pool': {
       const msg = toPoolMessage(data);
       if (msg) townRoom.pool(ws, msg);
+      break;
+    }
+
+    case 'darts': {
+      const msg = toDartsMessage(data);
+      if (msg) townRoom.darts(ws, msg);
       break;
     }
 

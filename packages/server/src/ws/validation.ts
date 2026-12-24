@@ -4,6 +4,7 @@ import { CABINET_MAX_INPUTS } from './arcade-cabinet.js';
 import type {
   ArcadeCabinetMessage,
   BasketballMessage,
+  DartsMessage,
   IceCandidateInit,
   PoolMessage,
   SkeeBallMessage,
@@ -14,6 +15,8 @@ import {
   BB_ANGLE_MAX,
   BB_ANGLE_MIN,
   BB_MAX_POWER,
+  DARTS_AIM_MAX,
+  DARTS_MAX_POWER,
   SKEE_AIM_MAX,
   SKEE_MAX_POWER,
 } from '@protoimsg/game-sim';
@@ -249,6 +252,24 @@ const pool = z.object({
 });
 
 /**
+ * The arcade's dartboard. Bounded here; `toDartsMessage` checks that each
+ * action carries what it needs, and the board checks it's yours to do.
+ */
+const darts = z.object({
+  type: z.literal('darts'),
+  action: z.enum(['join', 'leave', 'start', 'startScore', 'throw']),
+  startScore: z.union([z.literal(301), z.literal(501)]).optional(),
+  seq: z.number().int().min(0).max(1_000_000_000).optional(),
+  throw: z
+    .object({
+      aimX: z.number().int().min(-DARTS_AIM_MAX).max(DARTS_AIM_MAX),
+      aimY: z.number().int().min(-DARTS_AIM_MAX).max(DARTS_AIM_MAX),
+      power: z.number().int().min(1).max(DARTS_MAX_POWER),
+    })
+    .optional(),
+});
+
+/**
  * The arcade's race machines (skee-ball lanes, basketball hoops). Bounded
  * here; `toSkeeBallMessage` / `toBasketballMessage` check each action carries
  * what it needs, and the machine checks it's yours to do.
@@ -399,8 +420,25 @@ export function toPoolMessage(m: z.infer<typeof pool>): PoolMessage | null {
   }
 }
 
+/** A validated darts message as its typed action, or null if it's missing a part. */
+export function toDartsMessage(m: z.infer<typeof darts>): DartsMessage | null {
+  switch (m.action) {
+    case 'startScore':
+      return m.startScore
+        ? { type: 'darts', action: 'startScore', startScore: m.startScore }
+        : null;
+    case 'throw':
+      return m.throw && m.seq !== undefined
+        ? { type: 'darts', action: 'throw', seq: m.seq, throw: m.throw }
+        : null;
+    default:
+      return { type: 'darts', action: m.action };
+  }
+}
+
 const clientMessage = z.discriminatedUnion('type', [
   pool,
+  darts,
   skeeBall,
   basketball,
   arcadeCabinet,
