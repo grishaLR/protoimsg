@@ -20,6 +20,7 @@ import type {
   ArcadeCabinetMessage,
   BasketballMessage,
   BasketballShotWire,
+  DartsMessage,
   PoolMessage,
   SkeeBallMessage,
   SkeeBallRollWire,
@@ -49,6 +50,7 @@ const UNKNOWN_OWNER_BLOCKS: OwnerBlocks = {
   prefetch: () => {},
 };
 import { assignRooms, buildClusters, type ClusterRules, type ProxNode } from './town-proximity.js';
+import { DartsBoard } from './darts-board.js';
 import { PoolTable, type PoolHost } from './pool-table.js';
 import {
   ArcadeRace,
@@ -387,6 +389,8 @@ export class TownRoom {
 
   /** The arcade's pool table: seats, the waitlist and the game. */
   private poolTable = new PoolTable(this.arcadeHost);
+  /** The arcade's dartboard: seats, the waitlist and the leg. */
+  private dartsBoard = new DartsBoard(this.arcadeHost);
   /** The arcade's race machines: three skee-ball lanes, three basketball hoops. */
   private skeeBallLanes = new ArcadeRace<SkeeBallRollWire>(this.arcadeHost, SKEE_BALL_RULES);
   private basketballHoops = new ArcadeRace<BasketballShotWire>(this.arcadeHost, BASKETBALL_RULES);
@@ -591,6 +595,13 @@ export class TownRoom {
     this.poolTable.command(ws, m.did, msg);
   }
 
+  /** Something asked of the arcade's dartboard — only from inside the arcade. */
+  darts(ws: WebSocket, msg: DartsMessage): void {
+    const m = this.members.get(ws);
+    if (!m || m.kind !== 'arcade') return;
+    this.dartsBoard.command(ws, m.did, msg);
+  }
+
   /** Something asked of the arcade's skee-ball lanes — only from inside the arcade. */
   skeeBall(ws: WebSocket, msg: SkeeBallMessage): void {
     const m = this.members.get(ws);
@@ -686,6 +697,7 @@ export class TownRoom {
     this.scheduleProximity();
     // Who's "someone" at the arcade's games changes with it.
     this.poolTable.broadcast();
+    this.dartsBoard.broadcast();
     this.skeeBallLanes.broadcast();
     this.basketballHoops.broadcast();
     this.cabinets.hopper.recheck();
@@ -929,6 +941,7 @@ export class TownRoom {
     if (prev && prev.scene !== id) this.leftScene(prev);
     if (scene.kind === 'arcade' && prev?.scene !== id) {
       this.poolTable.greet(ws, did);
+      this.dartsBoard.greet(ws, did);
       this.skeeBallLanes.greet(ws, did);
       this.basketballHoops.greet(ws, did);
       this.cabinets.hopper.greet(ws, did);
@@ -1440,6 +1453,7 @@ export class TownRoom {
       ![...this.members.values()].some((o) => o.did === m.did && o.scene === m.scene)
     ) {
       this.poolTable.leaveArcade(m.did);
+      this.dartsBoard.leaveArcade(m.did);
       this.skeeBallLanes.leaveArcade(m.did);
       this.basketballHoops.leaveArcade(m.did);
       this.cabinets.hopper.leaveArcade(m.did);
@@ -1481,6 +1495,7 @@ export class TownRoom {
   private recheckAll(): void {
     if (this.disposed) return;
     this.poolTable.recheck();
+    this.dartsBoard.recheck();
     this.skeeBallLanes.recheck();
     this.basketballHoops.recheck();
     this.cabinets.hopper.recheck();
@@ -1773,6 +1788,7 @@ export class TownRoom {
   dispose(): void {
     this.disposed = true;
     this.poolTable.dispose();
+    this.dartsBoard.dispose();
     this.skeeBallLanes.dispose();
     this.basketballHoops.dispose();
     this.cabinets.hopper.dispose();

@@ -260,6 +260,56 @@ const POOL: Painting = {
   },
 };
 
+/** A dartboard in its wooden cabinet, 64×56: doors open, standing on two feet. */
+const DARTS: Painting = {
+  w: 64,
+  h: 56,
+  draw: (ctx) => {
+    // Feet, and the rail between them.
+    r(ctx, 17, 44, 5, 12, OUT);
+    r(ctx, 18, 44, 3, 11, '#4a2a15');
+    r(ctx, 42, 44, 5, 12, OUT);
+    r(ctx, 43, 44, 3, 11, '#4a2a15');
+    r(ctx, 22, 49, 20, 2, '#3a2010');
+    // The doors, folded back either side: a slate for the scores on each.
+    for (const x of [0, 53]) {
+      box(ctx, x, 2, 11, 42, '#6b3f22');
+      r(ctx, x + 1, 3, 9, 1, '#8a5530');
+      r(ctx, x + 2, 6, 7, 26, '#2f4a3a');
+      for (let y = 9; y < 30; y += 5) r(ctx, x + 3, y, 4, 1, '#c9d6cc');
+    }
+    // Darts waiting in the left door, points down.
+    for (const x of [3, 7]) {
+      r(ctx, x - 1, 34, 3, 2, '#e8413b');
+      r(ctx, x, 36, 1, 5, '#c9ced8');
+    }
+    // The backing.
+    box(ctx, 10, 0, 44, 46, '#6b3f22');
+    r(ctx, 11, 1, 42, 1, '#8a5530');
+    r(ctx, 11, 43, 42, 2, '#4a2a15');
+    // The board: the black surround, then the beds in twenty wedges.
+    disc(ctx, 32, 22, 20, '#111');
+    for (let dy = -17; dy <= 17; dy++) {
+      for (let dx = -17; dx <= 17; dx++) {
+        const d = Math.hypot(dx, dy);
+        if (d > 17.4) continue;
+        // Wedge 0 (the 20) is centred straight up.
+        const wedge = Math.round((Math.atan2(dx, -dy) / (Math.PI * 2)) * 20 + 20) % 20;
+        const ring = d > 15.4 || (d > 8.6 && d <= 10.4);
+        const dark = wedge % 2 === 0;
+        const bed = dark ? '#1d1a26' : '#efe2c0';
+        const color = ring ? (dark ? '#e8413b' : '#2f9e44') : bed;
+        r(ctx, 32 + dx, 22 + dy, 1, 1, color);
+      }
+    }
+    disc(ctx, 32, 22, 2, '#2f9e44');
+    r(ctx, 31, 21, 3, 3, '#e8413b');
+    // One in the treble 20.
+    r(ctx, 32, 12, 1, 2, '#c9ced8');
+    r(ctx, 33, 10, 2, 2, '#3a7bd5');
+  },
+};
+
 /** An air hockey table, 96×68: ice, goals, mallets and the puck. */
 const AIR_HOCKEY: Painting = {
   w: 96,
@@ -500,6 +550,7 @@ export const STATION_ART: Record<TownArcadeStationId, Painting | null> = {
   claw: CLAW,
   jukebox: JUKEBOX,
   pool: POOL,
+  darts: DARTS,
   airHockey: AIR_HOCKEY,
   skeeBall: PING_PONG,
   basketball: FOOSBALL,

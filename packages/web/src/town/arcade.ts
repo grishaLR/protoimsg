@@ -62,8 +62,9 @@ const STOOLS = ['stoolRed', 'stoolGreen'] as const;
 /** The pool waitlist's easel: two tiles between the pool table and the air hockey. */
 /**
  * The arcade's games you can play from the town (walk up, press E): pool,
- * and the Hopper and Hurdles cabinets (Hurdles where it's switched on). The
- * rest are scenery for now: skee-ball and basketball are being reworked.
+ * darts, and the Hopper and Hurdles cabinets (Hurdles where it's switched
+ * on). The rest are scenery for now: skee-ball and basketball are being
+ * reworked.
  */
 /**
  * Hurdles is behind a flag (lib/config's HURDLES_ENABLED, read here directly:
@@ -73,6 +74,7 @@ const HURDLES_ENABLED = import.meta.env.VITE_RUNNER_ENABLED === 'true';
 
 export const ARCADE_PLAYABLE: ReadonlySet<TownArcadeStationId> = new Set<TownArcadeStationId>([
   'pool',
+  'darts',
   'hopper',
   ...(HURDLES_ENABLED ? (['hurdles'] as const) : []),
 ]);

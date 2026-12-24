@@ -612,16 +612,18 @@ function buildShellFallback(
 }
 
 /**
- * What the arcade keeps from before when it's drawn in the SCKR art: the
- * pool table (painted, as the pool game shows it) and the waitlist's easel.
+ * What the arcade still paints itself when it's drawn in the SCKR art: the
+ * pool table (as the pool game shows it), the dartboard, and the pool
+ * waitlist's easel.
  */
 export function buildArcadeKept(art: OpenPixels): Container[] {
   const A = TOWN_ARCADE_LAYOUT;
   const out: Container[] = [];
-  const r = A.stations.pool;
-  const pool = STATION_ART.pool;
-  if (pool) {
-    const node = placePainting(art, 'station:pool', pool, r);
+  for (const id of ['pool', 'darts'] as const) {
+    const r = A.stations[id];
+    const p = STATION_ART[id];
+    if (!p) continue;
+    const node = placePainting(art, `station:${id}`, p, r);
     node.zIndex = rowZ(r.y + r.h - 1);
     out.push(node);
   }
